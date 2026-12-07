@@ -5,7 +5,8 @@ first eval cases and the main regression tests for extraction.
 
 ## Reference board
 
-The design in `docs/extraction.md` is based on the maintainer's sample board photo:
+`sample_board_2026-11.jpg` (EXIF-free) with draft truth in `sample_board_2026-11.truth.yaml`.
+The design in `docs/extraction.md` is based on it:
 
 - A rolling Sunday-first grid running from 1 November 2026 to 9 January 2027, with the month
   names written vertically down the right side and a dashed line where the month changes.

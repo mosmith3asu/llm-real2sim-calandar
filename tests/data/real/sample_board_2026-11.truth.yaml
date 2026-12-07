@@ -1,0 +1,35 @@
+# DRAFT ground truth for sample_board_2026-11.jpg, labelled by eye on 2026-12-07.
+# Items marked `check: true` are unconfirmed guesses; confirm or correct them before using this as an eval baseline.
+board: Rolling Sunday-first grid, 1 Nov 2026 to 9 Jan 2027, labels NOVEMBER / DECEMBER
+events:
+  - {date: 2026-11-01, title: "Backpacking", check: true, note: "green, lower part partly erased"}
+  - {date: 2026-11-02, title: "Get swaggy costumes for BDAY", medium: orange sticky note}
+  - {date: 2026-11-04, title: "Zoolights Preview"}
+  - {date: 2026-11-06, title: "Scott BDAY", start_time: "19:00"}
+  - {date: 2026-11-07, title: "Mud run"}
+  - {date: 2026-11-11, title: "Baby Shower Planning"}
+  - {date: 2026-11-11, title: "Veteran's Day", medium: printed label}
+  - {date: 2026-11-14, title: "Josh Wedding & Rehearsal", check: true, note: "bar runs into the 15th"}
+  - {date: 2026-11-15, title: "Actual Wedding"}
+  - {date: 2026-11-18, title: "Dissertation due", note: "boxed in navy"}
+  - {date: 2026-11-20, title: "Indy Vet", start_time: "13:30", check: true, note: "1:30 assumed PM"}
+  - {date: 2026-11-20, title: "Order Brennan Present", note: "boxed in pink"}
+  - {date: 2026-11-21, title: "Bedroom slat panels", medium: orange sticky note}
+  - {date: 2026-11-26, title: "Thanksgiving"}
+  - {date: 2026-11-29, title: "Baby Shower"}
+  - {date: 2026-12-05, title: "Prescott Tree Lighting"}
+  - {date: 2026-12-11, title: "Botanical garden Lights"}
+  - {date: 2026-12-12, title: "Bren's Party", check: true, note: "the mark between Bren and Party is unclear"}
+  - {date: 2026-12-13, title: "Host the gals"}
+  - {date: 2026-12-20, title: "Brennan Bday"}
+  - {date: 2026-12-23, title: "Oliver BDAY"}
+  - {date: 2026-12-24, title: "Natasha Family? christmas", medium: pink sticky note, note: "question mark is on the board"}
+  - {date: 2026-12-24, title: "Christmas Eve", medium: printed label}
+  - {date: 2026-12-25, title: "Christmas Day", medium: printed label}
+  - {date: 2026-12-25, end_date: 2026-12-27, title: "In San Diego", start_time: "05:25", end_time: "08:45", check: true, note: "pink bar runs to the 27th; times may be a flight on the 25th only"}
+  - {date: 2027-01-01, title: "Travis BDAY"}
+  - {date: 2027-01-09, title: "Bedroom Headboard + tables", medium: orange sticky note}
+non_event_marks:
+  - turkey doodle under Thanksgiving
+  - empty grey line in 6 Dec cell
+  - tree doodle next to DECEMBER label
