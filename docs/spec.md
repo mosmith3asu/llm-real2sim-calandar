@@ -8,9 +8,9 @@ live in `.env.example`.
 
 | # | Rule |
 |---|---|
-| S1 | **Sync window = dates visible on the board.** Only dates anchored in the current reading are compared. Events on dates no longer on the board (erased to make room for new months) are frozen: never updated or deleted. |
+| S1 | **Sync window = dates visible on the board.** Only dates anchored in the current reading are compared. Events on dates no longer on the board (erased to make room for new months) are frozen: never updated or deleted. An item whose start date is not one of the anchored dates is skipped. |
 | S2 | **Deletes** happen only when an item is erased from a date that is still on the board. |
-| S3 | **Your edits win until the board changes.** For each owned event the app stores the field values it last wrote. If a field in Google differs from that (you edited it), the app leaves that field alone. If the item itself changes on the board later, the board wins again and the stored values are refreshed. |
+| S3 | **Your edits win until the board changes.** Each owned event records a fingerprint of the board item (title, `[?]`/`[!]` tag, date and time) it was last written from. While the item is unchanged on the board, the app leaves the event alone, whatever you changed in Google: title, time, description, or moving or deleting it. If the item itself changes on the board later, the board wins again and the event is rewritten (or re-created, if you had deleted it). |
 | S4 | **Owned events only.** The app touches only events it created (`extendedProperties.private.wbcal = "1"`) on the configured calendar. |
 | S5 | **Mass-delete guard.** A plan that deletes more than `WBCAL_CONFIRM_DELETES_ABOVE` (5) events, or an empty reading over a calendar with owned events in the window, waits for a second agreeing reading. |
 
@@ -21,7 +21,7 @@ live in `.env.example`.
 | R1 | **Unreadable** item: event titled `[!] Unreadable Event` on its date (and at its time, if a time is readable). |
 | R2 | **Uncertain** item (`legibility == uncertain` or `confidence < WBCAL_UNCERTAIN_BELOW`, or its date failed the alignment check): title `[?] <title>`. |
 | R3 | **Different marker colour = different event**, even in the same cell. Text in one colour and a time in another are two events. |
-| R4 | **Times without AM/PM** use a fixed rule in code, not Claude's judgement, and are not tagged `[?]`: 1:00-6:59 is PM, 7:00-11:59 is AM, 12:xx is noon/afternoon. |
+| R4 | **Times without AM/PM** use a fixed rule in code, not Claude's judgement, and are not tagged `[?]`: 1:00-6:59 is PM, 7:00-11:59 is AM, 12:xx is noon/afternoon. An end time without AM/PM is the first matching clock time after the start ("6-8" is 6 PM to 8 PM). A time code cannot read makes the item all-day and `[?]`. |
 | R5 | **Start time only**: the event lasts `WBCAL_DEFAULT_DURATION_MINUTES` (60). |
 | R6 | **No time**: all-day event. |
 | R7 | **Multi-day bar or arrow**: one all-day event spanning the covered dates. Any times written in the same colour go in the event description. |

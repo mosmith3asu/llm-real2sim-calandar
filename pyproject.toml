@@ -16,6 +16,7 @@ classifiers = [
 dependencies = [
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.4",
+    "rapidfuzz>=3.14.7",
     "structlog>=26.1.0",
     "typer>=0.29.3",
     "tzdata>=2026.6 ; sys_platform == 'win32'",
@@ -34,6 +35,7 @@ packages = ["src/wbcal"]
 [dependency-groups]
 dev = [
     "detect-secrets>=1.5.0",
+    "hypothesis>=6.150,<6.170.33",
     "mypy>=2.4.1",
     "pre-commit>=4.7.0",
     "pytest>=9.2.0",

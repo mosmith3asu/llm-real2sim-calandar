@@ -126,7 +126,7 @@ in Google Calendar why something was tagged.
 - Optional `WBCAL_CONSENSUS_READS=2` reads a changed board twice and only applies items both
   reads agree on (the rest become `[?]`). Off by default because it doubles cost.
 
-## The contract (`src/wbcal/contract.py`, draft v1.0)
+## The contract (`src/wbcal/contract.py`, v1.0)
 
 ```python
 class Legibility(StrEnum):
@@ -134,43 +134,54 @@ class Legibility(StrEnum):
     UNCERTAIN = "uncertain"
     UNREADABLE = "unreadable"
 
+
+class CellRef(BaseModel):             # rows and columns are 1-based from the top left
+    row: int
+    column: int
+
 class GridLayout(BaseModel):
-    description: str                    # "Sunday-first monthly grid, Nov-Dec, rolling into Jan"
+    description: str  # "Sunday-first monthly grid, Nov-Dec, rolling into Jan"
     columns: int
     rows: int
-    column_weekdays: list[Weekday]      # weekday of each column, left to right
-    month_labels: list[str]             # e.g. ["NOVEMBER rows 1-5", "DECEMBER rows 5-10"]
+    column_weekdays: list[Weekday]  # weekday of each column, left to right
+    month_labels: list[str]  # e.g. ["NOVEMBER rows 1-5", "DECEMBER rows 5-10"]
+
 
 class DateAnchor(BaseModel):
     row: int
     column: int
     day_number: int
-    date: dt.date                       # resolved ISO date
+    date: dt.date  # resolved ISO date
+
 
 class BoardEvent(BaseModel):
-    title: str                          # cleaned, as Claude best reads it ("" if unreadable)
-    raw_text: str                       # characters exactly as read
+    title: str  # cleaned, as Claude best reads it ("" if unreadable)
+    raw_text: str  # characters exactly as read
     start_date: dt.date
-    end_date: dt.date                   # == start_date for single-day events
-    start_time_text: str | None = None # as written, e.g. "1:30", "7:00PM"
+    end_date: dt.date  # == start_date for single-day events
+    start_time_text: str | None = None  # as written, e.g. "1:30", "7:00PM"
     end_time_text: str | None = None
-    am_pm_written: bool = False         # code applies R4 when False
+    am_pm_written: bool = False  # code applies R4 when False
     legibility: Legibility
-    confidence: float                   # 0-1, bounds enforced by Pydantic on our side
+    confidence: float  # 0-1, bounds enforced by Pydantic on our side
     crossed_out: bool = False
     is_holiday_label: bool = False
-    color: str                          # marker or sticky-note colour; one item per colour
-    medium: str                         # "green marker", "orange sticky note", "printed label"
-    location_on_board: str              # "row 3, Wednesday cell, boxed in navy"
-    anchors: list[tuple[int, int]]      # (row, column) of the cells it occupies
+    color: str  # marker or sticky-note colour; one item per colour
+    medium: str  # "green marker", "orange sticky note", "printed label"
+    location_on_board: str  # "row 3, Wednesday cell, boxed in navy"
+    anchors: list[tuple[int, int]]  # (row, column) of the cells it occupies
+
 
 class WhiteboardReading(BaseModel):
     schema_version: Literal["1.0"] = "1.0"
-    layout: GridLayout                  # filled first
-    anchors: list[DateAnchor]           # filled second
-    events: list[BoardEvent]            # filled third
-    non_event_marks: list[str]          # doodles, decorations, stray lines
+    layout: GridLayout  # filled first
+    anchors: list[DateAnchor]  # filled second
+    events: list[BoardEvent]  # filled third
+    non_event_marks: list[str]  # doodles, decorations, stray lines
 ```
 
 Every field carries a `description` in the real file; those descriptions are part of the
-prompt the model sees.
+prompt the model sees. Cells are a small `CellRef` model rather than tuples, because tuples
+become `prefixItems` in JSON Schema, which structured outputs may not accept. The contract does
+not reject an odd item (such as an end date before its start date): one bad item must not throw
+away a whole reading, so `src/wbcal/rules.py` handles it and tags the event `[?]`.
