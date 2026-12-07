@@ -1,0 +1,16 @@
+name: distractions
+description: >
+  No edits at all. People walk past both ways, someone stands still in front of the board,
+  someone stands at the board without writing, the lights dim, the sun moves across, and the
+  lights come back. Only the start-up read may fire.
+board_seed: 5
+duration: 300
+events:
+  - {at: 35, walk: {seconds: 4}}
+  - {at: 45, walk: {seconds: 6, leftward: true}}
+  - {at: 60, write: {seconds: 25, still: true}}
+  - {at: 100, write: {seconds: 10}}
+  - {at: 130, lights: {level: 0.5, seconds: 3}}
+  - {at: 160, lights: {level: 0.8, seconds: 20, gradient: 0.4}}
+  - {at: 220, lights: {level: 1.0, seconds: 1, gradient: 0.0}}
+  - {at: 250, walk: {seconds: 3}}

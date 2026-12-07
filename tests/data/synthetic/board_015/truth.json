@@ -1,0 +1,314 @@
+{
+  "generator_version": 1,
+  "seed": 15,
+  "format": "two_week",
+  "image": "board.jpg",
+  "image_size": [
+    1280,
+    960
+  ],
+  "board_corners": [
+    [
+      183.12,
+      147.43
+    ],
+    [
+      1194.96,
+      167.46
+    ],
+    [
+      1260.93,
+      893.31
+    ],
+    [
+      221.11,
+      904.25
+    ]
+  ],
+  "reading": {
+    "schema_version": "1.0",
+    "layout": {
+      "description": "Sunday-first two-week grid, 2026-03-15 to 2026-03-28",
+      "columns": 7,
+      "rows": 2,
+      "column_weekdays": [
+        "sunday",
+        "monday",
+        "tuesday",
+        "wednesday",
+        "thursday",
+        "friday",
+        "saturday"
+      ],
+      "month_labels": []
+    },
+    "anchors": [
+      {
+        "row": 1,
+        "column": 1,
+        "day_number": 15,
+        "date": "2026-03-15"
+      },
+      {
+        "row": 1,
+        "column": 2,
+        "day_number": 16,
+        "date": "2026-03-16"
+      },
+      {
+        "row": 1,
+        "column": 3,
+        "day_number": 17,
+        "date": "2026-03-17"
+      },
+      {
+        "row": 1,
+        "column": 4,
+        "day_number": 18,
+        "date": "2026-03-18"
+      },
+      {
+        "row": 1,
+        "column": 5,
+        "day_number": 19,
+        "date": "2026-03-19"
+      },
+      {
+        "row": 1,
+        "column": 6,
+        "day_number": 20,
+        "date": "2026-03-20"
+      },
+      {
+        "row": 1,
+        "column": 7,
+        "day_number": 21,
+        "date": "2026-03-21"
+      },
+      {
+        "row": 2,
+        "column": 1,
+        "day_number": 22,
+        "date": "2026-03-22"
+      },
+      {
+        "row": 2,
+        "column": 2,
+        "day_number": 23,
+        "date": "2026-03-23"
+      },
+      {
+        "row": 2,
+        "column": 3,
+        "day_number": 24,
+        "date": "2026-03-24"
+      },
+      {
+        "row": 2,
+        "column": 4,
+        "day_number": 25,
+        "date": "2026-03-25"
+      },
+      {
+        "row": 2,
+        "column": 5,
+        "day_number": 26,
+        "date": "2026-03-26"
+      },
+      {
+        "row": 2,
+        "column": 6,
+        "day_number": 27,
+        "date": "2026-03-27"
+      },
+      {
+        "row": 2,
+        "column": 7,
+        "day_number": 28,
+        "date": "2026-03-28"
+      }
+    ],
+    "events": [
+      {
+        "title": "Garage sale",
+        "raw_text": "Garage sale",
+        "start_date": "2026-03-20",
+        "end_date": "2026-03-20",
+        "start_time_text": null,
+        "end_time_text": null,
+        "am_pm_written": false,
+        "legibility": "clear",
+        "confidence": 1.0,
+        "crossed_out": false,
+        "is_holiday_label": false,
+        "color": "purple",
+        "medium": "purple marker",
+        "location_on_board": "row 1, Friday cell",
+        "anchors": [
+          {
+            "row": 1,
+            "column": 6
+          }
+        ]
+      },
+      {
+        "title": "Parent teacher conf",
+        "raw_text": "12:45-1 Parent teacher conf",
+        "start_date": "2026-03-18",
+        "end_date": "2026-03-18",
+        "start_time_text": "12:45",
+        "end_time_text": "1",
+        "am_pm_written": false,
+        "legibility": "clear",
+        "confidence": 1.0,
+        "crossed_out": false,
+        "is_holiday_label": false,
+        "color": "purple",
+        "medium": "purple marker",
+        "location_on_board": "row 1, Wednesday cell",
+        "anchors": [
+          {
+            "row": 1,
+            "column": 4
+          }
+        ]
+      },
+      {
+        "title": "Taxes due",
+        "raw_text": "Taxes due",
+        "start_date": "2026-03-21",
+        "end_date": "2026-03-21",
+        "start_time_text": null,
+        "end_time_text": null,
+        "am_pm_written": false,
+        "legibility": "clear",
+        "confidence": 1.0,
+        "crossed_out": false,
+        "is_holiday_label": false,
+        "color": "pink",
+        "medium": "pink marker",
+        "location_on_board": "row 1, Saturday cell",
+        "anchors": [
+          {
+            "row": 1,
+            "column": 7
+          }
+        ]
+      },
+      {
+        "title": "Dinner w/ Sam",
+        "raw_text": "Dinner w/ Sam",
+        "start_date": "2026-03-26",
+        "end_date": "2026-03-26",
+        "start_time_text": null,
+        "end_time_text": null,
+        "am_pm_written": false,
+        "legibility": "clear",
+        "confidence": 1.0,
+        "crossed_out": true,
+        "is_holiday_label": false,
+        "color": "orange",
+        "medium": "orange marker",
+        "location_on_board": "row 2, Thursday cell",
+        "anchors": [
+          {
+            "row": 2,
+            "column": 5
+          }
+        ]
+      },
+      {
+        "title": "Recycling",
+        "raw_text": "Recycling",
+        "start_date": "2026-03-17",
+        "end_date": "2026-03-17",
+        "start_time_text": null,
+        "end_time_text": null,
+        "am_pm_written": false,
+        "legibility": "clear",
+        "confidence": 1.0,
+        "crossed_out": false,
+        "is_holiday_label": false,
+        "color": "black",
+        "medium": "black marker",
+        "location_on_board": "row 1, Tuesday cell",
+        "anchors": [
+          {
+            "row": 1,
+            "column": 3
+          }
+        ]
+      },
+      {
+        "title": "Library books due",
+        "raw_text": "Library books due",
+        "start_date": "2026-03-16",
+        "end_date": "2026-03-16",
+        "start_time_text": null,
+        "end_time_text": null,
+        "am_pm_written": false,
+        "legibility": "clear",
+        "confidence": 1.0,
+        "crossed_out": false,
+        "is_holiday_label": false,
+        "color": "blue",
+        "medium": "blue marker",
+        "location_on_board": "row 1, Monday cell",
+        "anchors": [
+          {
+            "row": 1,
+            "column": 2
+          }
+        ]
+      },
+      {
+        "title": "",
+        "raw_text": "",
+        "start_date": "2026-03-23",
+        "end_date": "2026-03-23",
+        "start_time_text": null,
+        "end_time_text": null,
+        "am_pm_written": false,
+        "legibility": "unreadable",
+        "confidence": 0.0,
+        "crossed_out": false,
+        "is_holiday_label": false,
+        "color": "brown",
+        "medium": "brown marker",
+        "location_on_board": "row 2, Monday cell",
+        "anchors": [
+          {
+            "row": 2,
+            "column": 2
+          }
+        ]
+      },
+      {
+        "title": "Bake sale",
+        "raw_text": "11:30-12 Bake sale",
+        "start_date": "2026-03-23",
+        "end_date": "2026-03-23",
+        "start_time_text": "11:30",
+        "end_time_text": "12",
+        "am_pm_written": false,
+        "legibility": "clear",
+        "confidence": 1.0,
+        "crossed_out": false,
+        "is_holiday_label": false,
+        "color": "red",
+        "medium": "red marker",
+        "location_on_board": "row 2, Monday cell",
+        "anchors": [
+          {
+            "row": 2,
+            "column": 2
+          }
+        ]
+      }
+    ],
+    "non_event_marks": [
+      "green star doodle in row 2, column 6",
+      "faint erased writing in row 1, column 2"
+    ]
+  }
+}

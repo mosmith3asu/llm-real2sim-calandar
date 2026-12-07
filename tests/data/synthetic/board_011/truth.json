@@ -1,0 +1,596 @@
+{
+  "generator_version": 1,
+  "seed": 11,
+  "format": "rolling",
+  "image": "board.jpg",
+  "image_size": [
+    1280,
+    960
+  ],
+  "board_corners": [
+    [
+      138.55,
+      109.18
+    ],
+    [
+      1164.0,
+      118.57
+    ],
+    [
+      1239.15,
+      846.85
+    ],
+    [
+      117.7,
+      809.28
+    ]
+  ],
+  "reading": {
+    "schema_version": "1.0",
+    "layout": {
+      "description": "Sunday-first rolling 7-week grid, 2028-07-09 to 2028-08-26",
+      "columns": 7,
+      "rows": 7,
+      "column_weekdays": [
+        "sunday",
+        "monday",
+        "tuesday",
+        "wednesday",
+        "thursday",
+        "friday",
+        "saturday"
+      ],
+      "month_labels": [
+        "JULY rows 1-4",
+        "AUGUST rows 4-7"
+      ]
+    },
+    "anchors": [
+      {
+        "row": 1,
+        "column": 1,
+        "day_number": 9,
+        "date": "2028-07-09"
+      },
+      {
+        "row": 1,
+        "column": 2,
+        "day_number": 10,
+        "date": "2028-07-10"
+      },
+      {
+        "row": 1,
+        "column": 3,
+        "day_number": 11,
+        "date": "2028-07-11"
+      },
+      {
+        "row": 1,
+        "column": 4,
+        "day_number": 12,
+        "date": "2028-07-12"
+      },
+      {
+        "row": 1,
+        "column": 5,
+        "day_number": 13,
+        "date": "2028-07-13"
+      },
+      {
+        "row": 1,
+        "column": 6,
+        "day_number": 14,
+        "date": "2028-07-14"
+      },
+      {
+        "row": 1,
+        "column": 7,
+        "day_number": 15,
+        "date": "2028-07-15"
+      },
+      {
+        "row": 2,
+        "column": 1,
+        "day_number": 16,
+        "date": "2028-07-16"
+      },
+      {
+        "row": 2,
+        "column": 2,
+        "day_number": 17,
+        "date": "2028-07-17"
+      },
+      {
+        "row": 2,
+        "column": 3,
+        "day_number": 18,
+        "date": "2028-07-18"
+      },
+      {
+        "row": 2,
+        "column": 4,
+        "day_number": 19,
+        "date": "2028-07-19"
+      },
+      {
+        "row": 2,
+        "column": 5,
+        "day_number": 20,
+        "date": "2028-07-20"
+      },
+      {
+        "row": 2,
+        "column": 6,
+        "day_number": 21,
+        "date": "2028-07-21"
+      },
+      {
+        "row": 2,
+        "column": 7,
+        "day_number": 22,
+        "date": "2028-07-22"
+      },
+      {
+        "row": 3,
+        "column": 1,
+        "day_number": 23,
+        "date": "2028-07-23"
+      },
+      {
+        "row": 3,
+        "column": 2,
+        "day_number": 24,
+        "date": "2028-07-24"
+      },
+      {
+        "row": 3,
+        "column": 3,
+        "day_number": 25,
+        "date": "2028-07-25"
+      },
+      {
+        "row": 3,
+        "column": 4,
+        "day_number": 26,
+        "date": "2028-07-26"
+      },
+      {
+        "row": 3,
+        "column": 5,
+        "day_number": 27,
+        "date": "2028-07-27"
+      },
+      {
+        "row": 3,
+        "column": 6,
+        "day_number": 28,
+        "date": "2028-07-28"
+      },
+      {
+        "row": 3,
+        "column": 7,
+        "day_number": 29,
+        "date": "2028-07-29"
+      },
+      {
+        "row": 4,
+        "column": 1,
+        "day_number": 30,
+        "date": "2028-07-30"
+      },
+      {
+        "row": 4,
+        "column": 2,
+        "day_number": 31,
+        "date": "2028-07-31"
+      },
+      {
+        "row": 4,
+        "column": 3,
+        "day_number": 1,
+        "date": "2028-08-01"
+      },
+      {
+        "row": 4,
+        "column": 4,
+        "day_number": 2,
+        "date": "2028-08-02"
+      },
+      {
+        "row": 4,
+        "column": 5,
+        "day_number": 3,
+        "date": "2028-08-03"
+      },
+      {
+        "row": 4,
+        "column": 6,
+        "day_number": 4,
+        "date": "2028-08-04"
+      },
+      {
+        "row": 4,
+        "column": 7,
+        "day_number": 5,
+        "date": "2028-08-05"
+      },
+      {
+        "row": 5,
+        "column": 1,
+        "day_number": 6,
+        "date": "2028-08-06"
+      },
+      {
+        "row": 5,
+        "column": 2,
+        "day_number": 7,
+        "date": "2028-08-07"
+      },
+      {
+        "row": 5,
+        "column": 3,
+        "day_number": 8,
+        "date": "2028-08-08"
+      },
+      {
+        "row": 5,
+        "column": 4,
+        "day_number": 9,
+        "date": "2028-08-09"
+      },
+      {
+        "row": 5,
+        "column": 5,
+        "day_number": 10,
+        "date": "2028-08-10"
+      },
+      {
+        "row": 5,
+        "column": 6,
+        "day_number": 11,
+        "date": "2028-08-11"
+      },
+      {
+        "row": 5,
+        "column": 7,
+        "day_number": 12,
+        "date": "2028-08-12"
+      },
+      {
+        "row": 6,
+        "column": 1,
+        "day_number": 13,
+        "date": "2028-08-13"
+      },
+      {
+        "row": 6,
+        "column": 2,
+        "day_number": 14,
+        "date": "2028-08-14"
+      },
+      {
+        "row": 6,
+        "column": 3,
+        "day_number": 15,
+        "date": "2028-08-15"
+      },
+      {
+        "row": 6,
+        "column": 4,
+        "day_number": 16,
+        "date": "2028-08-16"
+      },
+      {
+        "row": 6,
+        "column": 5,
+        "day_number": 17,
+        "date": "2028-08-17"
+      },
+      {
+        "row": 6,
+        "column": 6,
+        "day_number": 18,
+        "date": "2028-08-18"
+      },
+      {
+        "row": 6,
+        "column": 7,
+        "day_number": 19,
+        "date": "2028-08-19"
+      },
+      {
+        "row": 7,
+        "column": 1,
+        "day_number": 20,
+        "date": "2028-08-20"
+      },
+      {
+        "row": 7,
+        "column": 2,
+        "day_number": 21,
+        "date": "2028-08-21"
+      },
+      {
+        "row": 7,
+        "column": 3,
+        "day_number": 22,
+        "date": "2028-08-22"
+      },
+      {
+        "row": 7,
+        "column": 4,
+        "day_number": 23,
+        "date": "2028-08-23"
+      },
+      {
+        "row": 7,
+        "column": 5,
+        "day_number": 24,
+        "date": "2028-08-24"
+      },
+      {
+        "row": 7,
+        "column": 6,
+        "day_number": 25,
+        "date": "2028-08-25"
+      },
+      {
+        "row": 7,
+        "column": 7,
+        "day_number": 26,
+        "date": "2028-08-26"
+      }
+    ],
+    "events": [
+      {
+        "title": "Family photos",
+        "raw_text": "Family photos",
+        "start_date": "2028-08-22",
+        "end_date": "2028-08-22",
+        "start_time_text": null,
+        "end_time_text": null,
+        "am_pm_written": false,
+        "legibility": "clear",
+        "confidence": 1.0,
+        "crossed_out": false,
+        "is_holiday_label": false,
+        "color": "orange",
+        "medium": "orange marker",
+        "location_on_board": "row 7, Tuesday cell",
+        "anchors": [
+          {
+            "row": 7,
+            "column": 3
+          }
+        ]
+      },
+      {
+        "title": "Mom's bday",
+        "raw_text": "4:45am Mom's bday",
+        "start_date": "2028-07-09",
+        "end_date": "2028-07-09",
+        "start_time_text": "4:45am",
+        "end_time_text": null,
+        "am_pm_written": true,
+        "legibility": "clear",
+        "confidence": 1.0,
+        "crossed_out": false,
+        "is_holiday_label": false,
+        "color": "blue",
+        "medium": "blue marker",
+        "location_on_board": "row 1, Sunday cell",
+        "anchors": [
+          {
+            "row": 1,
+            "column": 1
+          }
+        ]
+      },
+      {
+        "title": "Library books due",
+        "raw_text": "2-3am Library books due",
+        "start_date": "2028-07-21",
+        "end_date": "2028-07-21",
+        "start_time_text": "2",
+        "end_time_text": "3am",
+        "am_pm_written": true,
+        "legibility": "clear",
+        "confidence": 1.0,
+        "crossed_out": false,
+        "is_holiday_label": false,
+        "color": "green",
+        "medium": "green marker",
+        "location_on_board": "row 2, Friday cell",
+        "anchors": [
+          {
+            "row": 2,
+            "column": 6
+          }
+        ]
+      },
+      {
+        "title": "Pick up meds",
+        "raw_text": "Pick up meds",
+        "start_date": "2028-07-14",
+        "end_date": "2028-07-14",
+        "start_time_text": null,
+        "end_time_text": null,
+        "am_pm_written": false,
+        "legibility": "clear",
+        "confidence": 1.0,
+        "crossed_out": false,
+        "is_holiday_label": false,
+        "color": "purple",
+        "medium": "purple marker",
+        "location_on_board": "row 1, Friday cell, boxed in purple",
+        "anchors": [
+          {
+            "row": 1,
+            "column": 6
+          }
+        ]
+      },
+      {
+        "title": "Trash day",
+        "raw_text": "1:00 Trash day",
+        "start_date": "2028-07-15",
+        "end_date": "2028-07-15",
+        "start_time_text": "1:00",
+        "end_time_text": null,
+        "am_pm_written": false,
+        "legibility": "clear",
+        "confidence": 1.0,
+        "crossed_out": false,
+        "is_holiday_label": false,
+        "color": "green",
+        "medium": "green marker",
+        "location_on_board": "row 1, Saturday cell",
+        "anchors": [
+          {
+            "row": 1,
+            "column": 7
+          }
+        ]
+      },
+      {
+        "title": "Volunteer",
+        "raw_text": "11-12am Volunteer",
+        "start_date": "2028-08-08",
+        "end_date": "2028-08-08",
+        "start_time_text": "11",
+        "end_time_text": "12am",
+        "am_pm_written": true,
+        "legibility": "clear",
+        "confidence": 1.0,
+        "crossed_out": false,
+        "is_holiday_label": false,
+        "color": "orange",
+        "medium": "orange marker",
+        "location_on_board": "row 5, Tuesday cell",
+        "anchors": [
+          {
+            "row": 5,
+            "column": 3
+          }
+        ]
+      },
+      {
+        "title": "Team lunch",
+        "raw_text": "2am Team lunch",
+        "start_date": "2028-08-04",
+        "end_date": "2028-08-04",
+        "start_time_text": "2am",
+        "end_time_text": null,
+        "am_pm_written": true,
+        "legibility": "clear",
+        "confidence": 1.0,
+        "crossed_out": false,
+        "is_holiday_label": false,
+        "color": "blue",
+        "medium": "blue marker",
+        "location_on_board": "row 4, Friday cell",
+        "anchors": [
+          {
+            "row": 4,
+            "column": 6
+          }
+        ]
+      },
+      {
+        "title": "Beach trip",
+        "raw_text": "Beach trip",
+        "start_date": "2028-08-13",
+        "end_date": "2028-08-14",
+        "start_time_text": null,
+        "end_time_text": null,
+        "am_pm_written": false,
+        "legibility": "clear",
+        "confidence": 1.0,
+        "crossed_out": false,
+        "is_holiday_label": false,
+        "color": "brown",
+        "medium": "brown marker",
+        "location_on_board": "row 6, bar from Sunday to Monday",
+        "anchors": [
+          {
+            "row": 6,
+            "column": 1
+          },
+          {
+            "row": 6,
+            "column": 2
+          }
+        ]
+      },
+      {
+        "title": "Payday",
+        "raw_text": "Payday",
+        "start_date": "2028-08-04",
+        "end_date": "2028-08-04",
+        "start_time_text": null,
+        "end_time_text": null,
+        "am_pm_written": false,
+        "legibility": "clear",
+        "confidence": 1.0,
+        "crossed_out": false,
+        "is_holiday_label": false,
+        "color": "blue",
+        "medium": "blue marker",
+        "location_on_board": "row 4, Friday cell",
+        "anchors": [
+          {
+            "row": 4,
+            "column": 6
+          }
+        ]
+      },
+      {
+        "title": "Date night",
+        "raw_text": "10:45pm Date night",
+        "start_date": "2028-08-15",
+        "end_date": "2028-08-15",
+        "start_time_text": "10:45pm",
+        "end_time_text": null,
+        "am_pm_written": true,
+        "legibility": "clear",
+        "confidence": 1.0,
+        "crossed_out": false,
+        "is_holiday_label": false,
+        "color": "black",
+        "medium": "black marker",
+        "location_on_board": "row 6, Tuesday cell",
+        "anchors": [
+          {
+            "row": 6,
+            "column": 3
+          }
+        ]
+      },
+      {
+        "title": "Gym",
+        "raw_text": "Gym",
+        "start_date": "2028-07-25",
+        "end_date": "2028-07-25",
+        "start_time_text": null,
+        "end_time_text": null,
+        "am_pm_written": false,
+        "legibility": "clear",
+        "confidence": 1.0,
+        "crossed_out": false,
+        "is_holiday_label": false,
+        "color": "pink",
+        "medium": "pink sticky note",
+        "location_on_board": "row 3, Tuesday cell",
+        "anchors": [
+          {
+            "row": 3,
+            "column": 3
+          }
+        ]
+      }
+    ],
+    "non_event_marks": [
+      "faint erased writing in row 2, column 7"
+    ]
+  }
+}

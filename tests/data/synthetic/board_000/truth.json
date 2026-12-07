@@ -1,0 +1,241 @@
+{
+  "generator_version": 1,
+  "seed": 0,
+  "format": "weekly",
+  "image": "board.jpg",
+  "image_size": [
+    1280,
+    960
+  ],
+  "board_corners": [
+    [
+      105.67,
+      187.22
+    ],
+    [
+      1016.73,
+      155.11
+    ],
+    [
+      1029.43,
+      773.09
+    ],
+    [
+      138.03,
+      775.26
+    ]
+  ],
+  "reading": {
+    "schema_version": "1.0",
+    "layout": {
+      "description": "Monday-first one-week grid, 2026-03-23 to 2026-03-29",
+      "columns": 7,
+      "rows": 1,
+      "column_weekdays": [
+        "monday",
+        "tuesday",
+        "wednesday",
+        "thursday",
+        "friday",
+        "saturday",
+        "sunday"
+      ],
+      "month_labels": []
+    },
+    "anchors": [
+      {
+        "row": 1,
+        "column": 1,
+        "day_number": 23,
+        "date": "2026-03-23"
+      },
+      {
+        "row": 1,
+        "column": 2,
+        "day_number": 24,
+        "date": "2026-03-24"
+      },
+      {
+        "row": 1,
+        "column": 3,
+        "day_number": 25,
+        "date": "2026-03-25"
+      },
+      {
+        "row": 1,
+        "column": 4,
+        "day_number": 26,
+        "date": "2026-03-26"
+      },
+      {
+        "row": 1,
+        "column": 5,
+        "day_number": 27,
+        "date": "2026-03-27"
+      },
+      {
+        "row": 1,
+        "column": 6,
+        "day_number": 28,
+        "date": "2026-03-28"
+      },
+      {
+        "row": 1,
+        "column": 7,
+        "day_number": 29,
+        "date": "2026-03-29"
+      }
+    ],
+    "events": [
+      {
+        "title": "Visit Aunt Liz",
+        "raw_text": "Visit Aunt Liz",
+        "start_date": "2026-03-25",
+        "end_date": "2026-03-28",
+        "start_time_text": null,
+        "end_time_text": null,
+        "am_pm_written": false,
+        "legibility": "clear",
+        "confidence": 1.0,
+        "crossed_out": false,
+        "is_holiday_label": false,
+        "color": "blue",
+        "medium": "blue marker",
+        "location_on_board": "row 1, bar from Wednesday to Saturday",
+        "anchors": [
+          {
+            "row": 1,
+            "column": 3
+          },
+          {
+            "row": 1,
+            "column": 4
+          },
+          {
+            "row": 1,
+            "column": 5
+          },
+          {
+            "row": 1,
+            "column": 6
+          }
+        ]
+      },
+      {
+        "title": "Grandma visit",
+        "raw_text": "2:30-3 Grandma visit",
+        "start_date": "2026-03-27",
+        "end_date": "2026-03-27",
+        "start_time_text": "2:30",
+        "end_time_text": "3",
+        "am_pm_written": false,
+        "legibility": "clear",
+        "confidence": 1.0,
+        "crossed_out": false,
+        "is_holiday_label": false,
+        "color": "navy",
+        "medium": "navy marker",
+        "location_on_board": "row 1, Friday cell",
+        "anchors": [
+          {
+            "row": 1,
+            "column": 5
+          }
+        ]
+      },
+      {
+        "title": "Choir",
+        "raw_text": "Choir",
+        "start_date": "2026-03-25",
+        "end_date": "2026-03-25",
+        "start_time_text": null,
+        "end_time_text": null,
+        "am_pm_written": false,
+        "legibility": "clear",
+        "confidence": 1.0,
+        "crossed_out": false,
+        "is_holiday_label": false,
+        "color": "red",
+        "medium": "red marker",
+        "location_on_board": "row 1, Wednesday cell",
+        "anchors": [
+          {
+            "row": 1,
+            "column": 3
+          }
+        ]
+      },
+      {
+        "title": "Oil change",
+        "raw_text": "Oil change",
+        "start_date": "2026-03-29",
+        "end_date": "2026-03-29",
+        "start_time_text": null,
+        "end_time_text": null,
+        "am_pm_written": false,
+        "legibility": "clear",
+        "confidence": 1.0,
+        "crossed_out": false,
+        "is_holiday_label": false,
+        "color": "black",
+        "medium": "black marker",
+        "location_on_board": "row 1, Sunday cell",
+        "anchors": [
+          {
+            "row": 1,
+            "column": 7
+          }
+        ]
+      },
+      {
+        "title": "Bake sale",
+        "raw_text": "6:00 Bake sale",
+        "start_date": "2026-03-28",
+        "end_date": "2026-03-28",
+        "start_time_text": "6:00",
+        "end_time_text": null,
+        "am_pm_written": false,
+        "legibility": "clear",
+        "confidence": 1.0,
+        "crossed_out": false,
+        "is_holiday_label": false,
+        "color": "pink",
+        "medium": "pink marker",
+        "location_on_board": "row 1, Saturday cell",
+        "anchors": [
+          {
+            "row": 1,
+            "column": 6
+          }
+        ]
+      },
+      {
+        "title": "Payday",
+        "raw_text": "6:45-7 Payday",
+        "start_date": "2026-03-29",
+        "end_date": "2026-03-29",
+        "start_time_text": "6:45",
+        "end_time_text": "7",
+        "am_pm_written": false,
+        "legibility": "clear",
+        "confidence": 1.0,
+        "crossed_out": false,
+        "is_holiday_label": false,
+        "color": "brown",
+        "medium": "brown marker",
+        "location_on_board": "row 1, Sunday cell",
+        "anchors": [
+          {
+            "row": 1,
+            "column": 7
+          }
+        ]
+      }
+    ],
+    "non_event_marks": [
+      "brown smiley doodle in row 1, column 1",
+      "pink smiley doodle in row 1, column 2",
+      "faint erased writing in row 1, column 7"
+    ]
+  }
+}

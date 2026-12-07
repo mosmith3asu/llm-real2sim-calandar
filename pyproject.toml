@@ -14,8 +14,12 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
+    "numpy>=2.5.5",
+    "opencv-python-headless>=5.1.0.95",
+    "pillow>=13.0.0",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.4",
+    "pyyaml>=6.0.4",
     "rapidfuzz>=3.14.7",
     "structlog>=26.1.0",
     "typer>=0.29.3",
@@ -41,6 +45,7 @@ dev = [
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
     "ruff>=0.17.6",
+    "types-pyyaml>=6.0.12.20261206",
 ]
 
 [tool.ruff]
@@ -63,6 +68,7 @@ select = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
+"src/wbcal/synth/**" = ["S311"]  # seeded randomness for test data, not for security
 "tests/**" = [
     "S101",   # assert is how pytest works
     "TID251", # tests may scrub os.environ to isolate themselves

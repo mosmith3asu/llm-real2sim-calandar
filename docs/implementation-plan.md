@@ -70,14 +70,19 @@ keyed by date and board location.
 Every Claude call costs money, so the detector's only job is to call Claude **once per real
 edit** and never for anything else. It runs on the Pi's CPU at a few frames per second.
 
-1. Grayscale, blur, compare to the last frame that was *sent to Claude* (not the last frame).
-2. Changed pixels = `absdiff` above `pixel_threshold`, cleaned with a morphological open.
+1. Take the darkest of the three colour channels (light markers such as orange or yellow are
+   nearly white in plain grayscale), blur, and compare to the last frame that was *sent to
+   Claude* (not the last frame).
+2. Changed pixels = `absdiff` above `pixel_threshold`, cleaned with a morphological open, then
+   grown by about 1% of the board width so a word counts by the area it covers, not by its
+   thin strokes.
 3. A change counts only if the changed area is above `min_changed_area` of the board **and**
    the scene has been still (low frame-to-frame motion) for `stable_seconds`. This ignores a
    person walking past or standing in front while writing; the board is read once they step
-   away.
-4. Large uniform changes (lights on or off, sun moving) are normalized out with per-frame
-   brightness equalization; a global change with no local structure is ignored.
+   away. A new, solid dark blob (someone standing still in front) also blocks the read.
+4. Large uniform changes (lights on or off, sun moving) are normalized out by dividing each
+   frame by a coarse estimate of the lighting; a global change with no local structure is
+   ignored.
 5. Hard limits after detection: `min_seconds_between_calls` and `max_calls_per_day`.
 
 **Tunable sensitivity.** One setting, `WBCAL_SENSITIVITY`, picks a preset; any underlying value
@@ -85,9 +90,13 @@ can be overridden individually.
 
 | Preset | `pixel_threshold` | `min_changed_area` | `stable_seconds` | Typical use |
 |---|---|---|---|---|
-| `low` | 40 | 1.0% of board | 30 | Busy room, fewer calls, may miss a tiny edit |
-| `medium` (default) | 30 | 0.3% | 15 | A new word or sticky note triggers a read |
-| `high` | 20 | 0.1% | 8 | Catches a single changed digit; more calls |
+| `low` | 30 | 0.20% of board | 30 | Busy room, fewer calls, may miss a digit or a very short word |
+| `medium` (default) | 25 | 0.10% | 15 | A new word or sticky note triggers a read |
+| `high` | 20 | 0.04% | 8 | Catches a single changed digit; more calls |
+
+The Phase 2 values were measured with `wbcal tune` on the synthetic scenarios (see
+[`vision.md`](vision.md) and ADR 0005); the first draft of this table (1.0% / 0.3% / 0.1%)
+missed every edit at `low` and half of them at `medium`.
 
 `wbcal tune --source recording.mp4` replays a recording at every preset and prints how many
 Claude calls each would have made and which edits each would have missed, so the user can pick

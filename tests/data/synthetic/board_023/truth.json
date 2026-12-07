@@ -1,0 +1,307 @@
+{
+  "generator_version": 1,
+  "seed": 23,
+  "format": "two_week",
+  "image": "board.jpg",
+  "image_size": [
+    1280,
+    960
+  ],
+  "board_corners": [
+    [
+      117.5,
+      165.17
+    ],
+    [
+      1051.87,
+      137.7
+    ],
+    [
+      1098.7,
+      835.08
+    ],
+    [
+      95.45,
+      824.95
+    ]
+  ],
+  "reading": {
+    "schema_version": "1.0",
+    "layout": {
+      "description": "Monday-first two-week grid, 2026-02-02 to 2026-02-15",
+      "columns": 7,
+      "rows": 2,
+      "column_weekdays": [
+        "monday",
+        "tuesday",
+        "wednesday",
+        "thursday",
+        "friday",
+        "saturday",
+        "sunday"
+      ],
+      "month_labels": [
+        "February (title)"
+      ]
+    },
+    "anchors": [
+      {
+        "row": 1,
+        "column": 1,
+        "day_number": 2,
+        "date": "2026-02-02"
+      },
+      {
+        "row": 1,
+        "column": 2,
+        "day_number": 3,
+        "date": "2026-02-03"
+      },
+      {
+        "row": 1,
+        "column": 3,
+        "day_number": 4,
+        "date": "2026-02-04"
+      },
+      {
+        "row": 1,
+        "column": 4,
+        "day_number": 5,
+        "date": "2026-02-05"
+      },
+      {
+        "row": 1,
+        "column": 5,
+        "day_number": 6,
+        "date": "2026-02-06"
+      },
+      {
+        "row": 1,
+        "column": 6,
+        "day_number": 7,
+        "date": "2026-02-07"
+      },
+      {
+        "row": 1,
+        "column": 7,
+        "day_number": 8,
+        "date": "2026-02-08"
+      },
+      {
+        "row": 2,
+        "column": 1,
+        "day_number": 9,
+        "date": "2026-02-09"
+      },
+      {
+        "row": 2,
+        "column": 2,
+        "day_number": 10,
+        "date": "2026-02-10"
+      },
+      {
+        "row": 2,
+        "column": 3,
+        "day_number": 11,
+        "date": "2026-02-11"
+      },
+      {
+        "row": 2,
+        "column": 4,
+        "day_number": 12,
+        "date": "2026-02-12"
+      },
+      {
+        "row": 2,
+        "column": 5,
+        "day_number": 13,
+        "date": "2026-02-13"
+      },
+      {
+        "row": 2,
+        "column": 6,
+        "day_number": 14,
+        "date": "2026-02-14"
+      },
+      {
+        "row": 2,
+        "column": 7,
+        "day_number": 15,
+        "date": "2026-02-15"
+      }
+    ],
+    "events": [
+      {
+        "title": "",
+        "raw_text": "",
+        "start_date": "2026-02-02",
+        "end_date": "2026-02-02",
+        "start_time_text": null,
+        "end_time_text": null,
+        "am_pm_written": false,
+        "legibility": "unreadable",
+        "confidence": 0.0,
+        "crossed_out": false,
+        "is_holiday_label": false,
+        "color": "pink",
+        "medium": "pink marker",
+        "location_on_board": "row 1, Monday cell",
+        "anchors": [
+          {
+            "row": 1,
+            "column": 1
+          }
+        ]
+      },
+      {
+        "title": "Soccer practice",
+        "raw_text": "Soccer practice",
+        "start_date": "2026-02-02",
+        "end_date": "2026-02-02",
+        "start_time_text": null,
+        "end_time_text": null,
+        "am_pm_written": false,
+        "legibility": "clear",
+        "confidence": 1.0,
+        "crossed_out": false,
+        "is_holiday_label": false,
+        "color": "green",
+        "medium": "green sticky note",
+        "location_on_board": "row 1, Monday cell",
+        "anchors": [
+          {
+            "row": 1,
+            "column": 1
+          }
+        ]
+      },
+      {
+        "title": "Bake sale",
+        "raw_text": "Bake sale",
+        "start_date": "2026-02-10",
+        "end_date": "2026-02-10",
+        "start_time_text": null,
+        "end_time_text": null,
+        "am_pm_written": false,
+        "legibility": "clear",
+        "confidence": 1.0,
+        "crossed_out": true,
+        "is_holiday_label": false,
+        "color": "orange",
+        "medium": "orange marker",
+        "location_on_board": "row 2, Tuesday cell",
+        "anchors": [
+          {
+            "row": 2,
+            "column": 2
+          }
+        ]
+      },
+      {
+        "title": "Doctor",
+        "raw_text": "Doctor",
+        "start_date": "2026-02-07",
+        "end_date": "2026-02-07",
+        "start_time_text": null,
+        "end_time_text": null,
+        "am_pm_written": false,
+        "legibility": "clear",
+        "confidence": 1.0,
+        "crossed_out": false,
+        "is_holiday_label": false,
+        "color": "red",
+        "medium": "red marker",
+        "location_on_board": "row 1, Saturday cell",
+        "anchors": [
+          {
+            "row": 1,
+            "column": 6
+          }
+        ]
+      },
+      {
+        "title": "Water plants",
+        "raw_text": "8-9 Water plants",
+        "start_date": "2026-02-06",
+        "end_date": "2026-02-06",
+        "start_time_text": "8",
+        "end_time_text": "9",
+        "am_pm_written": false,
+        "legibility": "clear",
+        "confidence": 1.0,
+        "crossed_out": false,
+        "is_holiday_label": false,
+        "color": "purple",
+        "medium": "purple marker",
+        "location_on_board": "row 1, Friday cell",
+        "anchors": [
+          {
+            "row": 1,
+            "column": 5
+          }
+        ]
+      },
+      {
+        "title": "Road trip",
+        "raw_text": "Road trip",
+        "start_date": "2026-02-12",
+        "end_date": "2026-02-15",
+        "start_time_text": null,
+        "end_time_text": null,
+        "am_pm_written": false,
+        "legibility": "clear",
+        "confidence": 1.0,
+        "crossed_out": false,
+        "is_holiday_label": false,
+        "color": "navy",
+        "medium": "navy marker",
+        "location_on_board": "row 2, bar from Thursday to Sunday",
+        "anchors": [
+          {
+            "row": 2,
+            "column": 4
+          },
+          {
+            "row": 2,
+            "column": 5
+          },
+          {
+            "row": 2,
+            "column": 6
+          },
+          {
+            "row": 2,
+            "column": 7
+          }
+        ]
+      },
+      {
+        "title": "Valentine's Day",
+        "raw_text": "Valentine's Day",
+        "start_date": "2026-02-14",
+        "end_date": "2026-02-14",
+        "start_time_text": null,
+        "end_time_text": null,
+        "am_pm_written": false,
+        "legibility": "clear",
+        "confidence": 1.0,
+        "crossed_out": false,
+        "is_holiday_label": true,
+        "color": "grey",
+        "medium": "printed label",
+        "location_on_board": "row 2, Saturday cell",
+        "anchors": [
+          {
+            "row": 2,
+            "column": 6
+          }
+        ]
+      }
+    ],
+    "non_event_marks": [
+      "blue heart doodle in row 2, column 7",
+      "orange star doodle in row 1, column 2",
+      "faint erased writing in row 1, column 5"
+    ]
+  }
+}

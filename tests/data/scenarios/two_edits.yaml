@@ -1,0 +1,8 @@
+name: two_edits
+description: An event is added, the lights change, then a different event is erased.
+board_seed: 7
+duration: 230
+events:
+  - {at: 40, write: {seconds: 10, edit: {add: text, text: "Book club"}}}
+  - {at: 95, lights: {level: 0.7, seconds: 2}}
+  - {at: 130, write: {seconds: 10, edit: {erase: 1}}}

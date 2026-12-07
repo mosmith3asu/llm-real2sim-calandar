@@ -44,6 +44,7 @@ git clone https://github.com/mosmith3asu/llm-real2sim-calendar && cd llm-real2si
 uv sync
 uv run pytest                     # offline, no credentials needed
 uv run wbcal doctor               # checks Python, config and credentials (no network calls)
+uv run wbcal tune --source tests/data/scenarios/two_edits.yaml   # pick a sensitivity, offline
 uv run wbcal simulate scenarios/week_edits.yaml   # full pipeline, all virtual
 uv run wbcal init                 # guided setup: Claude credentials, Google OAuth, calendar
 uv run wbcal run --source webcam --dry-run   # show what would change
@@ -60,6 +61,7 @@ Setup guides:
 - [Behaviour spec](docs/spec.md)
 - [Implementation plan](docs/implementation-plan.md)
 - [How the board is read (flowchart)](docs/extraction.md)
+- [Computer vision and synthetic boards](docs/vision.md)
 - [Tooling research](docs/research/tooling.md)
 - [Architecture decisions](docs/adr/)
 - [Working rules](CLAUDE.md) and [contributing](CONTRIBUTING.md)

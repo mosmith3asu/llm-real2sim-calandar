@@ -1,0 +1,8 @@
+name: add_event
+description: Someone walks past, then someone writes a new event and leaves; later the lights dim.
+board_seed: 3
+duration: 200
+events:
+  - {at: 40, walk: {seconds: 4}}
+  - {at: 60, write: {seconds: 12, edit: {add: text, text: "Dentist"}}}
+  - {at: 130, lights: {level: 0.6, seconds: 2}}

@@ -1,0 +1,277 @@
+{
+  "generator_version": 1,
+  "seed": 6,
+  "format": "weekly",
+  "image": "board.jpg",
+  "image_size": [
+    1280,
+    960
+  ],
+  "board_corners": [
+    [
+      265.67,
+      176.07
+    ],
+    [
+      1177.55,
+      153.77
+    ],
+    [
+      1158.36,
+      866.92
+    ],
+    [
+      227.56,
+      871.78
+    ]
+  ],
+  "reading": {
+    "schema_version": "1.0",
+    "layout": {
+      "description": "Monday-first one-week grid, 2027-06-14 to 2027-06-20",
+      "columns": 7,
+      "rows": 1,
+      "column_weekdays": [
+        "monday",
+        "tuesday",
+        "wednesday",
+        "thursday",
+        "friday",
+        "saturday",
+        "sunday"
+      ],
+      "month_labels": []
+    },
+    "anchors": [
+      {
+        "row": 1,
+        "column": 1,
+        "day_number": 14,
+        "date": "2027-06-14"
+      },
+      {
+        "row": 1,
+        "column": 2,
+        "day_number": 15,
+        "date": "2027-06-15"
+      },
+      {
+        "row": 1,
+        "column": 3,
+        "day_number": 16,
+        "date": "2027-06-16"
+      },
+      {
+        "row": 1,
+        "column": 4,
+        "day_number": 17,
+        "date": "2027-06-17"
+      },
+      {
+        "row": 1,
+        "column": 5,
+        "day_number": 18,
+        "date": "2027-06-18"
+      },
+      {
+        "row": 1,
+        "column": 6,
+        "day_number": 19,
+        "date": "2027-06-19"
+      },
+      {
+        "row": 1,
+        "column": 7,
+        "day_number": 20,
+        "date": "2027-06-20"
+      }
+    ],
+    "events": [
+      {
+        "title": "Trash day",
+        "raw_text": "Trash day",
+        "start_date": "2027-06-16",
+        "end_date": "2027-06-16",
+        "start_time_text": null,
+        "end_time_text": null,
+        "am_pm_written": false,
+        "legibility": "clear",
+        "confidence": 1.0,
+        "crossed_out": false,
+        "is_holiday_label": false,
+        "color": "red",
+        "medium": "red marker",
+        "location_on_board": "row 1, Wednesday cell",
+        "anchors": [
+          {
+            "row": 1,
+            "column": 3
+          }
+        ]
+      },
+      {
+        "title": "Paint night",
+        "raw_text": "Paint night",
+        "start_date": "2027-06-18",
+        "end_date": "2027-06-18",
+        "start_time_text": null,
+        "end_time_text": null,
+        "am_pm_written": false,
+        "legibility": "clear",
+        "confidence": 1.0,
+        "crossed_out": false,
+        "is_holiday_label": false,
+        "color": "green",
+        "medium": "green marker",
+        "location_on_board": "row 1, Friday cell",
+        "anchors": [
+          {
+            "row": 1,
+            "column": 5
+          }
+        ]
+      },
+      {
+        "title": "Car inspection",
+        "raw_text": "Car inspection",
+        "start_date": "2027-06-16",
+        "end_date": "2027-06-16",
+        "start_time_text": null,
+        "end_time_text": null,
+        "am_pm_written": false,
+        "legibility": "clear",
+        "confidence": 1.0,
+        "crossed_out": false,
+        "is_holiday_label": false,
+        "color": "purple",
+        "medium": "purple marker",
+        "location_on_board": "row 1, Wednesday cell",
+        "anchors": [
+          {
+            "row": 1,
+            "column": 3
+          }
+        ]
+      },
+      {
+        "title": "Vet appt",
+        "raw_text": "Vet appt",
+        "start_date": "2027-06-15",
+        "end_date": "2027-06-15",
+        "start_time_text": null,
+        "end_time_text": null,
+        "am_pm_written": false,
+        "legibility": "clear",
+        "confidence": 1.0,
+        "crossed_out": false,
+        "is_holiday_label": false,
+        "color": "green",
+        "medium": "green marker",
+        "location_on_board": "row 1, Tuesday cell",
+        "anchors": [
+          {
+            "row": 1,
+            "column": 2
+          }
+        ]
+      },
+      {
+        "title": "Concert",
+        "raw_text": "Concert",
+        "start_date": "2027-06-19",
+        "end_date": "2027-06-19",
+        "start_time_text": null,
+        "end_time_text": null,
+        "am_pm_written": false,
+        "legibility": "clear",
+        "confidence": 1.0,
+        "crossed_out": false,
+        "is_holiday_label": false,
+        "color": "pink",
+        "medium": "pink marker",
+        "location_on_board": "row 1, Saturday cell",
+        "anchors": [
+          {
+            "row": 1,
+            "column": 6
+          }
+        ]
+      },
+      {
+        "title": "Doctor",
+        "raw_text": "7-8pm Doctor",
+        "start_date": "2027-06-20",
+        "end_date": "2027-06-20",
+        "start_time_text": "7",
+        "end_time_text": "8pm",
+        "am_pm_written": true,
+        "legibility": "clear",
+        "confidence": 1.0,
+        "crossed_out": false,
+        "is_holiday_label": false,
+        "color": "black",
+        "medium": "black marker",
+        "location_on_board": "row 1, Sunday cell",
+        "anchors": [
+          {
+            "row": 1,
+            "column": 7
+          }
+        ]
+      },
+      {
+        "title": "Conference",
+        "raw_text": "Conference",
+        "start_date": "2027-06-18",
+        "end_date": "2027-06-20",
+        "start_time_text": null,
+        "end_time_text": null,
+        "am_pm_written": false,
+        "legibility": "clear",
+        "confidence": 1.0,
+        "crossed_out": false,
+        "is_holiday_label": false,
+        "color": "green",
+        "medium": "green marker",
+        "location_on_board": "row 1, bar from Friday to Sunday",
+        "anchors": [
+          {
+            "row": 1,
+            "column": 5
+          },
+          {
+            "row": 1,
+            "column": 6
+          },
+          {
+            "row": 1,
+            "column": 7
+          }
+        ]
+      },
+      {
+        "title": "Pick up meds",
+        "raw_text": "Pick up meds",
+        "start_date": "2027-06-17",
+        "end_date": "2027-06-17",
+        "start_time_text": null,
+        "end_time_text": null,
+        "am_pm_written": false,
+        "legibility": "clear",
+        "confidence": 1.0,
+        "crossed_out": false,
+        "is_holiday_label": false,
+        "color": "navy",
+        "medium": "navy marker",
+        "location_on_board": "row 1, Thursday cell",
+        "anchors": [
+          {
+            "row": 1,
+            "column": 4
+          }
+        ]
+      }
+    ],
+    "non_event_marks": []
+  }
+}
