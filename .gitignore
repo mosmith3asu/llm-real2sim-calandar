@@ -1,0 +1,36 @@
+# --- Secrets: never commit ---
+.env
+.env.*
+!.env.example
+credentials.json
+client_secret*.json
+token.json
+secrets/
+*.pem
+
+# --- Runtime data ---
+data/runtime/
+captures/
+state/*.db
+*.sqlite3
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# --- Eval outputs (summaries are committed under docs/evals/) ---
+evals/runs/
+
+# --- OS / editors ---
+.DS_Store
+.idea/
+.vscode/
