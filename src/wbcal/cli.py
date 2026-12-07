@@ -3,13 +3,21 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Annotated
+from typing import TYPE_CHECKING, Annotated
 
 import typer
 
 from wbcal import __version__
-from wbcal.config import Sensitivity, load_settings
+from wbcal.config import Sensitivity, Settings, load_settings
 from wbcal.doctor import Status, run_checks, worst
+
+if TYPE_CHECKING:
+    from anthropic import Anthropic
+
+    from wbcal.budget import BudgetLedger
+    from wbcal.evals.cases import EvalCase
+    from wbcal.extract import ExtractorConfig, TierMode
+    from wbcal.extract.transport import FixtureStore
 
 app = typer.Typer(
     name="wbcal",
@@ -288,3 +296,239 @@ def scene(
             writer.write(frame.image)
     edits = ", ".join(f"{e.applied_at:.0f}s" for e in src.edits) or "none"
     typer.echo(f"Wrote {out} ({sc.duration:.0f}s at {sc.fps:g} fps). Edits at: {edits}")
+
+
+# ---------------------------------------------------------------- Phase 3: extraction and evals
+
+DEFAULT_EVAL_DATASETS = (Path("tests/data/real"), Path("tests/data/synthetic"))
+DEFAULT_FIXTURES = Path("tests/data/recorded")
+
+
+def _client(env_file: Path) -> tuple[Settings, Anthropic]:
+    """Settings and an SDK client, or a clear error when there are no Claude credentials."""
+    from anthropic import Anthropic
+
+    from wbcal.doctor import check_anthropic
+
+    settings = load_settings(env_file)
+    check = check_anthropic(settings)
+    if check.status is not Status.OK:
+        typer.echo(f"error: {check.detail}. {check.hint}", err=True)
+        raise typer.Exit(code=2)
+    key = settings.anthropic_api_key
+    return settings, Anthropic(api_key=key.get_secret_value()) if key else Anthropic()
+
+
+@app.command()
+def extract(
+    photo: Annotated[Path, typer.Argument(help="A board photo.", exists=True, dir_okay=False)],
+    mode: Annotated[str, typer.Option("--mode", help="tiered, fast or strong.")] = "tiered",
+    today: Annotated[
+        str | None, typer.Option("--today", help="Date to read the board as of (YYYY-MM-DD).")
+    ] = None,
+    as_json: Annotated[bool, typer.Option("--json", help="Print the raw reading.")] = False,
+    env_file: Annotated[Path, typer.Option("--env-file")] = Path(".env"),
+) -> None:
+    """Read one photo with Claude (a live call that costs money) and print the events."""
+    import datetime as dt
+
+    from wbcal.budget import BudgetLedger, Limits, Purpose
+    from wbcal.extract import ClaudeExtractor, ExtractionError, ExtractorConfig, TierMode
+    from wbcal.extract.image import prepare_image
+    from wbcal.extract.transport import SDKTransport
+    from wbcal.log import bind_run_id, configure_logging
+    from wbcal.rules import RuleConfig
+
+    configure_logging()
+    settings, client = _client(env_file)
+    ledger = BudgetLedger(
+        settings.budget_ledger_path, Limits(monthly_budget_usd=settings.monthly_budget_usd)
+    )
+    extractor = ClaudeExtractor(
+        SDKTransport(client),
+        ExtractorConfig.from_settings(settings),
+        RuleConfig.from_settings(settings),
+        ledger=ledger,
+        purpose=Purpose.MANUAL,
+        mode=TierMode(mode),
+        run_id=bind_run_id(),
+    )
+    day = dt.date.fromisoformat(today) if today else dt.datetime.now(settings.tz).date()
+    try:
+        result = extractor.extract(prepare_image(photo, crop=settings.board_crop), day)
+    except (ExtractionError, RuntimeError) as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+    if as_json:
+        typer.echo(result.reading.model_dump_json(indent=2))
+        return
+    typer.echo(
+        f"{result.reading.layout.description} ({len(result.reading.anchors)} dates, "
+        f"read by {result.model}, ${result.cost_usd:.4f})"
+    )
+    if result.escalated:
+        typer.echo("Escalated: " + "; ".join(result.escalation_reasons))
+    for event in sorted(result.rendered.events, key=lambda e: e.start_date):
+        typer.echo(f"  {event.start_date}  {event.fields.title}")
+    for skipped in result.rendered.skipped:
+        typer.echo(f"  skipped: {skipped.title} ({skipped.reason.value})")
+
+
+@app.command(name="eval")
+def eval_(
+    dataset: Annotated[
+        list[Path] | None,
+        typer.Option("--dataset", help="Folder of boards (repeatable). Default: real + synthetic."),
+    ] = None,
+    mode: Annotated[
+        list[str] | None,
+        typer.Option("--mode", help="fast, strong or tiered (repeatable). Default: all three."),
+    ] = None,
+    fixtures: Annotated[
+        Path, typer.Option("--fixtures", help="Recorded responses folder.")
+    ] = DEFAULT_FIXTURES,
+    record: Annotated[
+        bool,
+        typer.Option("--record", help="Call Claude for requests not yet recorded (costs money)."),
+    ] = False,
+    rerecord: Annotated[
+        bool, typer.Option("--rerecord", help="With --record, replace existing recordings.")
+    ] = False,
+    batch: Annotated[
+        bool,
+        typer.Option(
+            "--batch", help="With --record, send first reads as a Message Batch (half price)."
+        ),
+    ] = False,
+    repeat: Annotated[int, typer.Option("--repeat", min=1, help="Reads per board.")] = 1,
+    limit: Annotated[
+        int | None, typer.Option("--limit", min=1, help="Only the first N boards.")
+    ] = None,
+    strong_every: Annotated[
+        int,
+        typer.Option(
+            "--strong-every",
+            min=1,
+            help="Strong-only mode reads real photos and every Nth synthetic board.",
+        ),
+    ] = 5,
+    max_cost: Annotated[
+        float, typer.Option("--max-cost", min=0.0, help="Stop recording past this many dollars.")
+    ] = 3.0,
+    report_dir: Annotated[
+        Path | None, typer.Option("--report-dir", help="Write the Markdown report here.")
+    ] = None,
+    env_file: Annotated[Path, typer.Option("--env-file")] = Path(".env"),
+) -> None:
+    """Score the extractor on labelled boards. Replays recordings unless --record is given."""
+    from wbcal.budget import BudgetLedger, Limits
+    from wbcal.evals.cases import load_cases
+    from wbcal.evals.report import render_report, write_report
+    from wbcal.evals.runner import default_strong_subset, run_eval
+    from wbcal.extract import ExtractorConfig, TierMode
+    from wbcal.extract.transport import (
+        FixtureStore,
+        RecordingTransport,
+        ReplayTransport,
+        SDKTransport,
+        Transport,
+    )
+    from wbcal.log import bind_run_id, configure_logging
+    from wbcal.rules import RuleConfig
+
+    configure_logging(level="WARNING")
+    if (batch or rerecord) and not record:
+        typer.echo("error: --batch and --rerecord need --record", err=True)
+        raise typer.Exit(code=2)
+    modes = [TierMode(m) for m in (mode or [m.value for m in TierMode])]
+    settings = load_settings(env_file)
+    client: Anthropic | None = None
+    if record:
+        settings, client = _client(env_file)
+    rules = RuleConfig.from_settings(settings)
+    config = ExtractorConfig.from_settings(settings)
+    roots = list(dataset or DEFAULT_EVAL_DATASETS)
+    missing = [str(root) for root in roots if not root.is_dir()]
+    if missing:
+        typer.echo(f"error: dataset folder not found: {', '.join(missing)}", err=True)
+        raise typer.Exit(code=2)
+    cases = load_cases(roots, rules)[:limit]
+    if not cases:
+        typer.echo("error: no eval cases found", err=True)
+        raise typer.Exit(code=1)
+    store = FixtureStore(fixtures / config.prompt_version)
+    run_id = bind_run_id()
+    ledger = None
+    transport: Transport = ReplayTransport(store)
+    if client is not None:
+        ledger = BudgetLedger(
+            settings.budget_ledger_path, Limits(monthly_budget_usd=settings.monthly_budget_usd)
+        )
+        transport = RecordingTransport(SDKTransport(client), store, overwrite=rerecord)
+        if batch:
+            _record_first_reads(cases, modes, config, store, client, ledger, run_id, strong_every)
+
+    run = run_eval(
+        cases,
+        modes,
+        transport,
+        config,
+        rules,
+        ledger=ledger,
+        repeat=repeat,
+        strong_cases=default_strong_subset(cases, strong_every),
+        max_cost_usd=max_cost if record else None,
+        live=record,
+        run_id=run_id,
+    )
+    text = render_report(run)
+    typer.echo(text)
+    if report_dir is not None:
+        typer.echo(f"Report written to {write_report(run, report_dir)}")
+    if all(r.extraction is None for r in run.results):
+        typer.echo("No board was read. Record responses with `wbcal eval --record`.", err=True)
+        raise typer.Exit(code=1)
+
+
+def _record_first_reads(
+    cases: list[EvalCase],
+    modes: list[TierMode],
+    config: ExtractorConfig,
+    store: FixtureStore,
+    client: Anthropic,
+    ledger: BudgetLedger,
+    run_id: str,
+    strong_every: int,
+) -> None:
+    from wbcal.evals.batch import record_batch
+    from wbcal.evals.runner import default_strong_subset
+    from wbcal.extract import Tier, TierMode
+    from wbcal.extract.image import prepare_image
+    from wbcal.extract.request import ClaudeRequest
+
+    strong_cases = default_strong_subset(cases, strong_every)
+    tiers = set()
+    if TierMode.FAST_ONLY in modes or TierMode.TIERED in modes:
+        tiers.add(Tier.FAST)
+    if TierMode.STRONG_ONLY in modes:
+        tiers.add(Tier.STRONG)
+    requests = []
+    for case in cases:
+        image = prepare_image(case.image)
+        for tier in tiers:
+            if tier is Tier.STRONG and case.name not in strong_cases:
+                continue
+            settings = config.tier(tier)
+            requests.append(
+                ClaudeRequest(
+                    model=settings.model,
+                    effort=settings.effort,
+                    image=image,
+                    today=case.today,
+                    timezone=config.timezone,
+                    prompt_version=config.prompt_version,
+                )
+            )
+    typer.echo(f"Submitting up to {len(requests)} first reads as a Message Batch...")
+    count = record_batch(requests, client, store, ledger=ledger, run_id=run_id)
+    typer.echo(f"Recorded {count} batched responses.")

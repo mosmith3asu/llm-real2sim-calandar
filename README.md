@@ -6,9 +6,10 @@ and a deterministic diff engine updates Google Calendar.
 
 [![CI](https://github.com/mosmith3asu/llm-real2sim-calendar/actions/workflows/ci.yml/badge.svg)](https://github.com/mosmith3asu/llm-real2sim-calendar/actions/workflows/ci.yml)
 
-> **Status:** Phase 0 (repository foundations) is in place: package, config, CLI skeleton,
-> offline tests and CI. See the [implementation plan](docs/implementation-plan.md). The other
-> commands below describe the target interface and are built phase by phase.
+> **Status:** Phases 0-3 are in place: foundations, the contract and diff engine, synthetic
+> boards and change detection, and the two-tier Claude extractor with its eval harness. See the
+> [implementation plan](docs/implementation-plan.md). The other commands below describe the
+> target interface and are built phase by phase.
 
 ```mermaid
 flowchart LR
@@ -45,6 +46,8 @@ uv sync
 uv run pytest                     # offline, no credentials needed
 uv run wbcal doctor               # checks Python, config and credentials (no network calls)
 uv run wbcal tune --source tests/data/scenarios/two_edits.yaml   # pick a sensitivity, offline
+uv run wbcal extract tests/data/real/sample_board_2026-11.jpg   # one live Claude read
+uv run wbcal eval                 # score the extractor from recorded responses (free)
 uv run wbcal simulate scenarios/week_edits.yaml   # full pipeline, all virtual
 uv run wbcal init                 # guided setup: Claude credentials, Google OAuth, calendar
 uv run wbcal run --source webcam --dry-run   # show what would change

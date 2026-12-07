@@ -1,0 +1,304 @@
+"""The two-tier Claude extractor (spec M1-M3, docs/extraction.md).
+
+1. Read with the fast tier (Haiku 5.5).
+2. Check ``stop_reason`` (refusal, max_tokens) before touching the parsed output.
+3. Run the date-alignment check. On failure, re-ask the same tier once with the mismatches.
+4. Escalate to the strong tier (Opus 5.5) if the alignment still fails, if more than
+   ``WBCAL_ESCALATE_UNCERTAIN_RATIO`` of the events would be tagged ``[?]``/``[!]``, or if the
+   caller's guard check says the plan would trip the mass-delete guard. The strong reading is
+   then used in full.
+
+Every call is charged to the budget ledger from its ``usage`` (spec C4) and logged with its token
+counts and cost. Replayed fixtures cost nothing and are not charged.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+from collections import OrderedDict
+from collections.abc import Callable
+from dataclasses import dataclass, replace
+from typing import Any, cast
+
+from anthropic.lib._parse._response import parse_response
+from anthropic.types import Message
+from pydantic import ValidationError
+
+from wbcal.alignment import AlignmentReport, check_alignment
+from wbcal.budget import BudgetLedger, LedgerEntry, Purpose, TokenUsage, cost_of
+from wbcal.config import Effort, Settings
+from wbcal.contract import WhiteboardReading
+from wbcal.extract.base import (
+    Attempt,
+    Extraction,
+    ExtractionError,
+    InvalidOutputError,
+    RefusalError,
+    Tier,
+    TierMode,
+    TruncatedError,
+)
+from wbcal.extract.image import BoardImage
+from wbcal.extract.request import ClaudeRequest
+from wbcal.extract.transport import Transport
+from wbcal.log import get_logger
+from wbcal.prompts import DEFAULT_PROMPT, prompt_digest
+from wbcal.rules import ReadContext, RenderedReading, RuleConfig, render_reading
+
+log = get_logger(__name__)
+
+EscalationCheck = Callable[[RenderedReading], str | None]
+"""Returns a reason to escalate (e.g. the plan trips the mass-delete guard), or ``None``."""
+
+ESTIMATE_USAGE = TokenUsage(input_tokens=5_000, output_tokens=8_000)
+"""Rough size of one read, used only to refuse a call that would cross the budget."""
+
+
+@dataclass(frozen=True)
+class TierSettings:
+    model: str
+    effort: Effort
+
+
+@dataclass(frozen=True)
+class ExtractorConfig:
+    fast: TierSettings
+    strong: TierSettings
+    escalate_uncertain_ratio: float = 0.2
+    prompt_version: str = DEFAULT_PROMPT
+    timezone: str = "America/Phoenix"
+
+    @classmethod
+    def from_settings(cls, settings: Settings) -> ExtractorConfig:
+        return cls(
+            fast=TierSettings(settings.model_fast, settings.effort_fast),
+            strong=TierSettings(settings.model_strong, settings.effort_strong),
+            escalate_uncertain_ratio=settings.escalate_uncertain_ratio,
+            timezone=settings.timezone,
+        )
+
+    def tier(self, tier: Tier) -> TierSettings:
+        return self.fast if tier is Tier.FAST else self.strong
+
+
+@dataclass(frozen=True)
+class _TierRead:
+    reading: WhiteboardReading
+    rendered: RenderedReading
+    attempts: tuple[Attempt, ...]
+
+
+class ClaudeExtractor:
+    """Reads a board with Claude through a :class:`Transport` (live, recording or replay)."""
+
+    def __init__(
+        self,
+        transport: Transport,
+        config: ExtractorConfig,
+        rules: RuleConfig,
+        *,
+        ledger: BudgetLedger | None = None,
+        purpose: Purpose = Purpose.LIVE,
+        mode: TierMode = TierMode.TIERED,
+        run_id: str = "",
+        escalation_check: EscalationCheck | None = None,
+        sample: int = 0,
+        cache_size: int = 8,
+        clock: Callable[[], dt.datetime] | None = None,
+    ) -> None:
+        self.transport = transport
+        self.config = config
+        self.rules = rules
+        self.ledger = ledger
+        self.purpose = purpose
+        self.mode = mode
+        self.run_id = run_id
+        self.escalation_check = escalation_check
+        self.sample = sample
+        self._cache: OrderedDict[tuple[str, dt.date], Extraction] = OrderedDict()
+        self._cache_size = cache_size
+        self._clock = clock or (lambda: dt.datetime.now(rules.tz))
+
+    # ------------------------------------------------------------------ public
+
+    def extract(self, image: BoardImage, today: dt.date) -> Extraction:
+        cache_key = (image.sha256, today)
+        cached = self._cache.get(cache_key)
+        if cached is not None:
+            log.info("reading_cache_hit", image=image.sha256[:12])
+            return replace(cached, attempts=(), from_cache=True)
+
+        first = Tier.STRONG if self.mode is TierMode.STRONG_ONLY else Tier.FAST
+        read = self._read_tier(first, image, today)
+        reasons: tuple[str, ...] = ()
+        fast_rendered: RenderedReading | None = None
+        if self.mode is TierMode.TIERED:
+            reasons = self._escalation_reasons(read.rendered)
+        if reasons:
+            log.info("escalating", reasons=list(reasons), image=image.sha256[:12])
+            try:
+                strong = self._read_tier(Tier.STRONG, image, today)
+            except ExtractionError as exc:
+                log.warning("escalation_failed_keeping_fast_reading", error=str(exc))
+                read = replace(read, attempts=read.attempts + exc.attempts)
+            else:
+                fast_rendered = read.rendered
+                read = replace(strong, attempts=read.attempts + strong.attempts)
+                first = Tier.STRONG
+
+        extraction = Extraction(
+            reading=read.reading,
+            rendered=read.rendered,
+            tier=first,
+            model=self.config.tier(first).model,
+            prompt_version=self.config.prompt_version,
+            image_sha256=image.sha256,
+            attempts=read.attempts,
+            escalation_reasons=reasons,
+            fast_rendered=fast_rendered,
+        )
+        log.info(
+            "extraction_done",
+            tier=extraction.tier.value,
+            model=extraction.model,
+            prompt=f"{self.config.prompt_version}:{prompt_digest(self.config.prompt_version)}",
+            events=len(extraction.rendered.events),
+            tagged_ratio=round(extraction.rendered.tagged_ratio, 3),
+            alignment_ok=extraction.alignment.ok,
+            escalated=extraction.escalated,
+            calls=len(extraction.attempts),
+            cost_usd=round(extraction.cost_usd, 6),
+        )
+        self._cache[cache_key] = extraction
+        while len(self._cache) > self._cache_size:
+            self._cache.popitem(last=False)
+        return extraction
+
+    # ------------------------------------------------------------------ steps
+
+    def _escalation_reasons(self, rendered: RenderedReading) -> tuple[str, ...]:
+        reasons: list[str] = []
+        if not rendered.alignment.ok:
+            reasons.append("date-alignment check failed after one retry")
+        ratio = rendered.tagged_ratio
+        if ratio > self.config.escalate_uncertain_ratio:
+            reasons.append(
+                f"{ratio:.0%} of events tagged [?] or [!] "
+                f"(threshold {self.config.escalate_uncertain_ratio:.0%})"
+            )
+        if self.escalation_check is not None:
+            extra = self.escalation_check(rendered)
+            if extra:
+                reasons.append(extra)
+        return tuple(reasons)
+
+    def _read_tier(self, tier: Tier, image: BoardImage, today: dt.date) -> _TierRead:
+        """One read on ``tier``, with the single feedback retry on an alignment failure."""
+        reading, alignment, attempt = self._call(tier, image, today, feedback=None)
+        attempts: tuple[Attempt, ...] = (attempt,)
+        if not alignment.ok:
+            log.info("alignment_retry", tier=tier.value, mismatches=len(alignment.mismatches))
+            try:
+                retry_reading, retry_alignment, retry = self._call(
+                    tier, image, today, feedback=alignment.feedback()
+                )
+            except ExtractionError as exc:
+                log.warning("alignment_retry_failed", error=str(exc))
+                attempts += exc.attempts
+            else:
+                attempts += (retry,)
+                reading, alignment = retry_reading, retry_alignment
+        rendered = render_reading(
+            reading,
+            self.rules,
+            ReadContext(model=self.config.tier(tier).model, run_id=self.run_id),
+            alignment,
+        )
+        return _TierRead(reading=reading, rendered=rendered, attempts=attempts)
+
+    def _call(
+        self, tier: Tier, image: BoardImage, today: dt.date, *, feedback: str | None
+    ) -> tuple[WhiteboardReading, AlignmentReport, Attempt]:
+        settings = self.config.tier(tier)
+        request = ClaudeRequest(
+            model=settings.model,
+            effort=settings.effort,
+            image=image,
+            today=today,
+            timezone=self.config.timezone,
+            prompt_version=self.config.prompt_version,
+            feedback=feedback,
+            sample=self.sample,
+        )
+        if self.ledger is not None:
+            self.ledger.check(
+                self._clock(), self.purpose, estimate_usd=cost_of(ESTIMATE_USAGE, settings.model)
+            )
+        result = self.transport.send(request)
+        message = result.message
+        usage = TokenUsage.of(message.usage)
+        cost = 0.0 if result.replayed else cost_of(usage, settings.model, batch=result.batch)
+        if self.ledger is not None and not result.replayed:
+            self.ledger.record(
+                LedgerEntry(
+                    at=self._clock(),
+                    model=settings.model,
+                    purpose=self.purpose,
+                    cost_usd=cost,
+                    input_tokens=usage.input_tokens,
+                    output_tokens=usage.output_tokens,
+                    cache_write_tokens=usage.cache_write_tokens,
+                    cache_read_tokens=usage.cache_read_tokens,
+                    run_id=self.run_id,
+                )
+            )
+        attempt = Attempt(
+            tier=tier,
+            model=settings.model,
+            effort=settings.effort,
+            request_key=request.key,
+            stop_reason=message.stop_reason,
+            usage=usage,
+            cost_usd=cost,
+            latency_s=result.latency_s,
+            replayed=result.replayed,
+            batch=result.batch,
+            with_feedback=feedback is not None,
+        )
+        log.info(
+            "claude_call",
+            tier=tier.value,
+            model=settings.model,
+            effort=settings.effort,
+            stop_reason=message.stop_reason,
+            input_tokens=usage.input_tokens,
+            output_tokens=usage.output_tokens,
+            cache_read_tokens=usage.cache_read_tokens,
+            cache_write_tokens=usage.cache_write_tokens,
+            cost_usd=round(cost, 6),
+            latency_s=round(result.latency_s, 2),
+            replayed=result.replayed,
+            request=request.key[:12],
+        )
+        reading = parse_reading(message, attempt)
+        alignment = check_alignment(reading)
+        return reading, alignment, replace(attempt, alignment_ok=alignment.ok)
+
+
+def parse_reading(message: Message, attempt: Attempt | None = None) -> WhiteboardReading:
+    """Check ``stop_reason`` first, then parse the text with the SDK's structured-output parser."""
+    attempts = (attempt,) if attempt is not None else ()
+    if message.stop_reason == "refusal":
+        category = message.stop_details.category if message.stop_details else None
+        raise RefusalError(f"Claude declined to read the board (category: {category})", attempts)
+    if message.stop_reason == "max_tokens":
+        raise TruncatedError("the reading was cut off at max_tokens", attempts)
+    try:
+        # The SDK types ``output_format`` as an instance of the type; ``messages.parse`` casts too.
+        parsed = parse_response(output_format=cast(Any, WhiteboardReading), response=message)
+    except ValidationError as exc:
+        raise InvalidOutputError(f"reading failed validation: {exc}", attempts) from exc
+    for block in parsed.content:
+        if block.type == "text" and isinstance(block.parsed_output, WhiteboardReading):
+            return block.parsed_output
+    raise InvalidOutputError("the response had no text block to parse", attempts)
