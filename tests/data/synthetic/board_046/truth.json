@@ -1,0 +1,163 @@
+{
+  "generator_version": 1,
+  "seed": 46,
+  "format": "weekly",
+  "image": "board.jpg",
+  "image_size": [
+    1280,
+    960
+  ],
+  "board_corners": [
+    [
+      184.47,
+      82.42
+    ],
+    [
+      1166.02,
+      62.31
+    ],
+    [
+      1197.02,
+      811.09
+    ],
+    [
+      204.9,
+      867.46
+    ]
+  ],
+  "reading": {
+    "schema_version": "1.0",
+    "layout": {
+      "description": "Sunday-first one-week grid, 2027-04-11 to 2027-04-17",
+      "columns": 7,
+      "rows": 1,
+      "column_weekdays": [
+        "sunday",
+        "monday",
+        "tuesday",
+        "wednesday",
+        "thursday",
+        "friday",
+        "saturday"
+      ],
+      "month_labels": [
+        "Week of Apr 11 (title)"
+      ]
+    },
+    "anchors": [
+      {
+        "row": 1,
+        "column": 1,
+        "day_number": 11,
+        "date": "2027-04-11"
+      },
+      {
+        "row": 1,
+        "column": 2,
+        "day_number": 12,
+        "date": "2027-04-12"
+      },
+      {
+        "row": 1,
+        "column": 3,
+        "day_number": 13,
+        "date": "2027-04-13"
+      },
+      {
+        "row": 1,
+        "column": 4,
+        "day_number": 14,
+        "date": "2027-04-14"
+      },
+      {
+        "row": 1,
+        "column": 5,
+        "day_number": 15,
+        "date": "2027-04-15"
+      },
+      {
+        "row": 1,
+        "column": 6,
+        "day_number": 16,
+        "date": "2027-04-16"
+      },
+      {
+        "row": 1,
+        "column": 7,
+        "day_number": 17,
+        "date": "2027-04-17"
+      }
+    ],
+    "events": [
+      {
+        "title": "Library books due",
+        "raw_text": "12-1 Library books due",
+        "start_date": "2027-04-12",
+        "end_date": "2027-04-12",
+        "start_time_text": "12",
+        "end_time_text": "1",
+        "am_pm_written": false,
+        "legibility": "clear",
+        "confidence": 1.0,
+        "crossed_out": false,
+        "is_holiday_label": false,
+        "color": "green",
+        "medium": "green marker",
+        "location_on_board": "row 1, Monday cell",
+        "anchors": [
+          {
+            "row": 1,
+            "column": 2
+          }
+        ]
+      },
+      {
+        "title": "Brunch w/ Jo",
+        "raw_text": "Brunch w/ Jo",
+        "start_date": "2027-04-12",
+        "end_date": "2027-04-12",
+        "start_time_text": null,
+        "end_time_text": null,
+        "am_pm_written": false,
+        "legibility": "clear",
+        "confidence": 1.0,
+        "crossed_out": false,
+        "is_holiday_label": false,
+        "color": "blue",
+        "medium": "blue marker",
+        "location_on_board": "row 1, Monday cell",
+        "anchors": [
+          {
+            "row": 1,
+            "column": 2
+          }
+        ]
+      },
+      {
+        "title": "Garage sale",
+        "raw_text": "10:30PM Garage sale",
+        "start_date": "2027-04-12",
+        "end_date": "2027-04-12",
+        "start_time_text": "10:30PM",
+        "end_time_text": null,
+        "am_pm_written": true,
+        "legibility": "clear",
+        "confidence": 1.0,
+        "crossed_out": false,
+        "is_holiday_label": false,
+        "color": "pink",
+        "medium": "pink marker",
+        "location_on_board": "row 1, Monday cell",
+        "anchors": [
+          {
+            "row": 1,
+            "column": 2
+          }
+        ]
+      }
+    ],
+    "non_event_marks": [
+      "faint erased writing in row 1, column 3"
+    ]
+  }
+}

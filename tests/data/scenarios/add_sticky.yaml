@@ -1,0 +1,7 @@
+name: add_sticky
+description: A sticky note is added; then someone walks past the other way.
+board_seed: 4
+duration: 170
+events:
+  - {at: 40, write: {seconds: 8, edit: {add: sticky, text: "Pay rent"}}}
+  - {at: 110, walk: {seconds: 5, leftward: true}}

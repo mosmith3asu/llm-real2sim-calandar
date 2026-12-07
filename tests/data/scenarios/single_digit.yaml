@@ -1,0 +1,9 @@
+name: single_digit
+description: >
+  One digit is written, the smallest edit that still matters. low and medium may miss it
+  (the plan's preset table promises single digits only at high).
+board_seed: 3
+duration: 130
+may_miss: [low, medium]
+events:
+  - {at: 40, write: {seconds: 6, edit: {add: mark, text: "7"}}}

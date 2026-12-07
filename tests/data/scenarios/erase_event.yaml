@@ -1,0 +1,6 @@
+name: erase_event
+description: One event is wiped off the board.
+board_seed: 1
+duration: 130
+events:
+  - {at: 40, write: {seconds: 8, edit: {erase: 0}}}

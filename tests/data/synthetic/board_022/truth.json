@@ -1,0 +1,316 @@
+{
+  "generator_version": 1,
+  "seed": 22,
+  "format": "two_week",
+  "image": "board.jpg",
+  "image_size": [
+    1280,
+    960
+  ],
+  "board_corners": [
+    [
+      211.48,
+      140.0
+    ],
+    [
+      1222.37,
+      116.64
+    ],
+    [
+      1163.59,
+      777.28
+    ],
+    [
+      176.77,
+      731.23
+    ]
+  ],
+  "reading": {
+    "schema_version": "1.0",
+    "layout": {
+      "description": "Sunday-first two-week grid, 2028-07-02 to 2028-07-15",
+      "columns": 7,
+      "rows": 2,
+      "column_weekdays": [
+        "sunday",
+        "monday",
+        "tuesday",
+        "wednesday",
+        "thursday",
+        "friday",
+        "saturday"
+      ],
+      "month_labels": [
+        "July (title)"
+      ]
+    },
+    "anchors": [
+      {
+        "row": 1,
+        "column": 1,
+        "day_number": 2,
+        "date": "2028-07-02"
+      },
+      {
+        "row": 1,
+        "column": 2,
+        "day_number": 3,
+        "date": "2028-07-03"
+      },
+      {
+        "row": 1,
+        "column": 3,
+        "day_number": 4,
+        "date": "2028-07-04"
+      },
+      {
+        "row": 1,
+        "column": 4,
+        "day_number": 5,
+        "date": "2028-07-05"
+      },
+      {
+        "row": 1,
+        "column": 5,
+        "day_number": 6,
+        "date": "2028-07-06"
+      },
+      {
+        "row": 1,
+        "column": 6,
+        "day_number": 7,
+        "date": "2028-07-07"
+      },
+      {
+        "row": 1,
+        "column": 7,
+        "day_number": 8,
+        "date": "2028-07-08"
+      },
+      {
+        "row": 2,
+        "column": 1,
+        "day_number": 9,
+        "date": "2028-07-09"
+      },
+      {
+        "row": 2,
+        "column": 2,
+        "day_number": 10,
+        "date": "2028-07-10"
+      },
+      {
+        "row": 2,
+        "column": 3,
+        "day_number": 11,
+        "date": "2028-07-11"
+      },
+      {
+        "row": 2,
+        "column": 4,
+        "day_number": 12,
+        "date": "2028-07-12"
+      },
+      {
+        "row": 2,
+        "column": 5,
+        "day_number": 13,
+        "date": "2028-07-13"
+      },
+      {
+        "row": 2,
+        "column": 6,
+        "day_number": 14,
+        "date": "2028-07-14"
+      },
+      {
+        "row": 2,
+        "column": 7,
+        "day_number": 15,
+        "date": "2028-07-15"
+      }
+    ],
+    "events": [
+      {
+        "title": "Mom's bday",
+        "raw_text": "Mom's bday",
+        "start_date": "2028-07-04",
+        "end_date": "2028-07-04",
+        "start_time_text": null,
+        "end_time_text": null,
+        "am_pm_written": false,
+        "legibility": "clear",
+        "confidence": 1.0,
+        "crossed_out": false,
+        "is_holiday_label": false,
+        "color": "orange",
+        "medium": "orange marker",
+        "location_on_board": "row 1, Tuesday cell, boxed in orange",
+        "anchors": [
+          {
+            "row": 1,
+            "column": 3
+          }
+        ]
+      },
+      {
+        "title": "Recycling",
+        "raw_text": "Recycling",
+        "start_date": "2028-07-10",
+        "end_date": "2028-07-10",
+        "start_time_text": null,
+        "end_time_text": null,
+        "am_pm_written": false,
+        "legibility": "clear",
+        "confidence": 1.0,
+        "crossed_out": false,
+        "is_holiday_label": false,
+        "color": "black",
+        "medium": "black marker",
+        "location_on_board": "row 2, Monday cell",
+        "anchors": [
+          {
+            "row": 2,
+            "column": 2
+          }
+        ]
+      },
+      {
+        "title": "Haircut",
+        "raw_text": "5-6 Haircut",
+        "start_date": "2028-07-06",
+        "end_date": "2028-07-06",
+        "start_time_text": "5",
+        "end_time_text": "6",
+        "am_pm_written": false,
+        "legibility": "clear",
+        "confidence": 1.0,
+        "crossed_out": false,
+        "is_holiday_label": false,
+        "color": "brown",
+        "medium": "brown marker",
+        "location_on_board": "row 1, Thursday cell, boxed in brown",
+        "anchors": [
+          {
+            "row": 1,
+            "column": 5
+          }
+        ]
+      },
+      {
+        "title": "Team offsite",
+        "raw_text": "7:15 Team offsite",
+        "start_date": "2028-07-02",
+        "end_date": "2028-07-02",
+        "start_time_text": "7:15",
+        "end_time_text": null,
+        "am_pm_written": false,
+        "legibility": "clear",
+        "confidence": 1.0,
+        "crossed_out": false,
+        "is_holiday_label": false,
+        "color": "green",
+        "medium": "green marker",
+        "location_on_board": "row 1, Sunday cell",
+        "anchors": [
+          {
+            "row": 1,
+            "column": 1
+          }
+        ]
+      },
+      {
+        "title": "Karate",
+        "raw_text": "Karate",
+        "start_date": "2028-07-11",
+        "end_date": "2028-07-11",
+        "start_time_text": null,
+        "end_time_text": null,
+        "am_pm_written": false,
+        "legibility": "clear",
+        "confidence": 1.0,
+        "crossed_out": false,
+        "is_holiday_label": false,
+        "color": "blue",
+        "medium": "blue sticky note",
+        "location_on_board": "row 2, Tuesday cell",
+        "anchors": [
+          {
+            "row": 2,
+            "column": 3
+          }
+        ]
+      },
+      {
+        "title": "Volunteer",
+        "raw_text": "8:30am Volunteer",
+        "start_date": "2028-07-08",
+        "end_date": "2028-07-08",
+        "start_time_text": "8:30am",
+        "end_time_text": null,
+        "am_pm_written": true,
+        "legibility": "clear",
+        "confidence": 1.0,
+        "crossed_out": false,
+        "is_holiday_label": false,
+        "color": "brown",
+        "medium": "brown marker",
+        "location_on_board": "row 1, Saturday cell",
+        "anchors": [
+          {
+            "row": 1,
+            "column": 7
+          }
+        ]
+      },
+      {
+        "title": "Garage sale",
+        "raw_text": "Garage sale",
+        "start_date": "2028-07-15",
+        "end_date": "2028-07-15",
+        "start_time_text": null,
+        "end_time_text": null,
+        "am_pm_written": false,
+        "legibility": "clear",
+        "confidence": 1.0,
+        "crossed_out": false,
+        "is_holiday_label": false,
+        "color": "brown",
+        "medium": "brown marker",
+        "location_on_board": "row 2, Saturday cell",
+        "anchors": [
+          {
+            "row": 2,
+            "column": 7
+          }
+        ]
+      },
+      {
+        "title": "Concert",
+        "raw_text": "Concert",
+        "start_date": "2028-07-04",
+        "end_date": "2028-07-04",
+        "start_time_text": null,
+        "end_time_text": null,
+        "am_pm_written": false,
+        "legibility": "clear",
+        "confidence": 1.0,
+        "crossed_out": false,
+        "is_holiday_label": false,
+        "color": "pink",
+        "medium": "pink sticky note",
+        "location_on_board": "row 1, Tuesday cell",
+        "anchors": [
+          {
+            "row": 1,
+            "column": 3
+          }
+        ]
+      }
+    ],
+    "non_event_marks": [
+      "pink heart doodle in row 1, column 6",
+      "faint erased writing in row 2, column 2"
+    ]
+  }
+}

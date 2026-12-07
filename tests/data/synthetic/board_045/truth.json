@@ -1,0 +1,324 @@
+{
+  "generator_version": 1,
+  "seed": 45,
+  "format": "monthly",
+  "image": "board.jpg",
+  "image_size": [
+    1280,
+    960
+  ],
+  "board_corners": [
+    [
+      69.73,
+      131.68
+    ],
+    [
+      1081.69,
+      97.53
+    ],
+    [
+      1028.55,
+      764.23
+    ],
+    [
+      98.37,
+      732.89
+    ]
+  ],
+  "reading": {
+    "schema_version": "1.0",
+    "layout": {
+      "description": "Sunday-first monthly grid, 2027-09-01 to 2027-09-30",
+      "columns": 7,
+      "rows": 5,
+      "column_weekdays": [
+        "sunday",
+        "monday",
+        "tuesday",
+        "wednesday",
+        "thursday",
+        "friday",
+        "saturday"
+      ],
+      "month_labels": [
+        "September (title)"
+      ]
+    },
+    "anchors": [
+      {
+        "row": 1,
+        "column": 4,
+        "day_number": 1,
+        "date": "2027-09-01"
+      },
+      {
+        "row": 1,
+        "column": 5,
+        "day_number": 2,
+        "date": "2027-09-02"
+      },
+      {
+        "row": 1,
+        "column": 6,
+        "day_number": 3,
+        "date": "2027-09-03"
+      },
+      {
+        "row": 1,
+        "column": 7,
+        "day_number": 4,
+        "date": "2027-09-04"
+      },
+      {
+        "row": 2,
+        "column": 1,
+        "day_number": 5,
+        "date": "2027-09-05"
+      },
+      {
+        "row": 2,
+        "column": 2,
+        "day_number": 6,
+        "date": "2027-09-06"
+      },
+      {
+        "row": 2,
+        "column": 3,
+        "day_number": 7,
+        "date": "2027-09-07"
+      },
+      {
+        "row": 2,
+        "column": 4,
+        "day_number": 8,
+        "date": "2027-09-08"
+      },
+      {
+        "row": 2,
+        "column": 5,
+        "day_number": 9,
+        "date": "2027-09-09"
+      },
+      {
+        "row": 2,
+        "column": 6,
+        "day_number": 10,
+        "date": "2027-09-10"
+      },
+      {
+        "row": 2,
+        "column": 7,
+        "day_number": 11,
+        "date": "2027-09-11"
+      },
+      {
+        "row": 3,
+        "column": 1,
+        "day_number": 12,
+        "date": "2027-09-12"
+      },
+      {
+        "row": 3,
+        "column": 2,
+        "day_number": 13,
+        "date": "2027-09-13"
+      },
+      {
+        "row": 3,
+        "column": 3,
+        "day_number": 14,
+        "date": "2027-09-14"
+      },
+      {
+        "row": 3,
+        "column": 4,
+        "day_number": 15,
+        "date": "2027-09-15"
+      },
+      {
+        "row": 3,
+        "column": 5,
+        "day_number": 16,
+        "date": "2027-09-16"
+      },
+      {
+        "row": 3,
+        "column": 6,
+        "day_number": 17,
+        "date": "2027-09-17"
+      },
+      {
+        "row": 3,
+        "column": 7,
+        "day_number": 18,
+        "date": "2027-09-18"
+      },
+      {
+        "row": 4,
+        "column": 1,
+        "day_number": 19,
+        "date": "2027-09-19"
+      },
+      {
+        "row": 4,
+        "column": 2,
+        "day_number": 20,
+        "date": "2027-09-20"
+      },
+      {
+        "row": 4,
+        "column": 3,
+        "day_number": 21,
+        "date": "2027-09-21"
+      },
+      {
+        "row": 4,
+        "column": 4,
+        "day_number": 22,
+        "date": "2027-09-22"
+      },
+      {
+        "row": 4,
+        "column": 5,
+        "day_number": 23,
+        "date": "2027-09-23"
+      },
+      {
+        "row": 4,
+        "column": 6,
+        "day_number": 24,
+        "date": "2027-09-24"
+      },
+      {
+        "row": 4,
+        "column": 7,
+        "day_number": 25,
+        "date": "2027-09-25"
+      },
+      {
+        "row": 5,
+        "column": 1,
+        "day_number": 26,
+        "date": "2027-09-26"
+      },
+      {
+        "row": 5,
+        "column": 2,
+        "day_number": 27,
+        "date": "2027-09-27"
+      },
+      {
+        "row": 5,
+        "column": 3,
+        "day_number": 28,
+        "date": "2027-09-28"
+      },
+      {
+        "row": 5,
+        "column": 4,
+        "day_number": 29,
+        "date": "2027-09-29"
+      },
+      {
+        "row": 5,
+        "column": 5,
+        "day_number": 30,
+        "date": "2027-09-30"
+      }
+    ],
+    "events": [
+      {
+        "title": "Water plants",
+        "raw_text": "5:00 Water plants",
+        "start_date": "2027-09-28",
+        "end_date": "2027-09-28",
+        "start_time_text": "5:00",
+        "end_time_text": null,
+        "am_pm_written": false,
+        "legibility": "clear",
+        "confidence": 1.0,
+        "crossed_out": false,
+        "is_holiday_label": false,
+        "color": "black",
+        "medium": "black marker",
+        "location_on_board": "row 5, Tuesday cell",
+        "anchors": [
+          {
+            "row": 5,
+            "column": 3
+          }
+        ]
+      },
+      {
+        "title": "Mom's bday",
+        "raw_text": "Mom's bday",
+        "start_date": "2027-09-14",
+        "end_date": "2027-09-14",
+        "start_time_text": null,
+        "end_time_text": null,
+        "am_pm_written": false,
+        "legibility": "clear",
+        "confidence": 1.0,
+        "crossed_out": false,
+        "is_holiday_label": false,
+        "color": "orange",
+        "medium": "orange sticky note",
+        "location_on_board": "row 3, Tuesday cell",
+        "anchors": [
+          {
+            "row": 3,
+            "column": 3
+          }
+        ]
+      },
+      {
+        "title": "Bake sale",
+        "raw_text": "Bake sale",
+        "start_date": "2027-09-30",
+        "end_date": "2027-09-30",
+        "start_time_text": null,
+        "end_time_text": null,
+        "am_pm_written": false,
+        "legibility": "clear",
+        "confidence": 1.0,
+        "crossed_out": false,
+        "is_holiday_label": false,
+        "color": "pink",
+        "medium": "pink sticky note",
+        "location_on_board": "row 5, Thursday cell",
+        "anchors": [
+          {
+            "row": 5,
+            "column": 5
+          }
+        ]
+      },
+      {
+        "title": "Yoga",
+        "raw_text": "Yoga",
+        "start_date": "2027-09-25",
+        "end_date": "2027-09-25",
+        "start_time_text": null,
+        "end_time_text": null,
+        "am_pm_written": false,
+        "legibility": "clear",
+        "confidence": 1.0,
+        "crossed_out": false,
+        "is_holiday_label": false,
+        "color": "purple",
+        "medium": "purple marker",
+        "location_on_board": "row 4, Saturday cell, boxed in purple",
+        "anchors": [
+          {
+            "row": 4,
+            "column": 7
+          }
+        ]
+      }
+    ],
+    "non_event_marks": [
+      "black smiley doodle in row 5, column 6",
+      "faint erased writing in row 4, column 3"
+    ]
+  }
+}
