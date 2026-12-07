@@ -4,7 +4,8 @@ This page documents the extraction process from a board photo to a list of calen
 The process works on **any hand-drawn calendar layout** (weekly, monthly, several months on one
 board, rolling grids that cross into a new year) with **no markers or changes to the board**.
 Claude does the interpretation; our code makes every step repeatable and checks Claude's date
-alignment against the real calendar.
+alignment against the real calendar. The product rules referenced below (R1, M2, ...) are in
+[`spec.md`](spec.md).
 
 The reference board for this design is the sample photo described in
 [`tests/data/real/README.md`](../tests/data/real/README.md): a rolling Sunday-first grid from
@@ -19,8 +20,10 @@ flowchart TD
     A[Changed frame from the change detector] --> B[Preprocess<br/>fix orientation, crop to the board region<br/>resize to the API image limit]
     B --> C{Same image hash<br/>as a previous read?}
     C -- yes --> R[Reuse cached reading<br/>no API call]
-    C -- no --> D[Build request<br/>cached system prompt + examples<br/>then today's date, timezone, image]
-    D --> E[Claude call<br/>structured output: WhiteboardReading]
+    C -- no --> B2{Monthly budget<br/>or call limits reached?}
+    B2 -- yes --> W[Show '[!] Whiteboard sync is down'<br/>skip this read]
+    B2 -- no --> D[Build request<br/>cached system prompt + examples<br/>then today's date, timezone, image]
+    D --> E[Claude call, fast tier: Haiku 5.5<br/>structured output: WhiteboardReading]
     E --> F{stop_reason}
     F -- refusal or max_tokens --> X[Log, keep the previous reading,<br/>retry on the next change]
     F -- end_turn --> G[Pydantic validation]
@@ -30,8 +33,10 @@ flowchart TD
     I -- no --> J[Mark every item in the misaligned<br/>region as uncertain]
     H -- passes --> K[Item rules in code]
     J --> K
-    K --> L[Title rendering<br/>unreadable: '[!] Unreadable Event'<br/>uncertain: '[?] title'<br/>crossed out: dropped]
-    L --> M[WhiteboardReading ready for the diff engine]
+    K --> L[Title rendering<br/>unreadable: '[!] Unreadable Event'<br/>uncertain: '[?] title'<br/>crossed out and holiday labels: dropped]
+    L --> Q{Escalate? fast tier only<br/>alignment failed, over 20% tagged,<br/>or plan trips mass-delete guard}
+    Q -- yes --> E2[Re-read with strong tier: Opus 5.5<br/>its reading replaces the fast one] --> F
+    Q -- no --> M[WhiteboardReading ready for the diff engine]
     R --> M
 ```
 
@@ -74,9 +79,14 @@ before it reads any event:
    - the anchor cell(s) it belongs to, and the resolved `start_date` / `end_date`
      (multi-day when a bar or arrow spans cells, e.g. a line from the 14th into the 15th);
    - the title as written, cleaned of obvious misspellings, and the raw characters;
-   - any time written (`7:00PM`, `1:30`, `5:25AM-8:45AM`), resolved to 24-hour local times;
+   - any time written (`7:00PM`, `1:30`, `5:25AM-8:45AM`) exactly as written, with an
+     `am_pm_written` flag. Code resolves times without AM/PM with the fixed rule in R4
+     (1:00-6:59 PM, 7:00-11:59 AM), so this never depends on the model's guess;
    - `legibility`: `clear`, `uncertain` or `unreadable`, plus a 0-1 `confidence`;
-   - `crossed_out` if the item is struck through;
+   - `crossed_out` if the item is struck through, and `is_holiday_label` for pre-printed or
+     decal holiday text;
+   - **one item per marker colour**: text and a time in different colours in the same cell are
+     separate items (R3). A time with no text of its own is an unreadable item with a time;
    - the medium (marker colour, sticky note colour) and a short location note.
 4. **Unattached marks.** Decorations, doodles and marks that are not events (a drawing of a
    turkey, a bar with no text) are listed separately and are never turned into events unless
@@ -97,7 +107,12 @@ affected items are tagged uncertain instead of being dropped.
 | `legibility == uncertain` or `confidence < WBCAL_UNCERTAIN_BELOW` (default 0.7) | Create normally | `[?] <title>` |
 | Date came from a region that failed the alignment check | Create normally | `[?] <title>` |
 | `crossed_out` | Treated as removed | (not created; deleted if it existed) |
+| `is_holiday_label` and `WBCAL_INCLUDE_HOLIDAY_LABELS=false` (default) | Skipped | (not created) |
 | Clear | Create normally | `<title>` |
+
+Times then follow R4-R7: no AM/PM uses the fixed rule; start time only lasts
+`WBCAL_DEFAULT_DURATION_MINUTES`; no time is all-day; a multi-day bar is one all-day event
+with any same-colour times in its description.
 
 The raw text, confidence, medium and location go into the event description, so you can see
 in Google Calendar why something was tagged.
@@ -137,11 +152,14 @@ class BoardEvent(BaseModel):
     raw_text: str                       # characters exactly as read
     start_date: dt.date
     end_date: dt.date                   # == start_date for single-day events
-    start_time: dt.time | None = None
-    end_time: dt.time | None = None
+    start_time_text: str | None = None # as written, e.g. "1:30", "7:00PM"
+    end_time_text: str | None = None
+    am_pm_written: bool = False         # code applies R4 when False
     legibility: Legibility
     confidence: float                   # 0-1, bounds enforced by Pydantic on our side
     crossed_out: bool = False
+    is_holiday_label: bool = False
+    color: str                          # marker or sticky-note colour; one item per colour
     medium: str                         # "green marker", "orange sticky note", "printed label"
     location_on_board: str              # "row 3, Wednesday cell, boxed in navy"
     anchors: list[tuple[int, int]]      # (row, column) of the cells it occupies

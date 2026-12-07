@@ -9,8 +9,9 @@ A Raspberry Pi camera watches a hand-drawn whiteboard calendar. When OpenCV dete
 change, the cropped board image goes to the Claude API, which returns a `WhiteboardReading`
 (the custom contract in `src/wbcal/contract.py`). A deterministic diff engine compares it to the
 events this app owns in Google Calendar and applies the changes. The plan is in
-`docs/implementation-plan.md`; the extraction process is in `docs/extraction.md`; tool choices
-are in `docs/research/tooling.md`.
+`docs/implementation-plan.md`; the product rules are in `docs/spec.md`; the extraction process
+is in `docs/extraction.md`; tool choices are in `docs/research/tooling.md`. When code and
+`docs/spec.md` disagree, the spec wins until it is changed in a PR.
 
 ## Architecture rules
 
@@ -43,10 +44,11 @@ are in `docs/research/tooling.md`.
 
 ## Claude API rules
 
-- Default model `claude-opus-5-5`; change it only with an eval report that supports the change.
+- Two model tiers (spec M1-M3): `claude-haiku-5-5` reads first, `claude-opus-5-5` re-reads on
+  escalation. Change models or thresholds only with an eval report that supports the change.
 - Use `client.messages.parse(..., output_format=WhiteboardReading)` (structured outputs). No
   prefill, no "reply in JSON" instructions, no regex parsing of model text.
-- Set `output_config.effort` explicitly. Don't send `temperature`, `top_p`, `top_k` or
+- Set `output_config.effort` explicitly per tier. Don't send `temperature`, `top_p`, `top_k` or
   `budget_tokens` (rejected on current models).
 - Check `stop_reason` for `refusal` and `max_tokens` before using `parsed_output`.
 - Keep the system prompt and examples byte-stable so prompt caching works; put the date
@@ -79,4 +81,4 @@ are in `docs/research/tooling.md`.
 - Change detection exists to save credits: one Claude call per real edit. Its sensitivity is
   tunable (`WBCAL_SENSITIVITY`); changes to detector defaults need a `wbcal tune` comparison.
 - Live loop limits: max one Claude call per `MIN_SECONDS_BETWEEN_CALLS`, max
-  `MAX_CALLS_PER_DAY`.
+  `MAX_CALLS_PER_DAY`, and the monthly dollar budget `WBCAL_MONTHLY_BUDGET_USD` (spec C4).

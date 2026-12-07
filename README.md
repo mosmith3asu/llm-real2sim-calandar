@@ -53,6 +53,7 @@ Setup guides:
 
 ## Docs
 
+- [Behaviour spec](docs/spec.md)
 - [Implementation plan](docs/implementation-plan.md)
 - [How the board is read (flowchart)](docs/extraction.md)
 - [Tooling research](docs/research/tooling.md)

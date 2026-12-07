@@ -14,7 +14,7 @@ decoration, this document says so.
 | Area | Tool (version checked) | What it demonstrates | Status |
 |---|---|---|---|
 | LLM call | `anthropic` Python SDK 2.18 | Vision input, structured outputs, prompt caching, retries, refusal handling, usage/cost tracking | **Core** |
-| Model | Claude Opus 5.5 (`claude-opus-5-5`) default; Haiku 5.5 / Sonnet 5.5 compared in evals | Model selection driven by eval data, not vibes | **Core** |
+| Model | Two tiers: Claude Haiku 5.5 reads first, Claude Opus 5.5 on escalation | Cost-aware model routing, tuned with eval data | **Core** |
 | Custom contract | `pydantic` 2.14 | One schema drives the API's `output_config.format`, runtime validation, the fake backends and the docs | **Core** |
 | Orchestration | `langgraph` 1.2 (+ `langchain` 1.5, `langchain-anthropic` 1.9) | Explicit state machine, conditional retry and guard edges, checkpointing | **Core** |
 | Tool protocol | `mcp` 2.3 (Python SDK, `MCPServer`) + `langchain-mcp-adapters` 0.3 | A calendar MCP server usable by this pipeline *and* by Claude Desktop/Code | **Core** |
@@ -46,10 +46,12 @@ decoration, this document says so.
   as `output_config.format` and returns a validated Pydantic object in `response.parsed_output`.
   Structured outputs constrain the response to the schema, so there is no "please reply in JSON"
   prompt hacking and no regex parsing.
-- **Model.** Default `claude-opus-5-5`. Effort is set explicitly (`output_config.effort`; Opus 5.5
-  defaults to `medium`). The eval harness compares Opus 5.5, Sonnet 5.5 and Haiku 5.5 at a few
-  effort levels and the README reports accuracy vs. cost per board. Picking the cheapest model
-  that meets the accuracy bar, *with data*, is the point.
+- **Models.** Two tiers (see `docs/spec.md` M1-M3): `claude-haiku-5-5` reads first and
+  `claude-opus-5-5` re-reads when the date check fails, too many items are uncertain, or the plan
+  would delete a lot. Effort is set explicitly per tier (`output_config.effort`; both default to
+  `medium`). The eval reports accuracy, cost and escalation rate for each tier and the combined
+  setup, so the routing threshold is tuned with data. A $10/month budget cap is enforced from
+  logged `usage`.
 - **Things to handle explicitly** (each one is a talking point in an interview):
   - `stop_reason == "refusal"` and `"max_tokens"`: check before reading the parsed output.
   - Thinking can't be disabled on Opus 5.5; effort is the cost lever.

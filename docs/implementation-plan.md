@@ -13,6 +13,9 @@ Decisions from the project owner (2026-12-07):
   `[!] Unreadable Event`; uncertain ones become `[?] <Event Name>`.
 - **No markers or modifications** to the board.
 - CV change detection exists to **save API credits**, and its sensitivity is tunable.
+- A second round of decisions (sync window, edit handling, time rules, two-tier models,
+  $10/month budget, failure warnings, retention, Google only) is recorded in
+  [`spec.md`](spec.md), which is the source of truth for behaviour.
 
 ## 1. The pipeline
 
@@ -134,7 +137,10 @@ Each phase ends in a PR with green CI and a short demo note in the PR descriptio
 ### Phase 1: Contract, title rules and diff engine (no network, no images)
 - `contract.py`, validation, the date-alignment check, title rendering (`[!]`, `[?]`), stable keys.
 - `CalendarBackend` protocol and `InMemoryCalendarBackend`.
-- Diff engine: `plan_changes(reading, existing_events) -> ChangePlan` and `apply(plan, backend)`.
+- Diff engine: `plan_changes(reading, existing_events, last_written) -> ChangePlan` and
+  `apply(plan, backend)`, implementing spec S1-S5 (sync window, user edits win until the board
+  changes, owned events only).
+- Time rules R4-R7 (AM/PM rule, default duration, all-day, multi-day spans).
 - Property tests (hypothesis): apply(diff(A,B)) on A gives B; re-applying is a no-op; untagged
   events are never touched; an `[?]` event that later reads clearly is updated, not duplicated.
 - Mass-delete guard: a reading that would delete more than `WBCAL_CONFIRM_DELETES_ABOVE`
@@ -158,7 +164,8 @@ Each phase ends in a PR with green CI and a short demo note in the PR descriptio
   change mask and the decision for each frame.
 
 ### Phase 3: Claude extraction and evals
-- `ClaudeExtractor` following [`extraction.md`](extraction.md): `messages.parse` with
+- Two-tier `ClaudeExtractor` (Haiku first, Opus on escalation, spec M1-M3) following
+  [`extraction.md`](extraction.md): `messages.parse` with
   `WhiteboardReading`, cached system prompt and examples, explicit effort, refusal and
   `max_tokens` handling, one feedback retry on alignment failure, image-hash cache, usage and
   cost logging.
@@ -168,8 +175,10 @@ Each phase ends in a PR with green CI and a short demo note in the PR descriptio
   title similarity, how often `[?]` and `[!]` were used and whether they were deserved
   (calibration), read-to-read agreement, latency and cost per board. Results go to
   `docs/evals/<date>-<model>-<prompt>.md`. Supports Message Batches for cheap full runs.
-- Compare Opus 5.5, Sonnet 5.5 and Haiku 5.5 at a few effort levels; pick the default with data.
-- **Done when:** a committed eval report justifies the default model and prompt, the sample
+- Budget tracking from `usage` with the monthly cap (spec C4).
+- Eval reports accuracy and cost for Haiku alone, Opus alone and the two-tier setup, plus the
+  escalation rate; tune `WBCAL_ESCALATE_UNCERTAIN_RATIO` with data.
+- **Done when:** a committed eval report justifies the tiers, thresholds and prompt, the sample
   board's dates are 100% correct, and CI runs against recorded fixtures only.
 
 ### Phase 4: Orchestration (LangGraph) and the MCP server
@@ -181,8 +190,8 @@ Each phase ends in a PR with green CI and a short demo note in the PR descriptio
 - Optional LangSmith or OpenTelemetry tracing behind an env flag.
 - `wbcal simulate` end-to-end scenarios in CI (synthetic scene, recorded extractor, in-memory
   calendar).
-- **Done when:** add, edit, erase, unreadable, uncertain-then-clear and mass-delete scenarios
-  pass end to end.
+- **Done when:** add, edit, erase, unreadable, uncertain-then-clear, mass-delete, month
+  roll-over (erased dates kept), user-edit-in-Google and escalation scenarios pass end to end.
 
 ### Phase 5: Google Calendar for real
 - `GoogleCalendarBackend` with `extendedProperties` tagging, timezone from config, all-day and
@@ -194,6 +203,8 @@ Each phase ends in a PR with green CI and a short demo note in the PR descriptio
 - Backend contract tests recorded with vcrpy (scrubbed), plus an opt-in `live_google` run against
   a throwaway calendar.
 - `wbcal run --dry-run` prints the plan without writing, for first-time setup and debugging.
+- The `[!] Whiteboard sync is down` warning event (spec O1), the daily scheduled read (C2) and
+  30-day photo retention (O2).
 - **Done when:** the laptop with `WebcamSource` (or a phone video) and a live extractor keeps a
   real test calendar in sync across a scripted set of board edits.
 
