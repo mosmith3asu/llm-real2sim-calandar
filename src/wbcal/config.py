@@ -1,0 +1,162 @@
+"""Typed application settings.
+
+Every setting comes from environment variables or a ``.env`` file (see ``.env.example``).
+This is the only module that reads the environment; everything else receives a ``Settings``.
+Blank values in ``.env`` mean "use the default", so the example file can be copied as is.
+"""
+
+from __future__ import annotations
+
+from datetime import time
+from enum import StrEnum
+from pathlib import Path
+from typing import Literal
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+from pydantic import Field, SecretStr, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+Effort = Literal["low", "medium", "high", "xhigh", "max"]
+
+
+class Sensitivity(StrEnum):
+    """Change-detector presets (docs/implementation-plan.md, section 3)."""
+
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"
+
+
+class FrameSourceKind(StrEnum):
+    PICAMERA = "picamera"
+    WEBCAM = "webcam"
+    VIDEO = "video"
+    IMAGES = "images"
+    SYNTHETIC = "synthetic"
+
+
+class CalendarBackendKind(StrEnum):
+    GOOGLE = "google"
+    MEMORY = "memory"
+
+
+class GoogleScopeMode(StrEnum):
+    APP_CREATED = "app_created"
+    OWNED = "owned"
+
+
+class Settings(BaseSettings):
+    """All runtime configuration. Names match ``.env.example`` (``WBCAL_`` prefix)."""
+
+    model_config = SettingsConfigDict(
+        env_prefix="WBCAL_",
+        env_file=".env",
+        env_file_encoding="utf-8",
+        env_ignore_empty=True,
+        extra="ignore",
+        frozen=True,
+    )
+
+    # ---------- Anthropic (Claude API) ----------
+    anthropic_api_key: SecretStr | None = Field(
+        default=None,
+        validation_alias="ANTHROPIC_API_KEY",
+        description="Optional; `ant auth login` is preferred.",
+    )
+    model_fast: str = Field(default="claude-haiku-5-5", min_length=1)
+    effort_fast: Effort = "medium"
+    model_strong: str = Field(default="claude-opus-5-5", min_length=1)
+    effort_strong: Effort = "high"
+    escalate_uncertain_ratio: float = Field(default=0.2, ge=0.0, le=1.0)
+    monthly_budget_usd: float = Field(default=10.0, ge=0.0)
+
+    # ---------- Google Calendar ----------
+    google_client_secrets: Path = Path("./secrets/credentials.json")
+    google_token_file: Path = Path("./secrets/token.json")
+    google_scope_mode: GoogleScopeMode = GoogleScopeMode.APP_CREATED
+    calendar_id: str | None = None
+    timezone: str = "America/Phoenix"
+
+    # ---------- Whiteboard reading ----------
+    uncertain_below: float = Field(default=0.7, ge=0.0, le=1.0)
+    consensus_reads: int = Field(default=1, ge=1, le=3)
+    default_duration_minutes: int = Field(default=60, ge=1, le=24 * 60)
+    include_holiday_labels: bool = False
+    daily_read_time: time | None = time(12, 0)
+
+    # ---------- Camera / change detection ----------
+    frame_source: FrameSourceKind = FrameSourceKind.WEBCAM
+    frame_source_arg: str = "0"
+    sensitivity: Sensitivity = Sensitivity.MEDIUM
+    pixel_threshold: int | None = Field(default=None, ge=0, le=255)
+    min_changed_area: float | None = Field(default=None, gt=0.0, le=1.0)
+    stable_seconds: float | None = Field(default=None, ge=0.0)
+    board_crop: tuple[int, int, int, int] | None = Field(
+        default=None, description="Fixed board crop (x, y, w, h) in pixels."
+    )
+
+    # ---------- Safety and cost limits ----------
+    calendar_backend: CalendarBackendKind = CalendarBackendKind.GOOGLE
+    confirm_deletes_above: int = Field(default=5, ge=0)
+    min_seconds_between_calls: int = Field(default=120, ge=0)
+    max_calls_per_day: int = Field(default=50, ge=0)
+    keep_images_days: int = Field(default=30, ge=1)
+
+    # ---------- Optional ----------
+    langsmith_api_key: SecretStr | None = Field(default=None, validation_alias="LANGSMITH_API_KEY")
+    langsmith_tracing: bool = Field(default=False, validation_alias="LANGSMITH_TRACING")
+
+    # ---------- Local paths (not in .env.example; rarely changed) ----------
+    anthropic_profile_dir: Path = Field(
+        default_factory=lambda: Path.home() / ".config" / "anthropic",
+        description="Where `ant auth login` stores its profile.",
+    )
+
+    @field_validator("timezone")
+    @classmethod
+    def _known_timezone(cls, value: str) -> str:
+        try:
+            ZoneInfo(value)
+        except (ZoneInfoNotFoundError, ValueError) as exc:
+            msg = f"unknown IANA timezone {value!r} (example: America/Phoenix)"
+            raise ValueError(msg) from exc
+        return value
+
+    @field_validator("daily_read_time", mode="before")
+    @classmethod
+    def _parse_daily_read_time(cls, value: object) -> object:
+        if isinstance(value, str):
+            text = value.strip()
+            if not text:
+                return None
+            hours, sep, minutes = text.partition(":")
+            if not sep or not hours.isdigit() or not minutes.isdigit():
+                msg = f"expected HH:MM, got {value!r}"
+                raise ValueError(msg)
+            return time(int(hours), int(minutes))
+        return value
+
+    @field_validator("board_crop", mode="before")
+    @classmethod
+    def _parse_board_crop(cls, value: object) -> object:
+        if isinstance(value, str):
+            parts = [p.strip() for p in value.split(",")]
+            if len(parts) != 4 or not all(p.isdigit() for p in parts):
+                msg = f"expected 'x,y,w,h' as four non-negative integers, got {value!r}"
+                raise ValueError(msg)
+            x, y, w, h = (int(p) for p in parts)
+            if w == 0 or h == 0:
+                msg = "board crop width and height must be positive"
+                raise ValueError(msg)
+            return (x, y, w, h)
+        return value
+
+    @property
+    def tz(self) -> ZoneInfo:
+        """The configured timezone as a ``ZoneInfo``."""
+        return ZoneInfo(self.timezone)
+
+
+def load_settings(env_file: Path | None = Path(".env")) -> Settings:
+    """Load settings from the environment and ``env_file`` (``None`` skips the file)."""
+    return Settings(_env_file=env_file)

@@ -4,8 +4,11 @@
 watches the board; when OpenCV sees a real change, Claude reads the board into a typed contract,
 and a deterministic diff engine updates Google Calendar.
 
-> **Status:** planning. See the [implementation plan](docs/implementation-plan.md). Commands
-> below describe the target interface and are built phase by phase.
+[![CI](https://github.com/mosmith3asu/llm-real2sim-calendar/actions/workflows/ci.yml/badge.svg)](https://github.com/mosmith3asu/llm-real2sim-calendar/actions/workflows/ci.yml)
+
+> **Status:** Phase 0 (repository foundations) is in place: package, config, CLI skeleton,
+> offline tests and CI. See the [implementation plan](docs/implementation-plan.md). The other
+> commands below describe the target interface and are built phase by phase.
 
 ```mermaid
 flowchart LR
@@ -40,6 +43,7 @@ flowchart LR
 git clone https://github.com/mosmith3asu/llm-real2sim-calendar && cd llm-real2sim-calendar
 uv sync
 uv run pytest                     # offline, no credentials needed
+uv run wbcal doctor               # checks Python, config and credentials (no network calls)
 uv run wbcal simulate scenarios/week_edits.yaml   # full pipeline, all virtual
 uv run wbcal init                 # guided setup: Claude credentials, Google OAuth, calendar
 uv run wbcal run --source webcam --dry-run   # show what would change
