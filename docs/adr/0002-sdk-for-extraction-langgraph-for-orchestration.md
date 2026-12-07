@@ -11,8 +11,8 @@ where it brings nothing.
 - The extract node calls the Anthropic Python SDK directly (`messages.parse` with the Pydantic
   contract), which keeps full control of structured outputs, prompt caching, effort, refusal
   handling and usage logging.
-- LangGraph runs the pipeline as a `StateGraph`: typed state, conditional edges, a SQLite
-  checkpointer for crash recovery on the Pi, and `interrupt()` for human approval.
+- LangGraph runs the pipeline as a `StateGraph`: typed state, conditional edges (date-alignment
+  retry, mass-delete guard) and a SQLite checkpointer for crash recovery on the Pi.
 - Calendar operations are exposed by our MCP server and loaded into the graph via
   `langchain-mcp-adapters`.
 

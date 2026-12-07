@@ -5,18 +5,28 @@ This is the plan for building the whiteboard-to-Google-Calendar pipeline. The gu
 Pi only shows up in Phase 6, and by then it should be a deployment target, not a debugging
 environment.
 
+Decisions from the project owner (2026-12-07):
+- The board can be in **any format**; Claude interprets the layout and aligns it to real dates.
+  The extraction process is documented as a flowchart in [`extraction.md`](extraction.md).
+- Events go to a **calendar the user specifies** (Mason's will be a new one).
+- Writes are **fully automated**, with no approval step. Unreadable events become
+  `[!] Unreadable Event`; uncertain ones become `[?] <Event Name>`.
+- **No markers or modifications** to the board.
+- CV change detection exists to **save API credits**, and its sensitivity is tunable.
+
 ## 1. The pipeline
 
 ```mermaid
 flowchart LR
-    CAM[FrameSource<br/>PiCamera / webcam / video / synthetic] --> DET[Change detector<br/>OpenCV]
-    DET -- stable change --> RECT[Rectify board<br/>ArUco warp]
-    RECT --> EXT[Extractor<br/>Claude vision + structured output]
-    EXT --> VAL[Validate contract<br/>Pydantic + business rules]
+    CAM[FrameSource<br/>PiCamera / webcam / video / synthetic] --> DET[Change detector<br/>OpenCV, tunable sensitivity]
+    DET -- stable change --> PRE[Preprocess<br/>find board, crop, hash]
+    PRE --> EXT[Extractor<br/>Claude vision + structured output]
+    EXT --> VAL[Validate + date-alignment check<br/>title tagging]
     VAL --> DIFF[Diff engine<br/>deterministic]
-    DIFF -- low confidence or destructive --> HITL{Human approval}
-    DIFF -- safe --> APPLY
-    HITL -- approved --> APPLY[Apply via Calendar MCP server]
+    DIFF --> GUARD{Mass-delete guard}
+    GUARD -- normal --> APPLY[Apply via Calendar MCP server]
+    GUARD -- suspicious --> WAIT[Wait for the next reading<br/>to confirm, then apply]
+    WAIT --> APPLY
     APPLY --> CAL[(CalendarBackend<br/>Google / in-memory)]
     APPLY --> STATE[(Local state<br/>SQLite checkpoint + history)]
 ```
@@ -27,74 +37,88 @@ Each box is an interface with at least two implementations: a real one and a vir
 |---|---|---|
 | `FrameSource` | `PiCameraSource` (picamera2), `WebcamSource` (OpenCV) | `VideoFileSource`, `ImageSequenceSource`, `SyntheticSceneSource` |
 | `ChangeDetector` | `DiffChangeDetector` | same code, fed virtual frames |
-| `Extractor` | `ClaudeExtractor` | `RecordedExtractor` (replays fixtures), `GroundTruthExtractor` (returns the synthetic board's truth) |
+| `Extractor` | `ClaudeExtractor` | `RecordedExtractor` (replays fixtures), `GroundTruthExtractor` (returns a board's labelled truth) |
 | `CalendarBackend` | `GoogleCalendarBackend` | `InMemoryCalendarBackend`, `IcsFileBackend` (writes a `.ics` you can open) |
-| `Notifier` (approvals) | CLI prompt, optional ntfy/Pushover | `AutoApprove`, `AutoReject` |
 
-## 2. The custom contract (draft)
+## 2. Extraction and the contract
 
-`src/wbcal/contract.py`, version `1.0`. This is what Claude must return.
+The full extraction process, the flowchart and the draft `WhiteboardReading` contract are in
+[`extraction.md`](extraction.md). In short:
 
-```python
-class CalendarItem(BaseModel):
-    title: str = Field(description="Event text as written, cleaned of obvious typos")
-    date: dt.date = Field(description="Resolved ISO date of the event")
-    start_time: dt.time | None = Field(None, description="Local start time if written")
-    end_time: dt.time | None = Field(None, description="Local end time if written")
-    all_day: bool = Field(description="True when no time is written")
-    location: str | None = None
-    notes: str | None = None
-    raw_text: str = Field(description="Exact characters as read from the board")
-    source_cell: str = Field(description="Where it was read, e.g. 'Tue 9 Dec, line 2'")
-    confidence: float = Field(description="0-1, how sure the reading is")
+- Claude first describes the grid, then anchors each written day number to a real date (using
+  month labels, number sequence and today's date), then reads events, including multi-day bars,
+  sticky notes, printed labels and written times.
+- Our code checks every anchor against the real calendar (the weekday of each date must match
+  its column) and re-asks once with feedback if it doesn't.
+- Our code, not the model, renders titles: `[!] Unreadable Event`, `[?] <title>`, or the plain
+  title. Crossed-out items count as removed.
 
-class WhiteboardReading(BaseModel):
-    schema_version: Literal["1.0"] = "1.0"
-    board_range_start: dt.date   # first date visible on the board
-    board_range_end: dt.date     # last date visible on the board
-    items: list[CalendarItem]
-    unreadable: list[str] = Field(description="Cells or marks that could not be read")
-```
-
-Our side adds validation the model can't be trusted with: `end_time > start_time`, dates inside
-the board range, confidence in [0, 1], no duplicate items. Validation failures are logged and the
-item is dropped or sent to approval; they never crash the loop.
-
-**Identity.** An item's stable key is `sha1(normalize(title) | date)`. A changed time on the same
-date and title is an *update*; a fuzzy title match (`rapidfuzz` ratio above a threshold) on the
-same date is also an update. Anything else is delete + create.
+**Identity.** An event's stable key is `sha1(normalize(title) | start_date)`. A changed time or
+end date with the same title and start date is an *update*; a fuzzy title match (`rapidfuzz`
+ratio above a threshold) on the same start date is also an update, which matters when an
+`[?]` read becomes a clear read later. Anything else is delete + create. Unreadable events are
+keyed by date and board location.
 
 **Ownership.** Events the app creates carry `extendedProperties.private.wbcal = "1"` and
-`wbcal_key`. The diff only ever touches tagged events.
+`wbcal_key`. The diff only ever touches tagged events on the user's chosen calendar.
 
-## 3. Virtual testing strategy
+## 3. Change detection: saving API credits
+
+Every Claude call costs money, so the detector's only job is to call Claude **once per real
+edit** and never for anything else. It runs on the Pi's CPU at a few frames per second.
+
+1. Grayscale, blur, compare to the last frame that was *sent to Claude* (not the last frame).
+2. Changed pixels = `absdiff` above `pixel_threshold`, cleaned with a morphological open.
+3. A change counts only if the changed area is above `min_changed_area` of the board **and**
+   the scene has been still (low frame-to-frame motion) for `stable_seconds`. This ignores a
+   person walking past or standing in front while writing; the board is read once they step
+   away.
+4. Large uniform changes (lights on or off, sun moving) are normalized out with per-frame
+   brightness equalization; a global change with no local structure is ignored.
+5. Hard limits after detection: `min_seconds_between_calls` and `max_calls_per_day`.
+
+**Tunable sensitivity.** One setting, `WBCAL_SENSITIVITY`, picks a preset; any underlying value
+can be overridden individually.
+
+| Preset | `pixel_threshold` | `min_changed_area` | `stable_seconds` | Typical use |
+|---|---|---|---|---|
+| `low` | 40 | 1.0% of board | 30 | Busy room, fewer calls, may miss a tiny edit |
+| `medium` (default) | 30 | 0.3% | 15 | A new word or sticky note triggers a read |
+| `high` | 20 | 0.1% | 8 | Catches a single changed digit; more calls |
+
+`wbcal tune --source recording.mp4` replays a recording at every preset and prints how many
+Claude calls each would have made and which edits each would have missed, so the user can pick
+a sensitivity from data before spending anything.
+
+## 4. Virtual testing strategy
 
 The whole loop can run with zero hardware and zero network:
 
-1. **Synthetic whiteboards.** `wbcal synth` renders a weekly or monthly grid with handwriting
-   fonts (OFL fonts such as Caveat, Indie Flower, Patrick Hand), random marker colours, smudges,
-   glare, blur, a perspective warp and ArUco corners, and writes `board.png` + `truth.json`
-   (a `WhiteboardReading`). Deterministic from a seed.
-2. **Synthetic scenes.** A scenario YAML is a timeline: _t=0 board A; t=10s a person
-   (a dark blob) walks in front; t=20s board B (one event added); t=40s lighting change_.
-   `SyntheticSceneSource` turns it into frames. This tests the change detector without a camera.
-3. **Recorded and fake LLM.** `GroundTruthExtractor` returns the truth file, so pipeline tests
+1. **Real reference photo.** The sample board photo (two months, mixed markers, sticky notes,
+   multi-day bars) with hand-labelled truth is the first eval case and the main regression test.
+2. **Synthetic whiteboards.** `wbcal synth` renders boards in many formats (weekly, monthly,
+   multi-month rolling grids, Monday- or Sunday-first, with or without headers) using
+   handwriting fonts (OFL fonts such as Caveat, Indie Flower, Patrick Hand), random marker
+   colours, sticky-note rectangles, multi-day bars, smudges, glare, blur and a perspective warp.
+   Each writes `board.png` + `truth.json` and is deterministic from a seed.
+3. **Synthetic scenes.** A scenario YAML is a timeline: _t=0 board A; t=10s a person
+   (a dark blob) walks in front; t=20s board B (one event added); t=40s lights dim_.
+   `SyntheticSceneSource` turns it into frames. This tests the change detector and its presets
+   without a camera.
+4. **Recorded and fake LLM.** `GroundTruthExtractor` returns the truth file, so pipeline tests
    don't depend on model accuracy. `RecordedExtractor` replays real Claude responses captured
    once, so prompt and parsing code are tested against real model output for free.
-4. **Fake calendar.** `InMemoryCalendarBackend` implements the same interface, including
+5. **Fake calendar.** `InMemoryCalendarBackend` implements the same interface, including
    `extendedProperties` and the "not owned" case. A contract-test suite runs against every
-   backend, so the fake can't drift from Google (Google runs it opt-in against a throwaway
+   backend so the fake can't drift from Google (Google runs it opt-in against a throwaway
    calendar).
-5. **End-to-end simulation.** `wbcal simulate scenarios/week_edits.yaml` runs the full graph:
-   synthetic scene, then detector, extractor (fake, recorded or live), diff, in-memory calendar,
-   then asserts the final calendar equals the expected one. These run in CI.
-6. **Real photos.** As soon as there is a physical board, phone photos (and a short phone video)
-   go into `tests/data/real/` with hand-labelled truth. They feed the eval set and the
-   `VideoFileSource` tests, still on the laptop.
-7. **Laptop webcam.** `WebcamSource` runs the live loop pointed at the real board before the Pi
-   exists. That covers everything except picamera2 and the Pi's CPU.
+6. **End-to-end simulation.** `wbcal simulate scenarios/add_edit_erase.yaml` runs the full graph:
+   synthetic scene, detector, extractor (fake, recorded or live), diff, in-memory calendar, then
+   asserts the final calendar equals the expected one. These run in CI.
+7. **Laptop webcam or phone video.** `WebcamSource` or `VideoFileSource` runs the live loop on
+   the real board before the Pi exists. That covers everything except picamera2 and the Pi's CPU.
 
-## 4. Phases
+## 5. Phases
 
 Each phase ends in a PR with green CI and a short demo note in the PR description.
 
@@ -107,93 +131,92 @@ Each phase ends in a PR with green CI and a short demo note in the PR descriptio
 - Typer CLI skeleton with `wbcal --version` and `wbcal doctor` (checks Python, config, creds).
 - **Done when:** `uv sync && uv run pytest` passes on a fresh clone; CI is green.
 
-### Phase 1: Contract and diff engine (no network, no images)
-- `contract.py`, validation rules, stable keys.
+### Phase 1: Contract, title rules and diff engine (no network, no images)
+- `contract.py`, validation, the date-alignment check, title rendering (`[!]`, `[?]`), stable keys.
 - `CalendarBackend` protocol and `InMemoryCalendarBackend`.
-- Diff engine: `plan_changes(reading, existing_events) -> ChangePlan` (creates, updates, deletes,
-  skipped-low-confidence) and `apply(plan, backend)`.
+- Diff engine: `plan_changes(reading, existing_events) -> ChangePlan` and `apply(plan, backend)`.
 - Property tests (hypothesis): apply(diff(A,B)) on A gives B; re-applying is a no-op; untagged
-  events are never touched; a reading with zero items over a non-empty calendar is flagged as
-  suspicious, never auto-applied (a blank photo must not wipe the calendar).
-- **Done when:** diff engine has ~100% branch coverage and the property tests pass.
+  events are never touched; an `[?]` event that later reads clearly is updated, not duplicated.
+- Mass-delete guard: a reading that would delete more than `WBCAL_CONFIRM_DELETES_ABOVE`
+  (default 5) events, or an empty reading over a non-empty calendar, is held until the next
+  reading confirms it. Fully automatic; it protects against a blurred or blocked photo wiping
+  the calendar.
+- Unit tests for the alignment check using the sample board's anchors (e.g. 1 Nov 2026 is a
+  Sunday; the row after 30 Nov starts 1 Dec; 1 Jan resolves to 2027).
+- **Done when:** diff engine and title rules have ~100% branch coverage.
 
 ### Phase 2: Synthetic data and computer vision
-- `wbcal synth` generator plus 50 seeded boards checked in (small PNGs) with truth.
-- ArUco rectification; occlusion check.
-- `ChangeDetector` with a stability window and tunable thresholds in config.
+- `wbcal synth` generator plus ~50 seeded boards in varied formats checked in, with truth.
+- Board-region detection (largest bright quadrilateral) with `wbcal calibrate` as a manual
+  fallback; no markers.
+- `ChangeDetector` with sensitivity presets and overrides; `wbcal tune`.
 - `SyntheticSceneSource`, `VideoFileSource`, `ImageSequenceSource`.
-- Tests: detector fires exactly once per real edit in each scenario, never for a passer-by or
-  lighting drift; rectification error below N px on synthetic boards with known corners.
-- **Done when:** detector scenarios pass and a `wbcal detect --source video.mp4` debug view
-  shows the warped board and change mask.
+- Tests: at each preset, the detector fires exactly once per edit in each scenario and never for
+  a passer-by or lighting change; `low` is allowed to miss the "single digit" scenario, `high`
+  is not.
+- **Done when:** scenario tests pass and `wbcal detect --source video.mp4` shows the board crop,
+  change mask and the decision for each frame.
 
 ### Phase 3: Claude extraction and evals
-- `ClaudeExtractor`: `messages.parse` with `WhiteboardReading`, system prompt with board-layout
-  rules and today's date, prompt caching on the stable prefix, explicit effort, refusal and
-  `max_tokens` handling, usage and cost logging.
-- Prompt lives in `src/wbcal/prompts/extract_v1.md` with a version string that goes into logs and
-  fixture keys.
+- `ClaudeExtractor` following [`extraction.md`](extraction.md): `messages.parse` with
+  `WhiteboardReading`, cached system prompt and examples, explicit effort, refusal and
+  `max_tokens` handling, one feedback retry on alignment failure, image-hash cache, usage and
+  cost logging.
 - `RecordedExtractor` and fixture recording.
-- **Eval harness** (`wbcal eval`): runs an extractor over a dataset (synthetic + real) and reports
-  item precision, recall and F1 (matched by key), field accuracy (date, time, title similarity),
-  calibration (is confidence meaningful?), latency, and cost per board. Results go to
+- **Eval harness** (`wbcal eval`) over the sample photo, more real photos as they're added, and
+  the synthetic set. Reports event precision, recall and F1 (matched by key), date accuracy,
+  title similarity, how often `[?]` and `[!]` were used and whether they were deserved
+  (calibration), read-to-read agreement, latency and cost per board. Results go to
   `docs/evals/<date>-<model>-<prompt>.md`. Supports Message Batches for cheap full runs.
-- Compare Opus 5.5 / Sonnet 5.5 / Haiku 5.5 and effort levels; pick the default with data.
-- **Done when:** a committed eval report justifies the default model and prompt, and CI tests
-  run against recorded fixtures only.
+- Compare Opus 5.5, Sonnet 5.5 and Haiku 5.5 at a few effort levels; pick the default with data.
+- **Done when:** a committed eval report justifies the default model and prompt, the sample
+  board's dates are 100% correct, and CI runs against recorded fixtures only.
 
 ### Phase 4: Orchestration (LangGraph) and the MCP server
-- LangGraph `StateGraph` with the nodes from section 1, SQLite checkpointer, and an `interrupt`
-  for approval when the plan has deletes above a threshold or items below the confidence bar.
+- LangGraph `StateGraph` with the nodes from section 1: a conditional edge for the alignment
+  retry, another for the mass-delete guard, and a SQLite checkpointer so a power cut on the Pi
+  resumes cleanly.
 - `wbcal-calendar-mcp` server (official `mcp` SDK) over `CalendarBackend`, tested with the
   in-memory `Client`. The graph's apply node uses it through `langchain-mcp-adapters`.
 - Optional LangSmith or OpenTelemetry tracing behind an env flag.
 - `wbcal simulate` end-to-end scenarios in CI (synthetic scene, recorded extractor, in-memory
   calendar).
-- **Done when:** three scenarios (add, edit, erase) pass end to end, plus one approval scenario.
+- **Done when:** add, edit, erase, unreadable, uncertain-then-clear and mass-delete scenarios
+  pass end to end.
 
 ### Phase 5: Google Calendar for real
-- `GoogleCalendarBackend` with least-privilege scope (`calendar.app.created` by default),
-  `extendedProperties` tagging, timezone from config, `tenacity` backoff on 429 and 5xx.
-- `wbcal auth google` (loopback OAuth, with the headless instructions) and
-  `wbcal calendars create/list`.
+- `GoogleCalendarBackend` with `extendedProperties` tagging, timezone from config, all-day and
+  multi-day events, `tenacity` backoff on 429 and 5xx.
+- Target calendar chosen by the user ([setup guide](setup/google-calendar.md#5-choose-the-target-calendar)):
+  `wbcal calendars create "<name>"` (least-privilege scope) or `wbcal calendars use "<name>"`
+  for an existing one.
+- `wbcal auth google` (loopback OAuth, with headless instructions).
 - Backend contract tests recorded with vcrpy (scrubbed), plus an opt-in `live_google` run against
   a throwaway calendar.
-- **Dry-run is the default.** `wbcal run --apply` is required to write; dry-run prints the plan.
-- **Done when:** the laptop with `WebcamSource` (or `VideoFileSource`) and a live extractor keeps
-  a real test calendar in sync across a scripted set of board edits.
+- `wbcal run --dry-run` prints the plan without writing, for first-time setup and debugging.
+- **Done when:** the laptop with `WebcamSource` (or a phone video) and a live extractor keeps a
+  real test calendar in sync across a scripted set of board edits.
 
 ### Phase 6: Raspberry Pi deployment
 - `PiCameraSource` (picamera2 from apt; venv created with `--system-site-packages`).
-- Install script `scripts/install-pi.sh`: apt deps, `uv sync`, systemd unit with restart,
-  journald logging, and a health endpoint or heartbeat file.
+- `scripts/install-pi.sh`: apt deps, `uv sync`, systemd unit with restart, journald logging,
+  heartbeat file.
 - Multi-arch Docker image (amd64 + arm64) as an alternative to the systemd install.
-- Hardware rollout in three steps: Pi + in-memory calendar (1 day soak), then Pi + Google
-  dry-run (1 day), then Pi + `--apply`.
-- Measure on the Pi: detector FPS and CPU, memory, API calls per day, cost per day.
+- Rollout: Pi + in-memory calendar for a day (check call count and detections), then live.
+- Measure on the Pi: detector FPS and CPU, memory, Claude calls per day, cost per day.
 - **Done when:** a week of unattended running with no missed or phantom edits, with the numbers
   in the README.
 
 ### Phase 7: Polish for the portfolio
 - README with a GIF of the board changing and the calendar updating, architecture diagram,
   eval table, cost per day, and "design decisions" linking the ADRs.
-- `docs/` site (MkDocs Material) optional.
 - Tag `v1.0.0`, GitHub release, changelog.
 
-## 5. Safety rails (apply in every phase)
+## 6. Safety rails (every phase)
 
-- Never delete more than `MAX_DELETES_PER_RUN` (default 3) without approval.
-- Never act on a reading taken while the board was occluded or markers were missing.
-- Never touch events without the `wbcal` tag.
-- Always keep a local history of readings and applied plans so any change can be reverted
+- Never touch events without the `wbcal` tag, and only on the configured calendar.
+- Never act on a frame taken while the scene was still moving (someone in front of the board).
+- Mass deletes and empty readings need a second, agreeing reading before they are applied.
+- Keep a local history of readings and applied plans so any run can be reverted
   (`wbcal history`, `wbcal revert <run-id>`).
-- Rate-limit Claude calls (e.g. at most one per 2 minutes, at most N per day) so a flickering
-  light can't run up a bill.
-
-## 6. Open questions for Mason
-
-1. Weekly or monthly board layout (or both)? This drives the synthetic generator and the prompt.
-2. Is a dedicated "Whiteboard" calendar fine as the default, or should it write into your main
-   calendar?
-3. How should approvals reach you on the Pi: CLI only, or a phone push (ntfy is free and simple)?
-4. OK with ArUco markers taped to the board corners? It's the biggest reliability win for CV.
+- `min_seconds_between_calls` and `max_calls_per_day` cap spend no matter what the detector does.

@@ -16,9 +16,9 @@ decoration, this document says so.
 | LLM call | `anthropic` Python SDK 2.18 | Vision input, structured outputs, prompt caching, retries, refusal handling, usage/cost tracking | **Core** |
 | Model | Claude Opus 5.5 (`claude-opus-5-5`) default; Haiku 5.5 / Sonnet 5.5 compared in evals | Model selection driven by eval data, not vibes | **Core** |
 | Custom contract | `pydantic` 2.14 | One schema drives the API's `output_config.format`, runtime validation, the fake backends and the docs | **Core** |
-| Orchestration | `langgraph` 1.2 (+ `langchain` 1.5, `langchain-anthropic` 1.9) | Explicit state machine, checkpointing, human-in-the-loop interrupt for low-confidence reads | **Core** |
+| Orchestration | `langgraph` 1.2 (+ `langchain` 1.5, `langchain-anthropic` 1.9) | Explicit state machine, conditional retry and guard edges, checkpointing | **Core** |
 | Tool protocol | `mcp` 2.3 (Python SDK, `MCPServer`) + `langchain-mcp-adapters` 0.3 | A calendar MCP server usable by this pipeline *and* by Claude Desktop/Code | **Core** |
-| Computer vision | `opencv-contrib-python-headless` 5.1 (ArUco is in contrib) | Board rectification, change detection with a stability window, occlusion rejection | **Core** |
+| Computer vision | `opencv-python-headless` 5.1 | Board-region detection, credit-saving change detection with tunable sensitivity | **Core** |
 | Calendar | `google-api-python-client` 2.203, `google-auth-oauthlib` 1.5 | Least-privilege OAuth, idempotent sync via `extendedProperties` | **Core** |
 | Config | `pydantic-settings` 2.16 | Typed config from `.env` + env vars, validated at startup | **Core** |
 | CLI | `typer` 0.29 | `wbcal init / doctor / auth / simulate / eval / run` | **Core** |
@@ -39,8 +39,9 @@ decoration, this document says so.
 
 ### Claude API (Anthropic SDK)
 
-- **Vision + structured outputs.** One call per detected change: the rectified board image plus
-  context (today's date, timezone, board layout) goes in; a `WhiteboardReading` comes back. Use
+- **Vision + structured outputs.** One call per detected change: the cropped board image plus
+  context (today's date, timezone) goes in. Claude works out the layout itself (any format; see
+  `docs/extraction.md`); a `WhiteboardReading` comes back. Use
   `client.messages.parse(..., output_format=WhiteboardReading)` so the SDK sends the JSON Schema
   as `output_config.format` and returns a validated Pydantic object in `response.parsed_output`.
   Structured outputs constrain the response to the schema, so there is no "please reply in JSON"
@@ -72,7 +73,7 @@ extractor. A draft is in the implementation plan. Rules for it:
 - Dates are ISO dates resolved by the model using the date context we pass in; times are local
   wall-clock times; the timezone comes from config, never from the model.
 - Each item carries `confidence` and a `source_cell` (where on the board it was read) for
-  traceability and for the human-in-the-loop gate.
+  traceability and for the `[?]` / `[!]` title tagging done in code.
 - Numeric bounds (e.g. confidence 0..1) are enforced by Pydantic on our side; don't rely on the
   API to enforce every JSON Schema keyword.
 
@@ -82,13 +83,13 @@ Be honest about this in the README: the extraction itself is one API call and do
 framework. LangGraph earns its place as the **orchestrator** of the pipeline:
 
 ```
-capture -> detect_change -> rectify -> extract -> validate -> diff -> (confirm?) -> apply -> record
+capture -> detect_change -> preprocess -> extract -> validate/align -> diff -> guard -> apply -> record
 ```
 
 - Each node is a pure-ish function over a typed state, unit-testable in isolation.
-- A **conditional edge** sends low-confidence or destructive diffs (e.g. "delete 5 events") to an
-  `interrupt()` for human approval (CLI prompt or a notification), which is the standard
-  human-in-the-loop pattern.
+- **Conditional edges** re-ask Claude once when the date-alignment check fails, and hold a
+  mass-delete plan until a second reading agrees. Writes are fully automated (no human
+  approval), by design.
 - A **checkpointer** (SQLite) makes a run resumable after a crash or power loss on the Pi.
 - The `apply` node calls calendar operations through the MCP server using
   `langchain-mcp-adapters`, so the same tools are shared with any MCP client.
@@ -111,14 +112,15 @@ point Claude Desktop or Claude Code at it and ask "what's on the whiteboard this
 
 ### OpenCV
 
-- **Rectification:** four ArUco markers taped to the board corners give a reliable perspective
-  warp to a canonical top-down image. This makes the camera position forgiving and makes
-  synthetic data easy to generate (render flat, then warp).
-- **Change detection:** grayscale + blur, `absdiff` against the last *accepted* reference frame,
-  threshold, morphological open, changed-area fraction. A change must persist for N seconds with
-  low frame-to-frame motion before it counts (rejects a person walking past or standing in
-  front). Optional SSIM via `scikit-image` for comparison in the eval.
-- **Occlusion check:** reject frames where any marker is hidden or a large blob covers the grid.
+- **No board modifications.** The board region is found as the largest bright quadrilateral
+  (with a one-time manual crop as fallback); no markers or stickers. Claude handles perspective
+  and layout.
+- **Change detection (the credit saver):** grayscale + blur, `absdiff` against the last frame
+  sent to Claude, threshold, morphological open, changed-area fraction. A change must persist
+  with low frame-to-frame motion before it counts (rejects a person walking past or standing in
+  front). Sensitivity is one preset setting (`low` / `medium` / `high`) with per-value
+  overrides, and `wbcal tune` replays a recording to show calls made vs. edits missed per
+  preset. Optional SSIM via `scikit-image` for comparison.
 
 ### Google Calendar API
 

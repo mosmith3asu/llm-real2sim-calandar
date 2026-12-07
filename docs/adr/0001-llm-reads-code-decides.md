@@ -11,8 +11,10 @@ hard to test, and every run would cost more tokens.
 ## Decision
 Claude's only job is perception: image in, `WhiteboardReading` (structured output) out. A
 deterministic diff engine compares that reading to the events this app owns and produces a
-`ChangePlan`. Risky plans (deletes above a threshold, low-confidence items, an empty reading
-over a non-empty calendar) go to a human-approval step.
+`ChangePlan` and applies it automatically. Code, not the model, tags uncertain items as
+`[?] <title>` and unreadable ones as `[!] Unreadable Event`, so nothing is silently guessed or
+dropped. Plans that would delete many events, or an empty reading over a non-empty calendar,
+wait for a second agreeing reading before they are applied.
 
 ## Consequences
 - The diff engine is fully unit- and property-testable without a model.

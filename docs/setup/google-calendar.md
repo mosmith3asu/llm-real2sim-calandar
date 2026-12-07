@@ -52,18 +52,40 @@ existing calendar you own, set `WBCAL_GOOGLE_SCOPE_MODE=owned` (requests
 The OAuth flow needs a browser on the same machine. Pick one:
 
 - **Authorize on your laptop, copy the token (easiest).** Run `wbcal auth google` on the laptop,
-  then `scp secrets/token.json pi@<pi-host>:~/llm-real2sim-calandar/secrets/`.
+  then `scp secrets/token.json pi@<pi-host>:~/llm-real2sim-calendar/secrets/`.
 - **SSH port forward.** `ssh -L 8765:localhost:8765 pi@<pi-host>`, then on the Pi run
   `wbcal auth google --no-browser --port 8765` and open the printed URL in your laptop browser.
 
-## 5. Create the Whiteboard calendar
+## 5. Choose the target calendar
+
+Events always go to one calendar that you pick. Two options:
+
+**A new calendar (recommended).** Works with the default, narrowest permission.
 
 ```bash
-uv run wbcal calendars create "Whiteboard"   # writes WBCAL_CALENDAR_ID to .env
-uv run wbcal doctor                          # checks everything end to end
+uv run wbcal calendars create "Whiteboard"   # any name; saves its ID as WBCAL_CALENDAR_ID in .env
 ```
 
-The calendar shows up in Google Calendar like any other; you can share it with family.
+**An existing calendar you own.** Needs the broader `owned` scope.
+
+```bash
+# in .env: WBCAL_GOOGLE_SCOPE_MODE=owned, then re-authorize
+rm secrets/token.json && uv run wbcal auth google
+uv run wbcal calendars list                  # shows names and IDs
+uv run wbcal calendars use "Family"          # saves that calendar's ID as WBCAL_CALENDAR_ID
+```
+
+You can also paste a calendar ID into `.env` yourself (Google Calendar > Settings > the
+calendar > *Integrate calendar* > Calendar ID). Either way, the app only ever changes events it
+created itself (they carry a hidden `wbcal` tag), so events you add by hand are never touched.
+
+Then check everything end to end:
+
+```bash
+uv run wbcal doctor
+```
+
+A new calendar shows up in Google Calendar like any other, and you can share it with family.
 
 ## Troubleshooting
 

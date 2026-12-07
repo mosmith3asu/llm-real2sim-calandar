@@ -1,4 +1,4 @@
-# llm-real2sim-calandar
+# llm-real2sim-calendar
 
 **Keep Google Calendar in sync with a hand-drawn whiteboard calendar.** A Raspberry Pi camera
 watches the board; when OpenCV sees a real change, Claude reads the board into a typed contract,
@@ -9,7 +9,7 @@ and a deterministic diff engine updates Google Calendar.
 
 ```mermaid
 flowchart LR
-    A[Camera] -->|stable change| B[OpenCV<br/>rectify + detect]
+    A[Camera] -->|stable change| B[OpenCV<br/>change detection]
     B --> C[Claude API<br/>vision + structured output]
     C -->|WhiteboardReading| D[Diff engine]
     D -->|ChangePlan| E[Calendar MCP server]
@@ -22,9 +22,13 @@ flowchart LR
   Pydantic contract, explicit effort and refusal handling, prompt caching, cost logging.
 - **Measured quality:** an eval harness over synthetic and real boards, comparing models and
   prompts on precision, recall, field accuracy, latency and cost.
-- **Agent tooling:** a LangGraph pipeline with checkpointing and human-in-the-loop approval, and
+- **Works with any hand-drawn layout:** Claude reads the grid, aligns it to real dates, and
+  code double-checks the alignment. Unclear items are created as `[?] title` or
+  `[!] Unreadable Event` instead of being guessed or dropped.
+- **Agent tooling:** a LangGraph pipeline with checkpointing and crash recovery, and
   an MCP server for calendar operations that also works from Claude Desktop or Claude Code.
-- **Computer vision:** ArUco rectification and change detection that ignores passers-by.
+- **Computer vision that saves money:** change detection with tunable sensitivity, so Claude is
+  called once per real edit and never for someone walking past. No markers on the board.
 - **Simulation-first engineering:** every external dependency (camera, model, calendar) has a
   fake, so the whole pipeline runs and is tested on a laptop with no hardware or network.
 - **Production hygiene:** uv, ruff, mypy, pytest + hypothesis, pre-commit, GitHub Actions,
@@ -33,13 +37,13 @@ flowchart LR
 ## Quick start (target)
 
 ```bash
-git clone https://github.com/mosmith3asu/llm-real2sim-calandar && cd llm-real2sim-calandar
+git clone https://github.com/mosmith3asu/llm-real2sim-calendar && cd llm-real2sim-calendar
 uv sync
 uv run pytest                     # offline, no credentials needed
 uv run wbcal simulate scenarios/week_edits.yaml   # full pipeline, all virtual
 uv run wbcal init                 # guided setup: Claude credentials, Google OAuth, calendar
-uv run wbcal run --source webcam  # dry run against your real calendar
-uv run wbcal run --source webcam --apply
+uv run wbcal run --source webcam --dry-run   # show what would change
+uv run wbcal run --source webcam             # keep your calendar in sync
 ```
 
 Setup guides:
@@ -50,6 +54,7 @@ Setup guides:
 ## Docs
 
 - [Implementation plan](docs/implementation-plan.md)
+- [How the board is read (flowchart)](docs/extraction.md)
 - [Tooling research](docs/research/tooling.md)
 - [Architecture decisions](docs/adr/)
 - [Working rules](CLAUDE.md) and [contributing](CONTRIBUTING.md)

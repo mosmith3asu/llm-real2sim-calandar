@@ -6,10 +6,11 @@ These rules apply to every contributor, human or AI (Claude Code reads this file
 ## What this project is
 
 A Raspberry Pi camera watches a hand-drawn whiteboard calendar. When OpenCV detects a stable
-change, the rectified board image goes to the Claude API, which returns a `WhiteboardReading`
+change, the cropped board image goes to the Claude API, which returns a `WhiteboardReading`
 (the custom contract in `src/wbcal/contract.py`). A deterministic diff engine compares it to the
 events this app owns in Google Calendar and applies the changes. The plan is in
-`docs/implementation-plan.md`; tool choices are in `docs/research/tooling.md`.
+`docs/implementation-plan.md`; the extraction process is in `docs/extraction.md`; tool choices
+are in `docs/research/tooling.md`.
 
 ## Architecture rules
 
@@ -19,12 +20,15 @@ events this app owns in Google Calendar and applies the changes. The plan is in
    `WhiteboardReading`, never raw model text. Changing the contract means bumping
    `schema_version`, updating fixtures, and a note in the PR.
 3. **Every external dependency sits behind a protocol with a fake.** `FrameSource`, `Extractor`,
-   `CalendarBackend`, `Notifier`. New integrations ship with their fake in the same PR.
+   `CalendarBackend`. New integrations ship with their fake in the same PR.
 4. **Only touch owned events.** Calendar writes are limited to events tagged
    `extendedProperties.private.wbcal = "1"` on the configured calendar.
-5. **Dry-run by default.** Anything that writes to a real calendar requires an explicit
-   `--apply` or `WBCAL_APPLY=true`.
-6. **No secrets in code, logs, fixtures or cassettes.** Credentials come from `.env`, the
+5. **Automated, but guarded.** Writes need no human approval. Titles are tagged by code, never
+   by the model: `[!] Unreadable Event` for unreadable items and `[?] <title>` for uncertain
+   ones. Mass deletes or an empty reading wait for a second agreeing reading.
+6. **Any board format, no board modifications.** Never require markers, stickers or a fixed
+   layout. Layout and date alignment are Claude's job; checking the alignment is ours.
+7. **No secrets in code, logs, fixtures or cassettes.** Credentials come from `.env`, the
    `ant auth login` profile, or files ignored by git. Cassettes scrub `Authorization` headers
    and tokens.
 
@@ -72,5 +76,7 @@ events this app owns in Google Calendar and applies the changes. The plan is in
 ## Cost and safety
 
 - PR CI never spends API money. The live eval runs only from the manual `eval-live` workflow.
+- Change detection exists to save credits: one Claude call per real edit. Its sensitivity is
+  tunable (`WBCAL_SENSITIVITY`); changes to detector defaults need a `wbcal tune` comparison.
 - Live loop limits: max one Claude call per `MIN_SECONDS_BETWEEN_CALLS`, max
-  `MAX_CALLS_PER_DAY`, max `MAX_DELETES_PER_RUN` deletes without approval.
+  `MAX_CALLS_PER_DAY`.

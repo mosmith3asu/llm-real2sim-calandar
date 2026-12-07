@@ -6,8 +6,8 @@ short version for people.
 ## Set up
 
 ```bash
-git clone https://github.com/mosmith3asu/llm-real2sim-calandar
-cd llm-real2sim-calandar
+git clone https://github.com/mosmith3asu/llm-real2sim-calendar
+cd llm-real2sim-calendar
 uv sync                      # installs Python deps from the lockfile
 uv run pre-commit install    # lint/type/secret checks on every commit
 uv run pytest                # offline, free, no credentials needed
