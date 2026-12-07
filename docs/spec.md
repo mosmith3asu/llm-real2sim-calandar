@@ -1,0 +1,56 @@
+# Behaviour spec
+
+These are the product rules agreed with the project owner on 2026-12-07. Code, tests and other
+docs must follow them; changing one needs an update here in the same PR. Settings named here
+live in `.env.example`.
+
+## Sync semantics
+
+| # | Rule |
+|---|---|
+| S1 | **Sync window = dates visible on the board.** Only dates anchored in the current reading are compared. Events on dates no longer on the board (erased to make room for new months) are frozen: never updated or deleted. |
+| S2 | **Deletes** happen only when an item is erased from a date that is still on the board. |
+| S3 | **Your edits win until the board changes.** For each owned event the app stores the field values it last wrote. If a field in Google differs from that (you edited it), the app leaves that field alone. If the item itself changes on the board later, the board wins again and the stored values are refreshed. |
+| S4 | **Owned events only.** The app touches only events it created (`extendedProperties.private.wbcal = "1"`) on the configured calendar. |
+| S5 | **Mass-delete guard.** A plan that deletes more than `WBCAL_CONFIRM_DELETES_ABOVE` (5) events, or an empty reading over a calendar with owned events in the window, waits for a second agreeing reading. |
+
+## Reading rules (how board marks become events)
+
+| # | Rule |
+|---|---|
+| R1 | **Unreadable** item: event titled `[!] Unreadable Event` on its date (and at its time, if a time is readable). |
+| R2 | **Uncertain** item (`legibility == uncertain` or `confidence < WBCAL_UNCERTAIN_BELOW`, or its date failed the alignment check): title `[?] <title>`. |
+| R3 | **Different marker colour = different event**, even in the same cell. Text in one colour and a time in another are two events. |
+| R4 | **Times without AM/PM** use a fixed rule in code, not Claude's judgement, and are not tagged `[?]`: 1:00-6:59 is PM, 7:00-11:59 is AM, 12:xx is noon/afternoon. |
+| R5 | **Start time only**: the event lasts `WBCAL_DEFAULT_DURATION_MINUTES` (60). |
+| R6 | **No time**: all-day event. |
+| R7 | **Multi-day bar or arrow**: one all-day event spanning the covered dates. Any times written in the same colour go in the event description. |
+| R8 | **Printed holiday labels** (pre-printed or decal text such as "Veteran's Day") are skipped unless `WBCAL_INCLUDE_HOLIDAY_LABELS=true`. |
+| R9 | **To-dos and sticky notes** are ordinary events (R5/R6 apply). No Google Tasks. |
+| R10 | **Crossed-out** items count as removed. Doodles and decorations are never events. |
+| R11 | The event description always records raw text, medium (e.g. "orange sticky note"), confidence, model used and run ID. |
+
+## When Claude is called
+
+| # | Rule |
+|---|---|
+| C1 | On a stable change from the detector (sensitivity `WBCAL_SENSITIVITY`). |
+| C2 | Once a day at `WBCAL_DAILY_READ_TIME` (12:00 local) even without a detected change. Blank disables. The image-hash cache skips the call if the board is unchanged. |
+| C3 | Never more than one call per `WBCAL_MIN_SECONDS_BETWEEN_CALLS` or `WBCAL_MAX_CALLS_PER_DAY` per day. |
+| C4 | **Monthly budget** `WBCAL_MONTHLY_BUDGET_USD` (10). Cost is computed from each response's `usage` and a pricing table in config. At the cap, no more calls until the next calendar month, and the warning event (O1) is shown. |
+
+## Models
+
+| # | Rule |
+|---|---|
+| M1 | **Two tiers.** Read first with `WBCAL_MODEL_FAST` (`claude-haiku-5-5`). |
+| M2 | **Escalate** to `WBCAL_MODEL_STRONG` (`claude-opus-5-5`) if any of: the date-alignment check fails; more than `WBCAL_ESCALATE_UNCERTAIN_RATIO` (0.2) of items are `[?]` or `[!]`; or the resulting plan trips the mass-delete guard (S5). The strong model's reading is then used in full. |
+| M3 | Escalations are logged and counted in the eval report, so the threshold is tuned with data. |
+
+## Operations
+
+| # | Rule |
+|---|---|
+| O1 | **Failure warning in the calendar.** On a persistent failure (camera offline, Claude errors, budget reached, Google write errors) the app creates an all-day `[!] Whiteboard sync is down` event for today in the target calendar, with the reason in the description, and deletes it once things recover. If Google itself is unreachable, the reason goes to logs and `wbcal status`. |
+| O2 | **Retention.** Board photos and readings are kept for `WBCAL_KEEP_IMAGES_DAYS` (30), then deleted automatically. History of applied plans is kept as text. |
+| O3 | **Calendar backend.** Google Calendar only in v1. Other backends implement `CalendarBackend`; contributions welcome. |
