@@ -1,0 +1,56 @@
+{
+ "batch": false,
+ "latency_s": 10.616,
+ "recorded_at": "2026-12-08T03:33:16+00:00",
+ "request": {
+  "effort": "high",
+  "feedback": null,
+  "image_sha256": "17b16cb08c36ed27df21f7a841dc20a31c53e71fbd563db17dec70d52c096ec5",
+  "max_tokens": 32000,
+  "model": "claude-opus-5-5",
+  "prompt_digest": "2ab4781d820c",
+  "prompt_version": "extract_v2",
+  "sample": 0,
+  "schema_digest": "457460ae06a9",
+  "timezone": "America/Phoenix",
+  "today": "2028-06-07"
+ },
+ "response": {
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSiwgKEAgUGAI4AUIIdGhpbmtpbmcSDNrA0/7dZOb2FBWZxBoMyuHrFCUaz0GOHMrrIjD9LtvMh2pNK/pyP5k73hBDNcRYvpxqhHvr1IeLTOiq5xqu6JJRfs8qNl9Ln2KWLEgqqAfxfz5EQ8vSgAVycA6g4TUOpg4X7tgKaZPDumLThJMOZ4/xSZnpW82wyI941lchyTR46pJNq15r5vONUDoJSa76h4IVQPMTp9xFW867m2XffFqH4T1tD14Pui5NYiAMysn2FzMjAPgFU36WDTr/0VYA1i2AEbreZ3qffch34z39oubNOKrJoxEg6DTjVO0cKFllDLNcFbozDzx/6Dt7Veoa6fXh/qZ9Kr23B51c6Fi1T6/z/QTHv6dMGV19Tvx/DzUXGfUjKsjTmH6WjyNQyeVicMz2IFBpeqoPji/7nzcMxM36a4g0pMEvyUMT1OqIdNYIVznYkGnC9+CtGJbaMEO4+/J34IXxchIRlwfHRYMoLyPusiAZS+I8FqRogk9CfldTCxsFesgxJ4Wl3EUMh1H6HXE8WGtRKKmp73C5OaOr4uZUyMwZsqz2eYakKR+7OLKQmyXHGP7rqfptRM9MH15Aaaxe0SA2wmWi8GmddCmZphN7Uu9F+mInzsb+6T27Ll7un8ppGbM2NU/nxWcx7aYrC78kR5BkHQ8Gt6o46d6+UdjsDtMYRvfvRQL3oM9SV2tHvtNi1ywVzuWZkKUDhcPf+juY2L0OAc2dBn8PWqg6Tk796LZRzYEcwWDni65t2MYLR9Elh/ecJFM4XvGFYe5A5CBHdfdtCo1PBQOJyY0BT1ac6xVJtAkhfzju65CkVYS+N/u/7LzAFtZ1N3QkRRkG+S9a3QU7MkrtiL9qvXRKURLeXqwRbo8hFerTewgg+sPTe4hfo+t7+gqYQYs6bpvWWwUVjDE55LBHfOfWKf6z52oUEsid86DJ92aQlFktLckcKFu3ui51PiOB1QA+uvvsXqkUS2d84FB3vT2BGOifJuUKBwysxLWayA5L4E+qh4rtNxm0dcmqxbBZc/jbwgPo9OZJf9sRQf7TM/oymGHgL6/uIV65RVphqepFg5SW0mu+LwQ/964i9JqtsX6gyI4fr4a56qpi8mn1EUEjOPg95PNxxpU0yfYLYevutUr+EQONvuU+uxNc0carGvxxdvtPg53MRSID0HSUvCZXIdqproRidYxXSp8JIynT4HdPzAfZR7rnzT7yEdIhuuN1IjYUkSBxT5dCPecNUplk6W8J6iULLHOReP5XrhsrZjebdqp3BuQZLCK7C4GyN4ejZhIhDA5q8FyWjHRjPVIcSHloj9hmx1Z5SngeiloW0y34tf2TPvfiOQ8E1zpniuMVgxy+jAOEKSu140oYAQ==",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "text": "{\"schema_version\":\"1.0\",\"layout\":{\"description\":\"Sunday-first single-week grid, week of 4-10 June 2028\",\"columns\":7,\"rows\":1,\"column_weekdays\":[\"sunday\",\"monday\",\"tuesday\",\"wednesday\",\"thursday\",\"friday\",\"saturday\"],\"month_labels\":[\"Week of Jun 4 above the grid, row 1\"]},\"anchors\":[{\"row\":1,\"column\":1,\"day_number\":4,\"date\":\"2028-06-04\"},{\"row\":1,\"column\":2,\"day_number\":5,\"date\":\"2028-06-05\"},{\"row\":1,\"column\":3,\"day_number\":6,\"date\":\"2028-06-06\"},{\"row\":1,\"column\":4,\"day_number\":7,\"date\":\"2028-06-07\"},{\"row\":1,\"column\":5,\"day_number\":8,\"date\":\"2028-06-08\"},{\"row\":1,\"column\":6,\"day_number\":9,\"date\":\"2028-06-09\"},{\"row\":1,\"column\":7,\"day_number\":10,\"date\":\"2028-06-10\"}],\"events\":[{\"title\":\"Payday\",\"raw_text\":\"Payday\",\"start_date\":\"2028-06-04\",\"end_date\":\"2028-06-04\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.95,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"black\",\"medium\":\"black marker\",\"location_on_board\":\"row 1, Sunday cell\",\"anchors\":[{\"row\":1,\"column\":1}]},{\"title\":\"Game night\",\"raw_text\":\"Game night\",\"start_date\":\"2028-06-05\",\"end_date\":\"2028-06-05\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.9,\"crossed_out\":true,\"is_holiday_label\":false,\"color\":\"orange\",\"medium\":\"orange marker\",\"location_on_board\":\"row 1, Monday cell, top, struck through\",\"anchors\":[{\"row\":1,\"column\":2}]},{\"title\":\"Field trip\",\"raw_text\":\"10PM Field r p\",\"start_date\":\"2028-06-05\",\"end_date\":\"2028-06-05\",\"start_time_text\":\"10PM\",\"end_time_text\":null,\"am_pm_written\":true,\"legibility\":\"uncertain\",\"confidence\":0.65,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"orange\",\"medium\":\"orange marker\",\"location_on_board\":\"row 1, Monday cell, below Game night, second word partly rubbed away\",\"anchors\":[{\"row\":1,\"column\":2}]},{\"title\":\"Concert\",\"raw_text\":\"5-6 Concert\",\"start_date\":\"2028-06-10\",\"end_date\":\"2028-06-10\",\"start_time_text\":\"5\",\"end_time_text\":\"6\",\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.9,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"orange\",\"medium\":\"orange marker\",\"location_on_board\":\"row 1, Saturday cell, below navy squiggle\",\"anchors\":[{\"row\":1,\"column\":7}]}],\"non_event_marks\":[\"faint grey erased writing 'Piano lesson' across the Sunday and Monday cells\",\"navy zigzag squiggle in the Saturday cell\"]}",
+    "type": "text"
+   }
+  ],
+  "diagnostics": null,
+  "id": "msg_011ChoZ8u6V3ji64o6MrgjGq",
+  "model": "claude-opus-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 6509,
+   "inference_geo": "global",
+   "input_tokens": 1092,
+   "output_tokens": 1295,
+   "output_tokens_details": {
+    "thinking_tokens": 217
+   },
+   "service_tier": "standard",
+   "speed": "standard"
+  }
+ }
+}

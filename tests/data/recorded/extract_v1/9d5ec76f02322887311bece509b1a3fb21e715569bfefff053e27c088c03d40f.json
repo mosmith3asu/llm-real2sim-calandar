@@ -1,0 +1,56 @@
+{
+ "batch": true,
+ "latency_s": 0.0,
+ "recorded_at": "2026-12-08T02:25:00+00:00",
+ "request": {
+  "effort": "high",
+  "feedback": null,
+  "image_sha256": "97afe05c9e1501b02fe214e969c177ba9c9cc7353c92d752d243db007955eb31",
+  "max_tokens": 32000,
+  "model": "claude-opus-5-5",
+  "prompt_digest": "5ffbe0a387c9",
+  "prompt_version": "extract_v1",
+  "sample": 0,
+  "schema_digest": "457460ae06a9",
+  "timezone": "America/Phoenix",
+  "today": "2026-03-26"
+ },
+ "response": {
+  "container": null,
+  "content": [
+   {
+    "signature": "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",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "text": "{\"schema_version\":\"1.0\",\"layout\":{\"description\":\"Monday-first single-week grid with weekday headers, 23-29 March 2026\",\"columns\":7,\"rows\":1,\"column_weekdays\":[\"monday\",\"tuesday\",\"wednesday\",\"thursday\",\"friday\",\"saturday\",\"sunday\"],\"month_labels\":[]},\"anchors\":[{\"row\":1,\"column\":1,\"day_number\":23,\"date\":\"2026-03-23\"},{\"row\":1,\"column\":2,\"day_number\":24,\"date\":\"2026-03-24\"},{\"row\":1,\"column\":3,\"day_number\":25,\"date\":\"2026-03-25\"},{\"row\":1,\"column\":4,\"day_number\":26,\"date\":\"2026-03-26\"},{\"row\":1,\"column\":5,\"day_number\":27,\"date\":\"2026-03-27\"},{\"row\":1,\"column\":6,\"day_number\":28,\"date\":\"2026-03-28\"},{\"row\":1,\"column\":7,\"day_number\":29,\"date\":\"2026-03-29\"}],\"events\":[{\"title\":\"Visit Aunt Liz\",\"raw_text\":\"Visit Aunt Liz\",\"start_date\":\"2026-03-25\",\"end_date\":\"2026-03-29\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.88,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"blue\",\"medium\":\"blue marker\",\"location_on_board\":\"row 1, Wednesday cell, with blue arrow running to Sunday\",\"anchors\":[{\"row\":1,\"column\":3},{\"row\":1,\"column\":4},{\"row\":1,\"column\":5},{\"row\":1,\"column\":6},{\"row\":1,\"column\":7}]},{\"title\":\"Choir\",\"raw_text\":\"Choir\",\"start_date\":\"2026-03-25\",\"end_date\":\"2026-03-25\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.92,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"red\",\"medium\":\"red marker\",\"location_on_board\":\"row 1, Wednesday cell, below the arrow\",\"anchors\":[{\"row\":1,\"column\":3}]},{\"title\":\"Grandma visit\",\"raw_text\":\"230-3 Grandma visit\",\"start_date\":\"2026-03-27\",\"end_date\":\"2026-03-27\",\"start_time_text\":\"230\",\"end_time_text\":\"3\",\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.88,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"navy\",\"medium\":\"navy marker\",\"location_on_board\":\"row 1, Friday cell, below the arrow\",\"anchors\":[{\"row\":1,\"column\":5}]},{\"title\":\"Bake sale\",\"raw_text\":\"600 Bake sale\",\"start_date\":\"2026-03-28\",\"end_date\":\"2026-03-28\",\"start_time_text\":\"600\",\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.9,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"pink\",\"medium\":\"pink marker\",\"location_on_board\":\"row 1, Saturday cell\",\"anchors\":[{\"row\":1,\"column\":6}]},{\"title\":\"Oil change\",\"raw_text\":\"oil change\",\"start_date\":\"2026-03-29\",\"end_date\":\"2026-03-29\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.92,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"black\",\"medium\":\"black marker\",\"location_on_board\":\"row 1, Sunday cell, top\",\"anchors\":[{\"row\":1,\"column\":7}]},{\"title\":\"Payday\",\"raw_text\":\"645-7 Payday\",\"start_date\":\"2026-03-29\",\"end_date\":\"2026-03-29\",\"start_time_text\":\"645\",\"end_time_text\":\"7\",\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.6,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"brown\",\"medium\":\"brown/orange marker\",\"location_on_board\":\"row 1, Sunday cell, below oil change; time written above Payday in similar brown\",\"anchors\":[{\"row\":1,\"column\":7}]},{\"title\":\"Field\",\"raw_text\":\"Fiel\",\"start_date\":\"2026-03-29\",\"end_date\":\"2026-03-29\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"uncertain\",\"confidence\":0.3,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"light gray\",\"medium\":\"faint gray marker, possibly partly erased\",\"location_on_board\":\"row 1, Sunday cell, large faded text running off the right edge\",\"anchors\":[{\"row\":1,\"column\":7}]}],\"non_event_marks\":[\"brown smiley face at bottom of Monday cell\",\"pink smiley face at bottom of Tuesday cell\"]}",
+    "type": "text"
+   }
+  ],
+  "diagnostics": null,
+  "id": "msg_011ChoTnrN8viw2FHy5g67cd",
+  "model": "claude-opus-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 6277,
+   "inference_geo": "global",
+   "input_tokens": 837,
+   "output_tokens": 2434,
+   "output_tokens_details": {
+    "thinking_tokens": 798
+   },
+   "service_tier": "batch",
+   "speed": "standard"
+  }
+ }
+}

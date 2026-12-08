@@ -1,0 +1,56 @@
+{
+ "batch": false,
+ "latency_s": 21.156,
+ "recorded_at": "2026-12-08T02:28:56+00:00",
+ "request": {
+  "effort": "high",
+  "feedback": null,
+  "image_sha256": "8413e15e83c586e7d5c014ef305c19129ce146dbe919aa4ba3163ed75b81d79f",
+  "max_tokens": 32000,
+  "model": "claude-opus-5-5",
+  "prompt_digest": "5ffbe0a387c9",
+  "prompt_version": "extract_v1",
+  "sample": 0,
+  "schema_digest": "457460ae06a9",
+  "timezone": "America/Phoenix",
+  "today": "2028-08-16"
+ },
+ "response": {
+  "container": null,
+  "content": [
+   {
+    "signature": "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",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "text": "{\"schema_version\":\"1.0\",\"layout\":{\"description\":\"Monday-first monthly grid for August 2028, 5 week rows, no weekday headers\",\"columns\":7,\"rows\":5,\"column_weekdays\":[\"monday\",\"tuesday\",\"wednesday\",\"thursday\",\"friday\",\"saturday\",\"sunday\"],\"month_labels\":[\"AUGUST above the grid, rows 1-5\"]},\"anchors\":[{\"row\":1,\"column\":2,\"day_number\":1,\"date\":\"2028-08-01\"},{\"row\":1,\"column\":3,\"day_number\":2,\"date\":\"2028-08-02\"},{\"row\":1,\"column\":4,\"day_number\":3,\"date\":\"2028-08-03\"},{\"row\":1,\"column\":5,\"day_number\":4,\"date\":\"2028-08-04\"},{\"row\":1,\"column\":6,\"day_number\":5,\"date\":\"2028-08-05\"},{\"row\":1,\"column\":7,\"day_number\":6,\"date\":\"2028-08-06\"},{\"row\":2,\"column\":1,\"day_number\":7,\"date\":\"2028-08-07\"},{\"row\":2,\"column\":2,\"day_number\":8,\"date\":\"2028-08-08\"},{\"row\":2,\"column\":3,\"day_number\":9,\"date\":\"2028-08-09\"},{\"row\":2,\"column\":4,\"day_number\":10,\"date\":\"2028-08-10\"},{\"row\":2,\"column\":5,\"day_number\":11,\"date\":\"2028-08-11\"},{\"row\":2,\"column\":6,\"day_number\":12,\"date\":\"2028-08-12\"},{\"row\":2,\"column\":7,\"day_number\":13,\"date\":\"2028-08-13\"},{\"row\":3,\"column\":1,\"day_number\":14,\"date\":\"2028-08-14\"},{\"row\":3,\"column\":2,\"day_number\":15,\"date\":\"2028-08-15\"},{\"row\":3,\"column\":3,\"day_number\":16,\"date\":\"2028-08-16\"},{\"row\":3,\"column\":4,\"day_number\":17,\"date\":\"2028-08-17\"},{\"row\":3,\"column\":5,\"day_number\":18,\"date\":\"2028-08-18\"},{\"row\":3,\"column\":6,\"day_number\":19,\"date\":\"2028-08-19\"},{\"row\":3,\"column\":7,\"day_number\":20,\"date\":\"2028-08-20\"},{\"row\":4,\"column\":1,\"day_number\":21,\"date\":\"2028-08-21\"},{\"row\":4,\"column\":2,\"day_number\":22,\"date\":\"2028-08-22\"},{\"row\":4,\"column\":3,\"day_number\":23,\"date\":\"2028-08-23\"},{\"row\":4,\"column\":4,\"day_number\":24,\"date\":\"2028-08-24\"},{\"row\":4,\"column\":5,\"day_number\":25,\"date\":\"2028-08-25\"},{\"row\":4,\"column\":6,\"day_number\":26,\"date\":\"2028-08-26\"},{\"row\":4,\"column\":7,\"day_number\":27,\"date\":\"2028-08-27\"},{\"row\":5,\"column\":1,\"day_number\":28,\"date\":\"2028-08-28\"},{\"row\":5,\"column\":2,\"day_number\":29,\"date\":\"2028-08-29\"},{\"row\":5,\"column\":3,\"day_number\":30,\"date\":\"2028-08-30\"},{\"row\":5,\"column\":4,\"day_number\":31,\"date\":\"2028-08-31\"}],\"events\":[{\"title\":\"Haircut\",\"raw_text\":\"Haircut\",\"start_date\":\"2028-08-04\",\"end_date\":\"2028-08-04\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.95,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"blue\",\"medium\":\"blue marker\",\"location_on_board\":\"row 1, Friday cell, first line\",\"anchors\":[{\"row\":1,\"column\":5}]},{\"title\":\"Game night\",\"raw_text\":\"Game night\",\"start_date\":\"2028-08-04\",\"end_date\":\"2028-08-04\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.95,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"blue\",\"medium\":\"blue marker\",\"location_on_board\":\"row 1, Friday cell, second line\",\"anchors\":[{\"row\":1,\"column\":5}]},{\"title\":\"Team offsite\",\"raw_text\":\"Team offsite\",\"start_date\":\"2028-08-10\",\"end_date\":\"2028-08-10\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.95,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"blue\",\"medium\":\"blue marker\",\"location_on_board\":\"row 2, Thursday cell\",\"anchors\":[{\"row\":2,\"column\":4}]},{\"title\":\"Farmers market\",\"raw_text\":\"Farmers market\",\"start_date\":\"2028-08-19\",\"end_date\":\"2028-08-19\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.95,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"blue\",\"medium\":\"blue marker\",\"location_on_board\":\"row 3, Saturday cell\",\"anchors\":[{\"row\":3,\"column\":6}]},{\"title\":\"Car inspection\",\"raw_text\":\"Car inspection\",\"start_date\":\"2028-08-20\",\"end_date\":\"2028-08-20\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.95,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"brown\",\"medium\":\"brown marker\",\"location_on_board\":\"row 3, Sunday cell, boxed in brown\",\"anchors\":[{\"row\":3,\"column\":7}]},{\"title\":\"Pay rent\",\"raw_text\":\"Pay rent\",\"start_date\":\"2028-08-20\",\"end_date\":\"2028-08-20\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.95,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"purple\",\"medium\":\"purple marker\",\"location_on_board\":\"row 3, Sunday cell, below the boxed item\",\"anchors\":[{\"row\":3,\"column\":7}]},{\"title\":\"Vet appt\",\"raw_text\":\"Vet appt\",\"start_date\":\"2028-08-21\",\"end_date\":\"2028-08-21\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.95,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"black\",\"medium\":\"black marker\",\"location_on_board\":\"row 4, Monday cell\",\"anchors\":[{\"row\":4,\"column\":1}]},{\"title\":\"Piano lesson\",\"raw_text\":\"1230-1 Piano lesson\",\"start_date\":\"2028-08-22\",\"end_date\":\"2028-08-22\",\"start_time_text\":\"1230\",\"end_time_text\":\"1\",\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.9,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"brown\",\"medium\":\"brown marker\",\"location_on_board\":\"row 4, Tuesday cell, boxed in brown\",\"anchors\":[{\"row\":4,\"column\":2}]},{\"title\":\"Payday\",\"raw_text\":\"230PM Payday\",\"start_date\":\"2028-08-24\",\"end_date\":\"2028-08-24\",\"start_time_text\":\"230PM\",\"end_time_text\":null,\"am_pm_written\":true,\"legibility\":\"clear\",\"confidence\":0.9,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"brown\",\"medium\":\"brown marker\",\"location_on_board\":\"row 4, Thursday cell\",\"anchors\":[{\"row\":4,\"column\":4}]}],\"non_event_marks\":[\"green flower doodle in the row 2 Monday cell (7th)\"]}",
+    "type": "text"
+   }
+  ],
+  "diagnostics": null,
+  "id": "msg_011ChoUDaJScTeGacMxdUUu8",
+  "model": "claude-opus-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 6277,
+   "inference_geo": "global",
+   "input_tokens": 931,
+   "output_tokens": 3094,
+   "output_tokens_details": {
+    "thinking_tokens": 499
+   },
+   "service_tier": "standard",
+   "speed": "standard"
+  }
+ }
+}

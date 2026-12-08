@@ -29,7 +29,9 @@ repos:
     hooks:
       - id: detect-secrets
         args: ["--baseline", ".secrets.baseline"]
-        exclude: ^(uv\.lock|tests/data/.*\.jpg)$
+        # Recordings are full of sha256 digests and thinking signatures (false positives);
+        # tests/unit/test_recordings_clean.py checks them for real credentials instead.
+        exclude: ^(uv\.lock|tests/data/.*\.jpg|tests/data/recorded/.*\.json)$
 
   # mypy runs from the project environment so it sees the real dependencies.
   - repo: local

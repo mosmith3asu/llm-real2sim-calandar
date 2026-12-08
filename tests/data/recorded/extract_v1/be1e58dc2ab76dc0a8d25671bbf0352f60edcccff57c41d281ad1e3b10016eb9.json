@@ -1,0 +1,56 @@
+{
+ "batch": true,
+ "latency_s": 0.0,
+ "recorded_at": "2026-12-08T02:25:00+00:00",
+ "request": {
+  "effort": "medium",
+  "feedback": null,
+  "image_sha256": "de38370a456c6148f81ca3dbb5c9d4b2a4256761d5a5244520b9122a09c09afa",
+  "max_tokens": 32000,
+  "model": "claude-haiku-5-5",
+  "prompt_digest": "5ffbe0a387c9",
+  "prompt_version": "extract_v1",
+  "sample": 0,
+  "schema_digest": "457460ae06a9",
+  "timezone": "America/Phoenix",
+  "today": "2027-05-16"
+ },
+ "response": {
+  "container": null,
+  "content": [
+   {
+    "signature": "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",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "text": "{\"schema_version\":\"1.0\",\"layout\":{\"description\":\"Sunday-first monthly grid for May 2027 with six week rows.\",\"columns\":7,\"rows\":6,\"column_weekdays\":[\"sunday\",\"monday\",\"tuesday\",\"wednesday\",\"thursday\",\"friday\",\"saturday\"],\"month_labels\":[\"May 2027 written above the grid, rows 1-6\"]},\"anchors\":[{\"row\":1,\"column\":7,\"day_number\":1,\"date\":\"2027-05-01\"},{\"row\":2,\"column\":1,\"day_number\":2,\"date\":\"2027-05-02\"},{\"row\":2,\"column\":2,\"day_number\":3,\"date\":\"2027-05-03\"},{\"row\":2,\"column\":3,\"day_number\":4,\"date\":\"2027-05-04\"},{\"row\":2,\"column\":4,\"day_number\":5,\"date\":\"2027-05-05\"},{\"row\":2,\"column\":5,\"day_number\":6,\"date\":\"2027-05-06\"},{\"row\":2,\"column\":6,\"day_number\":7,\"date\":\"2027-05-07\"},{\"row\":2,\"column\":7,\"day_number\":8,\"date\":\"2027-05-08\"},{\"row\":3,\"column\":1,\"day_number\":9,\"date\":\"2027-05-09\"},{\"row\":3,\"column\":2,\"day_number\":10,\"date\":\"2027-05-10\"},{\"row\":3,\"column\":3,\"day_number\":11,\"date\":\"2027-05-11\"},{\"row\":3,\"column\":4,\"day_number\":12,\"date\":\"2027-05-12\"},{\"row\":3,\"column\":5,\"day_number\":13,\"date\":\"2027-05-13\"},{\"row\":3,\"column\":6,\"day_number\":14,\"date\":\"2027-05-14\"},{\"row\":3,\"column\":7,\"day_number\":15,\"date\":\"2027-05-15\"},{\"row\":4,\"column\":1,\"day_number\":16,\"date\":\"2027-05-16\"},{\"row\":4,\"column\":2,\"day_number\":17,\"date\":\"2027-05-17\"},{\"row\":4,\"column\":3,\"day_number\":18,\"date\":\"2027-05-18\"},{\"row\":4,\"column\":4,\"day_number\":19,\"date\":\"2027-05-19\"},{\"row\":4,\"column\":5,\"day_number\":20,\"date\":\"2027-05-20\"},{\"row\":4,\"column\":6,\"day_number\":21,\"date\":\"2027-05-21\"},{\"row\":4,\"column\":7,\"day_number\":22,\"date\":\"2027-05-22\"},{\"row\":5,\"column\":1,\"day_number\":23,\"date\":\"2027-05-23\"},{\"row\":5,\"column\":2,\"day_number\":24,\"date\":\"2027-05-24\"},{\"row\":5,\"column\":3,\"day_number\":25,\"date\":\"2027-05-25\"},{\"row\":5,\"column\":4,\"day_number\":26,\"date\":\"2027-05-26\"},{\"row\":5,\"column\":5,\"day_number\":27,\"date\":\"2027-05-27\"},{\"row\":5,\"column\":6,\"day_number\":28,\"date\":\"2027-05-28\"},{\"row\":5,\"column\":7,\"day_number\":29,\"date\":\"2027-05-29\"},{\"row\":6,\"column\":1,\"day_number\":30,\"date\":\"2027-05-30\"},{\"row\":6,\"column\":2,\"day_number\":31,\"date\":\"2027-05-31\"}],\"events\":[{\"title\":\"Team offsite\",\"raw_text\":\"Team offsite\",\"start_date\":\"2027-05-15\",\"end_date\":\"2027-05-15\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.95,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"yellow\",\"medium\":\"yellow sticky note\",\"location_on_board\":\"row 3, Saturday cell, lower part\",\"anchors\":[{\"row\":3,\"column\":7}]},{\"title\":\"Game night\",\"raw_text\":\"Game night\",\"start_date\":\"2027-05-17\",\"end_date\":\"2027-05-17\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.95,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"pink\",\"medium\":\"pink sticky note\",\"location_on_board\":\"row 4, Monday cell, lower part\",\"anchors\":[{\"row\":4,\"column\":2}]},{\"title\":\"Bake sale\",\"raw_text\":\"Bake sale\",\"start_date\":\"2027-05-31\",\"end_date\":\"2027-05-31\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.9,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"pink\",\"medium\":\"pink marker\",\"location_on_board\":\"row 6, Monday cell, under the 31\",\"anchors\":[{\"row\":6,\"column\":2}]}],\"non_event_marks\":[]}",
+    "type": "text"
+   }
+  ],
+  "diagnostics": null,
+  "id": "msg_011ChoTkoCLLRzHtZFShbkxa",
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 6277,
+   "inference_geo": "global",
+   "input_tokens": 991,
+   "output_tokens": 2113,
+   "output_tokens_details": {
+    "thinking_tokens": 536
+   },
+   "service_tier": "batch",
+   "speed": "standard"
+  }
+ }
+}

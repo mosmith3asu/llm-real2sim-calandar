@@ -17,6 +17,7 @@ Both are compared *after* the item rules, i.e. as the events that would land in 
 
 ```bash
 uv run wbcal eval                                  # replay recorded responses: free, offline
+uv run wbcal eval --require-all                    # as CI does: fail if any board has no recording
 uv run wbcal eval --record --batch --report-dir docs/evals   # record what is missing (costs money)
 uv run wbcal eval --mode fast --limit 5            # a quick look
 uv run wbcal eval --record --repeat 2 --mode fast  # read-to-read agreement

@@ -62,3 +62,22 @@ jobs:
         run: |
           uv run wbcal --version
           uv run wbcal doctor
+
+  eval-replay:
+    name: Eval replay (recorded responses, free)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync
+      # Replays tests/data/recorded/<prompt>/ only; fails if a prompt or request change left
+      # any board without a recording (record it with the eval-live workflow).
+      - name: wbcal eval (replay)
+        run: uv run wbcal eval --require-all --report-dir eval-report
+      - name: Report to job summary
+        if: always()
+        run: cat eval-report/*.md >> "$GITHUB_STEP_SUMMARY" || true

@@ -421,6 +421,10 @@ def eval_(
     details: Annotated[
         bool, typer.Option("--details", help="List every mismatch item by item.")
     ] = False,
+    require_all: Annotated[
+        bool,
+        typer.Option("--require-all", help="Exit non-zero if any board could not be read."),
+    ] = False,
     env_file: Annotated[Path, typer.Option("--env-file")] = Path(".env"),
 ) -> None:
     """Score the extractor on labelled boards. Replays recordings unless --record is given."""
@@ -490,6 +494,14 @@ def eval_(
         typer.echo(f"Report written to {write_report(run, report_dir, details=details)}")
     if all(r.extraction is None for r in run.results):
         typer.echo("No board was read. Record responses with `wbcal eval --record`.", err=True)
+        raise typer.Exit(code=1)
+    unread = [r for r in run.results if r.extraction is None]
+    if require_all and unread:
+        typer.echo(
+            f"{len(unread)} board read(s) failed or had no recording. "
+            "Record responses with `wbcal eval --record`.",
+            err=True,
+        )
         raise typer.Exit(code=1)
 
 

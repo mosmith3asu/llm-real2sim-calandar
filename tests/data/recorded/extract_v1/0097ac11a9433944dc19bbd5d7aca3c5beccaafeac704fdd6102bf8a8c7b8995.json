@@ -1,0 +1,56 @@
+{
+ "batch": true,
+ "latency_s": 0.0,
+ "recorded_at": "2026-12-08T02:25:00+00:00",
+ "request": {
+  "effort": "medium",
+  "feedback": null,
+  "image_sha256": "b9db6e4e638547a76a7c8b88cbc405f50fb9b2fe8cbe59f362c914f5bffdd456",
+  "max_tokens": 32000,
+  "model": "claude-haiku-5-5",
+  "prompt_digest": "5ffbe0a387c9",
+  "prompt_version": "extract_v1",
+  "sample": 0,
+  "schema_digest": "457460ae06a9",
+  "timezone": "America/Phoenix",
+  "today": "2026-10-16"
+ },
+ "response": {
+  "container": null,
+  "content": [
+   {
+    "signature": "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",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "text": "{\"schema_version\":\"1.0\",\"layout\":{\"description\":\"Sunday-first monthly grid for October 2026, 5 week rows, with weekday headers.\",\"columns\":7,\"rows\":5,\"column_weekdays\":[\"sunday\",\"monday\",\"tuesday\",\"wednesday\",\"thursday\",\"friday\",\"saturday\"],\"month_labels\":[\"OCTOBER above the grid, rows 1-5\"]},\"anchors\":[{\"row\":1,\"column\":5,\"day_number\":1,\"date\":\"2026-10-01\"},{\"row\":1,\"column\":6,\"day_number\":2,\"date\":\"2026-10-02\"},{\"row\":1,\"column\":7,\"day_number\":3,\"date\":\"2026-10-03\"},{\"row\":2,\"column\":1,\"day_number\":4,\"date\":\"2026-10-04\"},{\"row\":2,\"column\":2,\"day_number\":5,\"date\":\"2026-10-05\"},{\"row\":2,\"column\":3,\"day_number\":6,\"date\":\"2026-10-06\"},{\"row\":2,\"column\":4,\"day_number\":7,\"date\":\"2026-10-07\"},{\"row\":2,\"column\":5,\"day_number\":8,\"date\":\"2026-10-08\"},{\"row\":2,\"column\":6,\"day_number\":9,\"date\":\"2026-10-09\"},{\"row\":2,\"column\":7,\"day_number\":10,\"date\":\"2026-10-10\"},{\"row\":3,\"column\":1,\"day_number\":11,\"date\":\"2026-10-11\"},{\"row\":3,\"column\":2,\"day_number\":12,\"date\":\"2026-10-12\"},{\"row\":3,\"column\":3,\"day_number\":13,\"date\":\"2026-10-13\"},{\"row\":3,\"column\":4,\"day_number\":14,\"date\":\"2026-10-14\"},{\"row\":3,\"column\":5,\"day_number\":15,\"date\":\"2026-10-15\"},{\"row\":3,\"column\":6,\"day_number\":16,\"date\":\"2026-10-16\"},{\"row\":3,\"column\":7,\"day_number\":17,\"date\":\"2026-10-17\"},{\"row\":4,\"column\":1,\"day_number\":18,\"date\":\"2026-10-18\"},{\"row\":4,\"column\":2,\"day_number\":19,\"date\":\"2026-10-19\"},{\"row\":4,\"column\":3,\"day_number\":20,\"date\":\"2026-10-20\"},{\"row\":4,\"column\":4,\"day_number\":21,\"date\":\"2026-10-21\"},{\"row\":4,\"column\":5,\"day_number\":22,\"date\":\"2026-10-22\"},{\"row\":4,\"column\":6,\"day_number\":23,\"date\":\"2026-10-23\"},{\"row\":4,\"column\":7,\"day_number\":24,\"date\":\"2026-10-24\"},{\"row\":5,\"column\":1,\"day_number\":25,\"date\":\"2026-10-25\"},{\"row\":5,\"column\":2,\"day_number\":26,\"date\":\"2026-10-26\"},{\"row\":5,\"column\":3,\"day_number\":27,\"date\":\"2026-10-27\"},{\"row\":5,\"column\":4,\"day_number\":28,\"date\":\"2026-10-28\"},{\"row\":5,\"column\":5,\"day_number\":29,\"date\":\"2026-10-29\"},{\"row\":5,\"column\":6,\"day_number\":30,\"date\":\"2026-10-30\"},{\"row\":5,\"column\":7,\"day_number\":31,\"date\":\"2026-10-31\"}],\"events\":[{\"title\":\"Piano lesson\",\"raw_text\":\"7PM Piano lesson\",\"start_date\":\"2026-10-02\",\"end_date\":\"2026-10-02\",\"start_time_text\":\"7PM\",\"end_time_text\":null,\"am_pm_written\":true,\"legibility\":\"clear\",\"confidence\":0.95,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"purple\",\"medium\":\"purple marker\",\"location_on_board\":\"row 1, Friday cell, two lines of text\",\"anchors\":[{\"row\":1,\"column\":6}]},{\"title\":\"Road trip\",\"raw_text\":\"Road trip\",\"start_date\":\"2026-10-11\",\"end_date\":\"2026-10-13\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.92,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"purple\",\"medium\":\"purple marker with arrow\",\"location_on_board\":\"row 3, Sunday to Tuesday, arrow ending at the Tuesday 13 cell\",\"anchors\":[{\"row\":3,\"column\":1},{\"row\":3,\"column\":2},{\"row\":3,\"column\":3}]},{\"title\":\"Car inspection\",\"raw_text\":\"10pm Car inspection\",\"start_date\":\"2026-10-18\",\"end_date\":\"2026-10-18\",\"start_time_text\":\"10pm\",\"end_time_text\":null,\"am_pm_written\":true,\"legibility\":\"clear\",\"confidence\":0.93,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"brown\",\"medium\":\"dark brown marker\",\"location_on_board\":\"row 4, Sunday cell, two lines of text\",\"anchors\":[{\"row\":4,\"column\":1}]},{\"title\":\"Concert\",\"raw_text\":\"Concert\",\"start_date\":\"2026-10-20\",\"end_date\":\"2026-10-20\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.95,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"red\",\"medium\":\"red marker\",\"location_on_board\":\"row 4, Tuesday cell\",\"anchors\":[{\"row\":4,\"column\":3}]},{\"title\":\"Parent teacher conf\",\"raw_text\":\"Parent teacher conf\",\"start_date\":\"2026-10-24\",\"end_date\":\"2026-10-24\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.93,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"orange\",\"medium\":\"orange sticky note\",\"location_on_board\":\"row 4, Saturday cell, sticky note across lower part of the cell\",\"anchors\":[{\"row\":4,\"column\":7}]},{\"title\":\"Halloween\",\"raw_text\":\"Halloween\",\"start_date\":\"2026-10-31\",\"end_date\":\"2026-10-31\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.85,\"crossed_out\":false,\"is_holiday_label\":true,\"color\":\"grey\",\"medium\":\"printed label\",\"location_on_board\":\"row 5, Saturday cell, small printed text at bottom\",\"anchors\":[{\"row\":5,\"column\":7}]}],\"non_event_marks\":[]}",
+    "type": "text"
+   }
+  ],
+  "diagnostics": null,
+  "id": "msg_011ChoTkoEZdVTdxvRxGe5Mj",
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 6277,
+   "inference_geo": "global",
+   "input_tokens": 1146,
+   "output_tokens": 2951,
+   "output_tokens_details": {
+    "thinking_tokens": 797
+   },
+   "service_tier": "batch",
+   "speed": "standard"
+  }
+ }
+}

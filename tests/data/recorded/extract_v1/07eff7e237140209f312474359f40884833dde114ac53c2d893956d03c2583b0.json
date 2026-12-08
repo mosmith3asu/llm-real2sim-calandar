@@ -1,0 +1,56 @@
+{
+ "batch": true,
+ "latency_s": 0.0,
+ "recorded_at": "2026-12-08T02:25:00+00:00",
+ "request": {
+  "effort": "high",
+  "feedback": null,
+  "image_sha256": "872d06ed37f299f0d3355e24cd8a7ae69c4317e46ced14560d9e6cb8c9caf9e7",
+  "max_tokens": 32000,
+  "model": "claude-opus-5-5",
+  "prompt_digest": "5ffbe0a387c9",
+  "prompt_version": "extract_v1",
+  "sample": 0,
+  "schema_digest": "457460ae06a9",
+  "timezone": "America/Phoenix",
+  "today": "2029-01-07"
+ },
+ "response": {
+  "container": null,
+  "content": [
+   {
+    "signature": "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",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "text": "{\"schema_version\":\"1.0\",\"layout\":{\"description\":\"Monday-first six-week grid with weekday headers, 18 December 2028 through 28 January 2029, rolling into the new year\",\"columns\":7,\"rows\":6,\"column_weekdays\":[\"monday\",\"tuesday\",\"wednesday\",\"thursday\",\"friday\",\"saturday\",\"sunday\"],\"month_labels\":[\"'Jan 1' written in row 3, Monday cell, starting January\"]},\"anchors\":[{\"row\":1,\"column\":1,\"day_number\":18,\"date\":\"2028-12-18\"},{\"row\":1,\"column\":2,\"day_number\":19,\"date\":\"2028-12-19\"},{\"row\":1,\"column\":3,\"day_number\":20,\"date\":\"2028-12-20\"},{\"row\":1,\"column\":4,\"day_number\":21,\"date\":\"2028-12-21\"},{\"row\":1,\"column\":5,\"day_number\":22,\"date\":\"2028-12-22\"},{\"row\":1,\"column\":6,\"day_number\":23,\"date\":\"2028-12-23\"},{\"row\":1,\"column\":7,\"day_number\":24,\"date\":\"2028-12-24\"},{\"row\":2,\"column\":1,\"day_number\":25,\"date\":\"2028-12-25\"},{\"row\":2,\"column\":2,\"day_number\":26,\"date\":\"2028-12-26\"},{\"row\":2,\"column\":3,\"day_number\":27,\"date\":\"2028-12-27\"},{\"row\":2,\"column\":4,\"day_number\":28,\"date\":\"2028-12-28\"},{\"row\":2,\"column\":5,\"day_number\":29,\"date\":\"2028-12-29\"},{\"row\":2,\"column\":6,\"day_number\":30,\"date\":\"2028-12-30\"},{\"row\":2,\"column\":7,\"day_number\":31,\"date\":\"2028-12-31\"},{\"row\":3,\"column\":1,\"day_number\":1,\"date\":\"2029-01-01\"},{\"row\":3,\"column\":2,\"day_number\":2,\"date\":\"2029-01-02\"},{\"row\":3,\"column\":3,\"day_number\":3,\"date\":\"2029-01-03\"},{\"row\":3,\"column\":4,\"day_number\":4,\"date\":\"2029-01-04\"},{\"row\":3,\"column\":5,\"day_number\":5,\"date\":\"2029-01-05\"},{\"row\":3,\"column\":6,\"day_number\":6,\"date\":\"2029-01-06\"},{\"row\":3,\"column\":7,\"day_number\":7,\"date\":\"2029-01-07\"},{\"row\":4,\"column\":1,\"day_number\":8,\"date\":\"2029-01-08\"},{\"row\":4,\"column\":2,\"day_number\":9,\"date\":\"2029-01-09\"},{\"row\":4,\"column\":3,\"day_number\":10,\"date\":\"2029-01-10\"},{\"row\":4,\"column\":4,\"day_number\":11,\"date\":\"2029-01-11\"},{\"row\":4,\"column\":5,\"day_number\":12,\"date\":\"2029-01-12\"},{\"row\":4,\"column\":6,\"day_number\":13,\"date\":\"2029-01-13\"},{\"row\":4,\"column\":7,\"day_number\":14,\"date\":\"2029-01-14\"},{\"row\":5,\"column\":1,\"day_number\":15,\"date\":\"2029-01-15\"},{\"row\":5,\"column\":2,\"day_number\":16,\"date\":\"2029-01-16\"},{\"row\":5,\"column\":3,\"day_number\":17,\"date\":\"2029-01-17\"},{\"row\":5,\"column\":4,\"day_number\":18,\"date\":\"2029-01-18\"},{\"row\":5,\"column\":5,\"day_number\":19,\"date\":\"2029-01-19\"},{\"row\":5,\"column\":6,\"day_number\":20,\"date\":\"2029-01-20\"},{\"row\":5,\"column\":7,\"day_number\":21,\"date\":\"2029-01-21\"},{\"row\":6,\"column\":1,\"day_number\":22,\"date\":\"2029-01-22\"},{\"row\":6,\"column\":2,\"day_number\":23,\"date\":\"2029-01-23\"},{\"row\":6,\"column\":3,\"day_number\":24,\"date\":\"2029-01-24\"},{\"row\":6,\"column\":4,\"day_number\":25,\"date\":\"2029-01-25\"},{\"row\":6,\"column\":5,\"day_number\":26,\"date\":\"2029-01-26\"},{\"row\":6,\"column\":6,\"day_number\":27,\"date\":\"2029-01-27\"},{\"row\":6,\"column\":7,\"day_number\":28,\"date\":\"2029-01-28\"}],\"events\":[{\"title\":\"Concert\",\"raw_text\":\"Concert\",\"start_date\":\"2028-12-24\",\"end_date\":\"2028-12-24\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.95,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"black\",\"medium\":\"black marker\",\"location_on_board\":\"row 1, Sunday cell\",\"anchors\":[{\"row\":1,\"column\":7}]},{\"title\":\"Christmas Eve\",\"raw_text\":\"Christmas Eve\",\"start_date\":\"2028-12-24\",\"end_date\":\"2028-12-24\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.95,\"crossed_out\":false,\"is_holiday_label\":true,\"color\":\"gray\",\"medium\":\"printed label\",\"location_on_board\":\"row 1, Sunday cell, small printed text at bottom\",\"anchors\":[{\"row\":1,\"column\":7}]},{\"title\":\"Christmas Day\",\"raw_text\":\"Christmas Day\",\"start_date\":\"2028-12-25\",\"end_date\":\"2028-12-25\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.95,\"crossed_out\":false,\"is_holiday_label\":true,\"color\":\"gray\",\"medium\":\"printed label\",\"location_on_board\":\"row 2, Monday cell, small printed text at bottom\",\"anchors\":[{\"row\":2,\"column\":1}]},{\"title\":\"Plumber\",\"raw_text\":\"Plumber\",\"start_date\":\"2028-12-28\",\"end_date\":\"2028-12-28\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.95,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"green\",\"medium\":\"green marker\",\"location_on_board\":\"row 2, Thursday cell\",\"anchors\":[{\"row\":2,\"column\":4}]},{\"title\":\"New Year's Eve\",\"raw_text\":\"New Year's Eve\",\"start_date\":\"2028-12-31\",\"end_date\":\"2028-12-31\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.95,\"crossed_out\":false,\"is_holiday_label\":true,\"color\":\"gray\",\"medium\":\"printed label\",\"location_on_board\":\"row 2, Sunday cell, small printed text at bottom\",\"anchors\":[{\"row\":2,\"column\":7}]},{\"title\":\"New Year's Day\",\"raw_text\":\"New Year's Day\",\"start_date\":\"2029-01-01\",\"end_date\":\"2029-01-01\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.95,\"crossed_out\":false,\"is_holiday_label\":true,\"color\":\"gray\",\"medium\":\"printed label\",\"location_on_board\":\"row 3, Monday cell, small printed text at bottom\",\"anchors\":[{\"row\":3,\"column\":1}]},{\"title\":\"Farmers market\",\"raw_text\":\"Farmers market\",\"start_date\":\"2029-01-03\",\"end_date\":\"2029-01-03\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.95,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"blue\",\"medium\":\"blue sticky note\",\"location_on_board\":\"row 3, Wednesday cell\",\"anchors\":[{\"row\":3,\"column\":3}]},{\"title\":\"Haircut\",\"raw_text\":\"Haircut\",\"start_date\":\"2029-01-06\",\"end_date\":\"2029-01-06\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.95,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"orange\",\"medium\":\"orange sticky note\",\"location_on_board\":\"row 3, Saturday cell\",\"anchors\":[{\"row\":3,\"column\":6}]},{\"title\":\"Spring break\",\"raw_text\":\"Spring break\",\"start_date\":\"2029-01-11\",\"end_date\":\"2029-01-12\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.75,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"blue\",\"medium\":\"blue marker\",\"location_on_board\":\"row 4, Thursday cell, arrow running through Friday and ending at the Saturday border\",\"anchors\":[{\"row\":4,\"column\":4},{\"row\":4,\"column\":5}]},{\"title\":\"Dentist\",\"raw_text\":\"Dentist\",\"start_date\":\"2029-01-26\",\"end_date\":\"2029-01-26\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.95,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"navy\",\"medium\":\"navy marker\",\"location_on_board\":\"row 6, Friday cell, boxed in navy\",\"anchors\":[{\"row\":6,\"column\":5}]}],\"non_event_marks\":[]}",
+    "type": "text"
+   }
+  ],
+  "diagnostics": null,
+  "id": "msg_011ChoTjxVeigVyvTHb4JnxM",
+  "model": "claude-opus-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 6277,
+   "inference_geo": "global",
+   "input_tokens": 737,
+   "output_tokens": 3632,
+   "output_tokens_details": {
+    "thinking_tokens": 507
+   },
+   "service_tier": "batch",
+   "speed": "standard"
+  }
+ }
+}

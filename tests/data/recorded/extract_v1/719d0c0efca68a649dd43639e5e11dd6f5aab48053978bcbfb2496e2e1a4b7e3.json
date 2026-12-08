@@ -1,0 +1,56 @@
+{
+ "batch": true,
+ "latency_s": 0.0,
+ "recorded_at": "2026-12-08T02:25:00+00:00",
+ "request": {
+  "effort": "medium",
+  "feedback": null,
+  "image_sha256": "bb7574daae2ea915fddc0dbba57a0eb6d27d4b93ed75b8ac6ebb1e59f6a09853",
+  "max_tokens": 32000,
+  "model": "claude-haiku-5-5",
+  "prompt_digest": "5ffbe0a387c9",
+  "prompt_version": "extract_v1",
+  "sample": 0,
+  "schema_digest": "457460ae06a9",
+  "timezone": "America/Phoenix",
+  "today": "2027-07-16"
+ },
+ "response": {
+  "container": null,
+  "content": [
+   {
+    "signature": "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",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "text": "{\"schema_version\":\"1.0\",\"layout\":{\"description\":\"Monday-first five-row monthly grid for July 2027, with the Sunday column blank in the last row.\",\"columns\":7,\"rows\":5,\"column_weekdays\":[\"monday\",\"tuesday\",\"wednesday\",\"thursday\",\"friday\",\"saturday\",\"sunday\"],\"month_labels\":[\"JULY above the grid, rows 1-5\"]},\"anchors\":[{\"row\":1,\"column\":4,\"day_number\":1,\"date\":\"2027-07-01\"},{\"row\":1,\"column\":5,\"day_number\":2,\"date\":\"2027-07-02\"},{\"row\":1,\"column\":6,\"day_number\":3,\"date\":\"2027-07-03\"},{\"row\":1,\"column\":7,\"day_number\":4,\"date\":\"2027-07-04\"},{\"row\":2,\"column\":1,\"day_number\":5,\"date\":\"2027-07-05\"},{\"row\":2,\"column\":2,\"day_number\":6,\"date\":\"2027-07-06\"},{\"row\":2,\"column\":3,\"day_number\":7,\"date\":\"2027-07-07\"},{\"row\":2,\"column\":4,\"day_number\":8,\"date\":\"2027-07-08\"},{\"row\":2,\"column\":5,\"day_number\":9,\"date\":\"2027-07-09\"},{\"row\":2,\"column\":6,\"day_number\":10,\"date\":\"2027-07-10\"},{\"row\":2,\"column\":7,\"day_number\":11,\"date\":\"2027-07-11\"},{\"row\":3,\"column\":1,\"day_number\":12,\"date\":\"2027-07-12\"},{\"row\":3,\"column\":2,\"day_number\":13,\"date\":\"2027-07-13\"},{\"row\":3,\"column\":3,\"day_number\":14,\"date\":\"2027-07-14\"},{\"row\":3,\"column\":4,\"day_number\":15,\"date\":\"2027-07-15\"},{\"row\":3,\"column\":5,\"day_number\":16,\"date\":\"2027-07-16\"},{\"row\":3,\"column\":6,\"day_number\":17,\"date\":\"2027-07-17\"},{\"row\":3,\"column\":7,\"day_number\":18,\"date\":\"2027-07-18\"},{\"row\":4,\"column\":1,\"day_number\":19,\"date\":\"2027-07-19\"},{\"row\":4,\"column\":2,\"day_number\":20,\"date\":\"2027-07-20\"},{\"row\":4,\"column\":3,\"day_number\":21,\"date\":\"2027-07-21\"},{\"row\":4,\"column\":4,\"day_number\":22,\"date\":\"2027-07-22\"},{\"row\":4,\"column\":5,\"day_number\":23,\"date\":\"2027-07-23\"},{\"row\":4,\"column\":6,\"day_number\":24,\"date\":\"2027-07-24\"},{\"row\":4,\"column\":7,\"day_number\":25,\"date\":\"2027-07-25\"},{\"row\":5,\"column\":1,\"day_number\":26,\"date\":\"2027-07-26\"},{\"row\":5,\"column\":2,\"day_number\":27,\"date\":\"2027-07-27\"},{\"row\":5,\"column\":3,\"day_number\":28,\"date\":\"2027-07-28\"},{\"row\":5,\"column\":4,\"day_number\":29,\"date\":\"2027-07-29\"},{\"row\":5,\"column\":5,\"day_number\":30,\"date\":\"2027-07-30\"},{\"row\":5,\"column\":6,\"day_number\":31,\"date\":\"2027-07-31\"}],\"events\":[{\"title\":\"Call grandpa\",\"raw_text\":\"Call grandpa\",\"start_date\":\"2027-07-02\",\"end_date\":\"2027-07-02\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.95,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"orange\",\"medium\":\"orange marker\",\"location_on_board\":\"row 1, Friday cell, 2\",\"anchors\":[{\"row\":1,\"column\":5}]},{\"title\":\"Independence Day\",\"raw_text\":\"Independence Day\",\"start_date\":\"2027-07-04\",\"end_date\":\"2027-07-04\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.95,\"crossed_out\":false,\"is_holiday_label\":true,\"color\":\"grey\",\"medium\":\"printed label\",\"location_on_board\":\"row 1, Sunday cell, bottom edge, small printed text\",\"anchors\":[{\"row\":1,\"column\":7}]},{\"title\":\"Haircut\",\"raw_text\":\"Haircut\",\"start_date\":\"2027-07-23\",\"end_date\":\"2027-07-23\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.95,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"yellow\",\"medium\":\"yellow sticky note\",\"location_on_board\":\"row 4, Friday cell, lower half\",\"anchors\":[{\"row\":4,\"column\":5}]},{\"title\":\"Team lunch\",\"raw_text\":\"Team lunch\",\"start_date\":\"2027-07-30\",\"end_date\":\"2027-07-30\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.95,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"blue\",\"medium\":\"blue marker\",\"location_on_board\":\"row 5, Friday cell, lower half\",\"anchors\":[{\"row\":5,\"column\":5}]}],\"non_event_marks\":[\"outline star drawn at the bottom edge of the Saturday 3 and Sunday 4 cells\",\"outline heart drawn in the bottom-left area of row 5, Tuesday cell\"]}",
+    "type": "text"
+   }
+  ],
+  "diagnostics": null,
+  "id": "msg_011ChoTknzBUwV4LNvhDdMEW",
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 6277,
+   "inference_geo": "global",
+   "input_tokens": 804,
+   "output_tokens": 2782,
+   "output_tokens_details": {
+    "thinking_tokens": 965
+   },
+   "service_tier": "batch",
+   "speed": "standard"
+  }
+ }
+}

@@ -105,6 +105,19 @@ def test_eval_without_recordings_fails_clearly(tmp_path: Path) -> None:
     assert "no recording" in result.output
 
 
+def test_require_all_fails_when_some_boards_have_no_recording(
+    recorded: tuple[Path, list[EvalCase]],
+) -> None:
+    fixtures, _ = recorded
+    args = ["eval", "--fixtures", str(fixtures), "--limit", "6", "--mode", "fast"]
+    for dataset in DATASETS:
+        args += ["--dataset", str(dataset)]
+    assert CliRunner().invoke(app, args).exit_code == 0
+    result = CliRunner().invoke(app, [*args, "--require-all"])
+    assert result.exit_code == 1
+    assert "1 board read(s) failed or had no recording" in result.output
+
+
 def test_batch_and_record_need_credentials(tmp_path: Path) -> None:
     result = CliRunner().invoke(app, ["eval", "--record", "--limit", "1"])
     assert result.exit_code == 2

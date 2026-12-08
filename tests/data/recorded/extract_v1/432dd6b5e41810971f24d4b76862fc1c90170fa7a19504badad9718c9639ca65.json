@@ -1,0 +1,56 @@
+{
+ "batch": true,
+ "latency_s": 0.0,
+ "recorded_at": "2026-12-08T02:25:00+00:00",
+ "request": {
+  "effort": "high",
+  "feedback": null,
+  "image_sha256": "4477b511ae368e35f1ad405d4d1b866848af8d1940449a5264646467dddf3376",
+  "max_tokens": 32000,
+  "model": "claude-opus-5-5",
+  "prompt_digest": "5ffbe0a387c9",
+  "prompt_version": "extract_v1",
+  "sample": 0,
+  "schema_digest": "457460ae06a9",
+  "timezone": "America/Phoenix",
+  "today": "2027-06-20"
+ },
+ "response": {
+  "container": null,
+  "content": [
+   {
+    "signature": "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",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "text": "{\"schema_version\":\"1.0\",\"layout\":{\"description\":\"Monday-first two-week grid, 14-27 June 2027, with weekday headers and 'June' title\",\"columns\":7,\"rows\":2,\"column_weekdays\":[\"monday\",\"tuesday\",\"wednesday\",\"thursday\",\"friday\",\"saturday\",\"sunday\"],\"month_labels\":[\"June above the grid, rows 1-2\"]},\"anchors\":[{\"row\":1,\"column\":1,\"day_number\":14,\"date\":\"2027-06-14\"},{\"row\":1,\"column\":2,\"day_number\":15,\"date\":\"2027-06-15\"},{\"row\":1,\"column\":3,\"day_number\":16,\"date\":\"2027-06-16\"},{\"row\":1,\"column\":4,\"day_number\":17,\"date\":\"2027-06-17\"},{\"row\":1,\"column\":5,\"day_number\":18,\"date\":\"2027-06-18\"},{\"row\":1,\"column\":6,\"day_number\":19,\"date\":\"2027-06-19\"},{\"row\":1,\"column\":7,\"day_number\":20,\"date\":\"2027-06-20\"},{\"row\":2,\"column\":1,\"day_number\":21,\"date\":\"2027-06-21\"},{\"row\":2,\"column\":2,\"day_number\":22,\"date\":\"2027-06-22\"},{\"row\":2,\"column\":3,\"day_number\":23,\"date\":\"2027-06-23\"},{\"row\":2,\"column\":4,\"day_number\":24,\"date\":\"2027-06-24\"},{\"row\":2,\"column\":5,\"day_number\":25,\"date\":\"2027-06-25\"},{\"row\":2,\"column\":6,\"day_number\":26,\"date\":\"2027-06-26\"},{\"row\":2,\"column\":7,\"day_number\":27,\"date\":\"2027-06-27\"}],\"events\":[{\"title\":\"Farmers market\",\"raw_text\":\"1:30 Farmers market\",\"start_date\":\"2027-06-18\",\"end_date\":\"2027-06-18\",\"start_time_text\":\"1:30\",\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.95,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"navy\",\"medium\":\"navy marker\",\"location_on_board\":\"row 1, Friday cell\",\"anchors\":[{\"row\":1,\"column\":5}]},{\"title\":\"Trash day\",\"raw_text\":\"6-7am Trash day\",\"start_date\":\"2027-06-19\",\"end_date\":\"2027-06-19\",\"start_time_text\":\"6\",\"end_time_text\":\"7am\",\"am_pm_written\":true,\"legibility\":\"clear\",\"confidence\":0.95,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"pink\",\"medium\":\"pink marker\",\"location_on_board\":\"row 1, Saturday cell\",\"anchors\":[{\"row\":1,\"column\":6}]},{\"title\":\"Farmers market\",\"raw_text\":\"Farmers market\",\"start_date\":\"2027-06-26\",\"end_date\":\"2027-06-26\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"uncertain\",\"confidence\":0.5,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"gray\",\"medium\":\"faint, partly erased marker\",\"location_on_board\":\"row 2, Saturday cell, faded text running into the Sunday cell\",\"anchors\":[{\"row\":2,\"column\":6},{\"row\":2,\"column\":7}]},{\"title\":\"Concert\",\"raw_text\":\"Concert\",\"start_date\":\"2027-06-27\",\"end_date\":\"2027-06-27\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.9,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"navy\",\"medium\":\"navy marker, boxed in blue\",\"location_on_board\":\"row 2, Sunday cell, boxed\",\"anchors\":[{\"row\":2,\"column\":7}]}],\"non_event_marks\":[\"green zigzag scribble line in the Thursday 17 cell\"]}",
+    "type": "text"
+   }
+  ],
+  "diagnostics": null,
+  "id": "msg_011ChoTnrCiFSBQPPzitjL5m",
+  "model": "claude-opus-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 6277,
+   "inference_geo": "global",
+   "input_tokens": 1175,
+   "output_tokens": 1702,
+   "output_tokens_details": {
+    "thinking_tokens": 413
+   },
+   "service_tier": "batch",
+   "speed": "standard"
+  }
+ }
+}

@@ -1,0 +1,56 @@
+{
+ "batch": true,
+ "latency_s": 0.0,
+ "recorded_at": "2026-12-08T03:32:37+00:00",
+ "request": {
+  "effort": "high",
+  "feedback": null,
+  "image_sha256": "433c1089395266200748fca88693fb97243753477fa69c7c952d2ab0c53a3c4d",
+  "max_tokens": 32000,
+  "model": "claude-opus-5-5",
+  "prompt_digest": "2ab4781d820c",
+  "prompt_version": "extract_v2",
+  "sample": 0,
+  "schema_digest": "457460ae06a9",
+  "timezone": "America/Phoenix",
+  "today": "2026-03-21"
+ },
+ "response": {
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQS9gkKEAgUGAI4AUIIdGhpbmtpbmcSDKf7Na/9FvhiA9SLqBoMLiQKKXbZmGEZom3ZIjDy59RqpJCRCvNbhT0oaRHlYhX1Yy32Ec67+sNGroHZvyGZAw+n3yMliOnzzhug2hcqkwm2G7UZH4aoyka40al4GE6t1pGuoWfbFuCtY0+5ECQXLGuPb/fXl0BuzIUK4rD2KugsKohtcHcLcTnIxVW0xz9B98A0mUgPvBy39eLywc9xjMH/s2+Neai0kyT1WpC0REonHvNurlWYaRDViSRLcVnc7NLzgDE1J4yh3gCeVqlfHOu4jtazz//h79mXz+1NKWgcokzrCo5Ie/nlCZySKH+R0XhWzAYvCnCGrX0V2eQUj6SQYVVCeAJJpmAMxdeqkIj3OqJT4UAaF90uyzo4HQuhGMi8GLnAwiupAABYNfiVoz44NEhxG/7RHu3kbd0UQVn3il3gYLxB2y6Vk3skrzLRw7kmrsVd8vnLRQfEl/uzHzpBf6ISjpXeJht4wVGEJEvqZAYsYfKeIYkK5QKfAr3Ba17K8Pl1hM9csNld0T7yHk+MNtzcfRSTeuGshFJ5qbTE3zWFBOLRZjQRFeRWLvsvRV31gxnKEQJvNa2QleoQp5HA7RLdhTEAxeMRpL8/9bVIwYSqOUpZ1W3sTjlQBntvghSrRh2rOzjaUpkNhTxCDLKVmPCSkC3NuFBrNz8jKg/ddnRAHRbX1I/J57FzhfBXbfKu6ol7hkC+gbN6sNNZYd+bgm4Pr+d7zDD4yq6AFYzEbYD1N0KQVvDByTFjRPjpTl+gV9wKzvuIJJk6v68cool07h8e1h4wlliHGXKw3bFZfqud/HZsqhhEHHeTispsC4fynMYkEe2EcByqdBSnVvFwuZE3Xz7Qs7YSR2936MACOBbcsoWu7cvVh/mW2SLx3FbkJVHM2YXBF02NW8pOexXZZO7XP3JQJI15r2sYQh65StRa4XFZ0vjcuJvjPYBdRFbBt3Lndipq0fpCKln+KhfA8lwMlIcYcTVNaojgndkhGhaj4cuoUh661KqbWb6QStgQ6gEDD2HueshH8yMHtH9Kd2OhPJkK2naVrknTbXSxlDANLAHt0wUpJW86+jDpTxVGNi0040r7cgnZBvNgtp4SIL0guBuNfMAcBwu5bMGCaZ6MvdKrsBaPad4efOIZ35pTNKA6Mp1/BBl6SkPcNHboBLT/NGJn0SqXZ0n3Nmh2fRHUerG1jyrf81glDnPNvATx9BD1s5iiH5zFjDOiR73vqWp1aUCE/9xqcoKgHJkg9w4qHYH9VvE+yxmC7YeJavwM3dr89GYEYqPeJdImwLV50WUXCpyBjML39nbuf5vsfSNhz7gL7LaesihJTVaRalpHqiutbZPQujPPr6aEviQbvuh6KgCTMRdhbPp5C8f1SwwJUbnyL2TX9G85GrLJGnH98Nn/PRgzxYnssce3aIXYuFkdL7OsxmfYBgHv3/tY8JSQi3EpNTuRLPGoRCei9HOCJD2bfKE3xuhV2RYsByLpVrtPhvFkKqnUiHmQ8xiCalo+/mRuF6EvO710G2EbNfgI/I/Ru0KkPpiOI+mV+6Kb58nf+bn0cN90W9Kgt/xD/nQF7zj+cn4cKkn9MUMi/XzPWSDzZ7PCbYHh3Nkan7gzPHyTXKY4J3LkQZhTPJLDf9A39KQhFXj+kbOxO0UoAyl2GAE=",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "text": "{\"schema_version\":\"1.0\",\"layout\":{\"description\":\"Sunday-first two-week grid with weekday headers, 15-28 March 2026, no month label\",\"columns\":7,\"rows\":2,\"column_weekdays\":[\"sunday\",\"monday\",\"tuesday\",\"wednesday\",\"thursday\",\"friday\",\"saturday\"],\"month_labels\":[]},\"anchors\":[{\"row\":1,\"column\":1,\"day_number\":15,\"date\":\"2026-03-15\"},{\"row\":1,\"column\":2,\"day_number\":16,\"date\":\"2026-03-16\"},{\"row\":1,\"column\":3,\"day_number\":17,\"date\":\"2026-03-17\"},{\"row\":1,\"column\":4,\"day_number\":18,\"date\":\"2026-03-18\"},{\"row\":1,\"column\":5,\"day_number\":19,\"date\":\"2026-03-19\"},{\"row\":1,\"column\":6,\"day_number\":20,\"date\":\"2026-03-20\"},{\"row\":1,\"column\":7,\"day_number\":21,\"date\":\"2026-03-21\"},{\"row\":2,\"column\":1,\"day_number\":22,\"date\":\"2026-03-22\"},{\"row\":2,\"column\":2,\"day_number\":23,\"date\":\"2026-03-23\"},{\"row\":2,\"column\":3,\"day_number\":24,\"date\":\"2026-03-24\"},{\"row\":2,\"column\":4,\"day_number\":25,\"date\":\"2026-03-25\"},{\"row\":2,\"column\":5,\"day_number\":26,\"date\":\"2026-03-26\"},{\"row\":2,\"column\":6,\"day_number\":27,\"date\":\"2026-03-27\"},{\"row\":2,\"column\":7,\"day_number\":28,\"date\":\"2026-03-28\"}],\"events\":[{\"title\":\"Library books due\",\"raw_text\":\"Library books due\",\"start_date\":\"2026-03-16\",\"end_date\":\"2026-03-16\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.95,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"blue\",\"medium\":\"blue marker\",\"location_on_board\":\"row 1, Monday cell\",\"anchors\":[{\"row\":1,\"column\":2}]},{\"title\":\"Recycling\",\"raw_text\":\"Recycling\",\"start_date\":\"2026-03-17\",\"end_date\":\"2026-03-17\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.95,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"black\",\"medium\":\"black marker\",\"location_on_board\":\"row 1, Tuesday cell\",\"anchors\":[{\"row\":1,\"column\":3}]},{\"title\":\"Parent teacher conf\",\"raw_text\":\"12:45-1 Parent teacher conf\",\"start_date\":\"2026-03-18\",\"end_date\":\"2026-03-18\",\"start_time_text\":\"12:45\",\"end_time_text\":\"1\",\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.92,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"purple\",\"medium\":\"purple marker\",\"location_on_board\":\"row 1, Wednesday cell\",\"anchors\":[{\"row\":1,\"column\":4}]},{\"title\":\"Garage sale\",\"raw_text\":\"Garage sale\",\"start_date\":\"2026-03-20\",\"end_date\":\"2026-03-20\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.95,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"purple\",\"medium\":\"purple marker\",\"location_on_board\":\"row 1, Friday cell\",\"anchors\":[{\"row\":1,\"column\":6}]},{\"title\":\"Taxes due\",\"raw_text\":\"Taxes due\",\"start_date\":\"2026-03-21\",\"end_date\":\"2026-03-21\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.95,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"pink\",\"medium\":\"pink marker\",\"location_on_board\":\"row 1, Saturday cell\",\"anchors\":[{\"row\":1,\"column\":7}]},{\"title\":\"Bake sale\",\"raw_text\":\"11:30-12 Bake sale\",\"start_date\":\"2026-03-23\",\"end_date\":\"2026-03-23\",\"start_time_text\":\"11:30\",\"end_time_text\":\"12\",\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.92,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"red\",\"medium\":\"red marker\",\"location_on_board\":\"row 2, Monday cell, below a brown squiggle\",\"anchors\":[{\"row\":2,\"column\":2}]},{\"title\":\"Dinner w/ Sam\",\"raw_text\":\"Dinner w/ Sam\",\"start_date\":\"2026-03-26\",\"end_date\":\"2026-03-26\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.9,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"orange\",\"medium\":\"orange marker\",\"location_on_board\":\"row 2, Thursday cell, first line underlined\",\"anchors\":[{\"row\":2,\"column\":5}]}],\"non_event_marks\":[\"faint grey erased writing 'Paint night' across Monday-Tuesday cells of row 1\",\"brown squiggly line at top of row 2 Monday cell (23)\",\"green star doodle in bottom-right of row 2 Friday cell (27)\"]}",
+    "type": "text"
+   }
+  ],
+  "diagnostics": null,
+  "id": "msg_011ChoYvLbHiLRUiRx5fdr5Y",
+  "model": "claude-opus-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 6509,
+   "inference_geo": "global",
+   "input_tokens": 1215,
+   "output_tokens": 2134,
+   "output_tokens_details": {
+    "thinking_tokens": 320
+   },
+   "service_tier": "batch",
+   "speed": "standard"
+  }
+ }
+}

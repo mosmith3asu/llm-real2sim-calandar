@@ -1,0 +1,56 @@
+{
+ "batch": false,
+ "latency_s": 19.694,
+ "recorded_at": "2026-12-08T02:28:35+00:00",
+ "request": {
+  "effort": "high",
+  "feedback": "The date alignment did not check out against the real calendar:\n- event 3 (Car inspection): start date 2027-04-02 is not one of the anchored dates",
+  "image_sha256": "03639a70f1d492a7e885a2be2078c385ffb4ac6a396bc97abef9d88018c7ef3b",
+  "max_tokens": 32000,
+  "model": "claude-opus-5-5",
+  "prompt_digest": "5ffbe0a387c9",
+  "prompt_version": "extract_v1",
+  "sample": 0,
+  "schema_digest": "457460ae06a9",
+  "timezone": "America/Phoenix",
+  "today": "2027-03-16"
+ },
+ "response": {
+  "container": null,
+  "content": [
+   {
+    "signature": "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",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "text": "{\"schema_version\":\"1.0\",\"layout\":{\"description\":\"Sunday-first monthly grid for March 2027 with weekday headers, five week rows, last row ending on the 31st with three undated cells\",\"columns\":7,\"rows\":5,\"column_weekdays\":[\"sunday\",\"monday\",\"tuesday\",\"wednesday\",\"thursday\",\"friday\",\"saturday\"],\"month_labels\":[\"MARCH above the grid, rows 1-5\"]},\"anchors\":[{\"row\":1,\"column\":2,\"day_number\":1,\"date\":\"2027-03-01\"},{\"row\":1,\"column\":3,\"day_number\":2,\"date\":\"2027-03-02\"},{\"row\":1,\"column\":4,\"day_number\":3,\"date\":\"2027-03-03\"},{\"row\":1,\"column\":5,\"day_number\":4,\"date\":\"2027-03-04\"},{\"row\":1,\"column\":6,\"day_number\":5,\"date\":\"2027-03-05\"},{\"row\":1,\"column\":7,\"day_number\":6,\"date\":\"2027-03-06\"},{\"row\":2,\"column\":1,\"day_number\":7,\"date\":\"2027-03-07\"},{\"row\":2,\"column\":2,\"day_number\":8,\"date\":\"2027-03-08\"},{\"row\":2,\"column\":3,\"day_number\":9,\"date\":\"2027-03-09\"},{\"row\":2,\"column\":4,\"day_number\":10,\"date\":\"2027-03-10\"},{\"row\":2,\"column\":5,\"day_number\":11,\"date\":\"2027-03-11\"},{\"row\":2,\"column\":6,\"day_number\":12,\"date\":\"2027-03-12\"},{\"row\":2,\"column\":7,\"day_number\":13,\"date\":\"2027-03-13\"},{\"row\":3,\"column\":1,\"day_number\":14,\"date\":\"2027-03-14\"},{\"row\":3,\"column\":2,\"day_number\":15,\"date\":\"2027-03-15\"},{\"row\":3,\"column\":3,\"day_number\":16,\"date\":\"2027-03-16\"},{\"row\":3,\"column\":4,\"day_number\":17,\"date\":\"2027-03-17\"},{\"row\":3,\"column\":5,\"day_number\":18,\"date\":\"2027-03-18\"},{\"row\":3,\"column\":6,\"day_number\":19,\"date\":\"2027-03-19\"},{\"row\":3,\"column\":7,\"day_number\":20,\"date\":\"2027-03-20\"},{\"row\":4,\"column\":1,\"day_number\":21,\"date\":\"2027-03-21\"},{\"row\":4,\"column\":2,\"day_number\":22,\"date\":\"2027-03-22\"},{\"row\":4,\"column\":3,\"day_number\":23,\"date\":\"2027-03-23\"},{\"row\":4,\"column\":4,\"day_number\":24,\"date\":\"2027-03-24\"},{\"row\":4,\"column\":5,\"day_number\":25,\"date\":\"2027-03-25\"},{\"row\":4,\"column\":6,\"day_number\":26,\"date\":\"2027-03-26\"},{\"row\":4,\"column\":7,\"day_number\":27,\"date\":\"2027-03-27\"},{\"row\":5,\"column\":1,\"day_number\":28,\"date\":\"2027-03-28\"},{\"row\":5,\"column\":2,\"day_number\":29,\"date\":\"2027-03-29\"},{\"row\":5,\"column\":3,\"day_number\":30,\"date\":\"2027-03-30\"},{\"row\":5,\"column\":4,\"day_number\":31,\"date\":\"2027-03-31\"}],\"events\":[{\"title\":\"Paint night\",\"raw_text\":\"1045-11 Paint night\",\"start_date\":\"2027-03-11\",\"end_date\":\"2027-03-11\",\"start_time_text\":\"1045\",\"end_time_text\":\"11\",\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.9,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"black\",\"medium\":\"black marker\",\"location_on_board\":\"row 2, Thursday cell (11th)\",\"anchors\":[{\"row\":2,\"column\":5}]},{\"title\":\"Karate\",\"raw_text\":\"Karate\",\"start_date\":\"2027-03-23\",\"end_date\":\"2027-03-23\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.92,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"pink\",\"medium\":\"pink sticky note\",\"location_on_board\":\"row 4, Tuesday cell (23rd), sticky note at left edge\",\"anchors\":[{\"row\":4,\"column\":3}]},{\"title\":\"Dentist\",\"raw_text\":\"615am Dentist\",\"start_date\":\"2027-03-29\",\"end_date\":\"2027-03-29\",\"start_time_text\":\"615am\",\"end_time_text\":null,\"am_pm_written\":true,\"legibility\":\"clear\",\"confidence\":0.9,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"purple\",\"medium\":\"purple marker\",\"location_on_board\":\"row 5, Monday cell (29th)\",\"anchors\":[{\"row\":5,\"column\":2}]}],\"non_event_marks\":[\"purple flower doodle in the Thursday cell of row 3 (18th)\",\"very faint ghost text 'Car inspection' in the undated Friday cell of row 5 after the 31st, appears erased and lies outside the dated cells\"]}",
+    "type": "text"
+   }
+  ],
+  "diagnostics": null,
+  "id": "msg_011ChoUC893xsRRFwpPZjWsa",
+  "model": "claude-opus-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 6277,
+   "inference_geo": "global",
+   "input_tokens": 1012,
+   "output_tokens": 2437,
+   "output_tokens_details": {
+    "thinking_tokens": 757
+   },
+   "service_tier": "standard",
+   "speed": "standard"
+  }
+ }
+}
