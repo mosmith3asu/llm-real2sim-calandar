@@ -29,5 +29,5 @@ spend from your settings.
 ## Check it works
 
 ```bash
-uv run wbcal extract tests/data/synthetic/board_0001.png   # one live call, prints the reading
+uv run wbcal extract tests/data/real/sample_board_2026-11.jpg   # one live read (about $0.01), prints the events
 ```

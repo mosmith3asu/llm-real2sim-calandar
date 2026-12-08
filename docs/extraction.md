@@ -48,7 +48,9 @@ flowchart TD
   set once with `wbcal calibrate` if auto-detection struggles in your room. No markers.
 - Resize so the long edge fits the API's image limit. Keep colour: colour is information
   (different people often use different markers).
-- Compute a perceptual hash. If it matches the last read, reuse that reading and skip the API.
+- Hash the prepared image (SHA-256). If it matches a recent read, reuse that reading and skip
+  the API. (An exact hash, not a perceptual one, so a one-digit edit is never skipped; see
+  ADR 0006.)
 
 ### 2. The Claude request (cached prefix first)
 The request is laid out so the first part is byte-identical on every call and gets prompt-cached:
@@ -60,7 +62,9 @@ The request is laid out so the first part is byte-identical on every call and ge
    board image.
 
 Settings are fixed per prompt version (model, effort, `max_tokens`) and logged with every read,
-so a reading can always be reproduced.
+so a reading can always be reproduced. The call is streamed; `stop_reason` is checked before the
+text is parsed into a `WhiteboardReading`, and every call's `usage` is charged to the budget
+ledger (ADR 0006).
 
 ### 3. The reading procedure (what the prompt tells Claude to do, in order)
 

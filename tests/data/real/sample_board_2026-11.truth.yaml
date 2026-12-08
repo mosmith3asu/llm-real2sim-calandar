@@ -1,6 +1,10 @@
 # DRAFT ground truth for sample_board_2026-11.jpg, labelled by eye on 2026-12-07.
 # Rules R1-R10 refer to docs/spec.md. Items marked `check: true` are unconfirmed guesses; confirm or correct them before using this as an eval baseline.
 board: Rolling Sunday-first grid, 1 Nov 2026 to 9 Jan 2027, labels NOVEMBER / DECEMBER
+# Every date shown on the board (the expected date anchors), and the "today" the eval sends.
+first_date: 2026-11-01
+last_date: 2027-01-09
+today: 2026-11-20
 events:
   - {date: 2026-11-01, title: "Backpacking", check: true, note: "green, lower part partly erased"}
   - {date: 2026-11-02, title: "Get swaggy costumes for BDAY", medium: orange sticky note}

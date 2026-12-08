@@ -46,8 +46,10 @@ is in `docs/extraction.md`; tool choices are in `docs/research/tooling.md`. When
 
 - Two model tiers (spec M1-M3): `claude-haiku-5-5` reads first, `claude-opus-5-5` re-reads on
   escalation. Change models or thresholds only with an eval report that supports the change.
-- Use `client.messages.parse(..., output_format=WhiteboardReading)` (structured outputs). No
-  prefill, no "reply in JSON" instructions, no regex parsing of model text.
+- Use structured outputs with `WhiteboardReading`: the schema goes in `output_config.format` via
+  the SDK helper `messages.parse` uses, and the text is parsed with the SDK's `parse_response`
+  after the `stop_reason` check (ADR 0006). No prefill, no "reply in JSON" instructions, no regex
+  parsing of model text.
 - Set `output_config.effort` explicitly per tier. Don't send `temperature`, `top_p`, `top_k` or
   `budget_tokens` (rejected on current models).
 - Check `stop_reason` for `refusal` and `max_tokens` before using `parsed_output`.

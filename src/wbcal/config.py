@@ -101,6 +101,10 @@ class Settings(BaseSettings):
     min_seconds_between_calls: int = Field(default=120, ge=0)
     max_calls_per_day: int = Field(default=50, ge=0)
     keep_images_days: int = Field(default=30, ge=1)
+    state_dir: Path = Field(
+        default=Path("./data/runtime"),
+        description="Local state: the cost ledger, cached readings, held plans (git-ignored).",
+    )
 
     # ---------- Optional ----------
     langsmith_api_key: SecretStr | None = Field(default=None, validation_alias="LANGSMITH_API_KEY")
@@ -150,6 +154,11 @@ class Settings(BaseSettings):
                 raise ValueError(msg)
             return (x, y, w, h)
         return value
+
+    @property
+    def budget_ledger_path(self) -> Path:
+        """The JSON-lines ledger of Claude calls and their cost (spec C4)."""
+        return self.state_dir / "claude_usage.jsonl"
 
     @property
     def tz(self) -> ZoneInfo:

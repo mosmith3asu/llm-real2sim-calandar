@@ -1,0 +1,54 @@
+# Manual live eval. Spends API money (see docs/evals/README.md for expected cost), so it only
+# runs when someone starts it from the Actions tab. PR CI never runs this. The runner has no
+# local cost ledger, so --max-cost is the cap for one run; it also counts toward your Console
+# spend limit.
+name: eval-live
+
+on:
+  workflow_dispatch:
+    inputs:
+      modes:
+        description: "Modes to run (space separated: fast strong tiered)"
+        default: "fast strong tiered"
+        required: true
+      max_cost:
+        description: "Stop recording past this many dollars"
+        default: "3"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eval-live
+  cancel-in-progress: false
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    environment: eval-live   # holds the ANTHROPIC_API_KEY secret; add required reviewers there
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --locked
+      - name: Record and score (batched first reads)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          MODES: ${{ inputs.modes }}
+          MAX_COST: ${{ inputs.max_cost }}
+        run: |
+          args=()
+          for m in $MODES; do args+=(--mode "$m"); done
+          uv run wbcal eval --record --batch --max-cost "$MAX_COST" "${args[@]}" \
+            --report-dir docs/evals
+      - name: Upload report and recordings
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-${{ github.run_id }}
+          path: |
+            docs/evals/*.md
+            tests/data/recorded/

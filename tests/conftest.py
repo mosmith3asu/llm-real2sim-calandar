@@ -40,13 +40,19 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
 
 
 @pytest.fixture(autouse=True)
-def isolated_env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Iterator[Path]:
+def isolated_env(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, request: pytest.FixtureRequest
+) -> Iterator[Path]:
     """Keep the developer's real config and credentials out of every test.
 
     Removes ``WBCAL_*``, ``ANTHROPIC_*`` and ``LANGSMITH_*`` variables, points HOME at an empty
     directory (so no ``ant auth login`` profile is found) and runs the test in ``tmp_path`` (so
-    no ``.env`` is picked up).
+    no ``.env`` is picked up). Live tests (only run with ``--run-live``) keep the credentials.
     """
+    if any(request.node.get_closest_marker(m) for m in LIVE_MARKERS):
+        monkeypatch.chdir(tmp_path)
+        yield tmp_path
+        return
     for name in list(os.environ):
         if name.startswith(("WBCAL_", "ANTHROPIC_", "LANGSMITH_")):
             monkeypatch.delenv(name)
