@@ -418,6 +418,9 @@ def eval_(
     report_dir: Annotated[
         Path | None, typer.Option("--report-dir", help="Write the Markdown report here.")
     ] = None,
+    details: Annotated[
+        bool, typer.Option("--details", help="List every mismatch item by item.")
+    ] = False,
     env_file: Annotated[Path, typer.Option("--env-file")] = Path(".env"),
 ) -> None:
     """Score the extractor on labelled boards. Replays recordings unless --record is given."""
@@ -481,10 +484,10 @@ def eval_(
         live=record,
         run_id=run_id,
     )
-    text = render_report(run)
+    text = render_report(run, details=details)
     typer.echo(text)
     if report_dir is not None:
-        typer.echo(f"Report written to {write_report(run, report_dir)}")
+        typer.echo(f"Report written to {write_report(run, report_dir, details=details)}")
     if all(r.extraction is None for r in run.results):
         typer.echo("No board was read. Record responses with `wbcal eval --record`.", err=True)
         raise typer.Exit(code=1)

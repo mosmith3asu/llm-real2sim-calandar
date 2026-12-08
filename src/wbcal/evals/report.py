@@ -5,10 +5,11 @@ from __future__ import annotations
 from collections.abc import Sequence
 from pathlib import Path
 
-from wbcal.evals.metrics import Totals, agreement
+from wbcal.evals.metrics import Totals, agreement, match_events
 from wbcal.evals.runner import CaseResult, EvalRun
 from wbcal.extract.base import TierMode
 from wbcal.prompts import prompt_digest
+from wbcal.rules import Tag
 
 MODE_LABEL = {
     TierMode.FAST_ONLY: "Fast only",
@@ -63,7 +64,7 @@ SUMMARY_HEADER = (
 )
 
 
-def render_report(run: EvalRun) -> str:
+def render_report(run: EvalRun, *, details: bool = False) -> str:
     cfg = run.config
     kinds: dict[str, int] = {}
     for case in run.cases:
@@ -135,11 +136,75 @@ def render_report(run: EvalRun) -> str:
                 f"| {r.extraction.tier.value} | ${r.list_cost_usd:.4f} |"
             )
     lines.append("")
+    if details:
+        lines += [render_details(run, mode) for mode in run.modes]
     return "\n".join(lines)
 
 
-def write_report(run: EvalRun, folder: Path) -> Path:
+def write_report(run: EvalRun, folder: Path, *, details: bool = False) -> Path:
     path = report_path(run, folder)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(render_report(run), encoding="utf-8")
+    path.write_text(render_report(run, details=details), encoding="utf-8")
     return path
+
+
+def _fmt_time(start: object, end: object) -> str:
+    if start is None and end is None:
+        return "all day"
+    return f"{start}-{end}"
+
+
+def render_details(run: EvalRun, mode: TierMode) -> str:
+    """Every mismatch for one mode, item by item: tags, times, extra and missed events.
+
+    Shows the model's own legibility, confidence and time text, so tagging and time errors can be
+    traced to the prompt, the threshold (``WBCAL_UNCERTAIN_BELOW``) or the R4 time rule.
+    """
+    lines = [f"## Item details: {MODE_LABEL[mode]}", ""]
+    for r in run.for_mode(mode):
+        if r.extraction is None:
+            continue
+        predicted = r.predicted
+        desired = r.extraction.rendered.events
+        items = r.extraction.reading.events
+        expected = r.case.events
+        pairs = match_events(predicted, expected)
+        notes: list[str] = []
+        for i, j, _ in pairs:
+            p, e, d = predicted[i], expected[j], desired[i]
+            item = items[d.source_index]
+            raw = (
+                f"read `{item.raw_text}` ({item.legibility.value}, confidence "
+                f"{item.confidence:.2f}, time text {item.start_time_text!r}-"
+                f"{item.end_time_text!r}, am/pm written {item.am_pm_written})"
+            )
+            if e.tag is Tag.CLEAR and p.tag is not Tag.CLEAR:
+                why = "; ".join(d.reasons) or "model's legibility or confidence"
+                notes.append(f"- over-tagged `{d.fields.title}` on {p.start_date}: {why}; {raw}")
+            elif e.tag is not None and e.tag is not Tag.CLEAR and p.tag is Tag.CLEAR:
+                notes.append(f"- missed tag on `{e.title}` on {p.start_date}: {raw}")
+            if (p.start_time, p.end_time) != (e.start_time, e.end_time):
+                notes.append(
+                    f"- time of `{e.title or 'unreadable'}` on {p.start_date}: got "
+                    f"{_fmt_time(p.start_time, p.end_time)}, want "
+                    f"{_fmt_time(e.start_time, e.end_time)}; {raw}"
+                )
+            if p.last_date != e.last_date:
+                notes.append(
+                    f"- span of `{e.title}`: ends {p.last_date}, want {e.last_date}; {raw}"
+                )
+        matched_p = {i for i, _, _ in pairs}
+        matched_e = {j for _, j, _ in pairs}
+        for i, p in enumerate(predicted):
+            if i not in matched_p:
+                item = items[desired[i].source_index]
+                notes.append(
+                    f"- extra `{desired[i].fields.title}` on {p.start_date} "
+                    f"(raw `{item.raw_text}`, {item.medium})"
+                )
+        for j, e in enumerate(expected):
+            if j not in matched_e:
+                notes.append(f"- missed `{e.title or 'unreadable item'}` on {e.start_date}")
+        if notes:
+            lines += [f"### {r.case.name}", "", *notes, ""]
+    return "\n".join(lines)

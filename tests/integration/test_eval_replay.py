@@ -167,3 +167,17 @@ def test_batch_records_first_reads_under_the_live_keys(tmp_path: Path) -> None:
     # Already-recorded requests are not sent again.
     record_batch(requests, client, store, sleep=batches.sleeps.append)
     assert [item["custom_id"] for item in batches.submitted] == [failing]
+
+
+def test_details_trace_each_mismatch(recorded: tuple[Path, list[EvalCase]]) -> None:
+    fixtures, _ = recorded
+    args = ["eval", "--fixtures", str(fixtures), "--limit", "5", "--mode", "fast", "--details"]
+    for dataset in DATASETS:
+        args += ["--dataset", str(dataset)]
+    result = CliRunner().invoke(app, args)
+    assert result.exit_code == 0, result.output
+    assert "## Item details: Fast only" in result.output
+    assert f"### {SHAKY_BOARD}" in result.output
+    assert "over-tagged" in result.output
+    assert "its date failed the alignment check" in result.output
+    assert "confidence" in result.output

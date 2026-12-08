@@ -15,9 +15,14 @@ on:
         description: "Stop recording past this many dollars"
         default: "3"
         required: true
+      reuse_run:
+        description: "Run ID whose recordings to start from (replayed for free); blank for none"
+        default: ""
+        required: false
 
 permissions:
   contents: read
+  actions: read   # to download recordings from an earlier run
 
 concurrency:
   group: eval-live
@@ -35,6 +40,14 @@ jobs:
           python-version: "3.12"
           enable-cache: true
       - run: uv sync --locked
+      - name: Start from an earlier run's recordings
+        if: ${{ inputs.reuse_run != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: eval-${{ inputs.reuse_run }}
+          run-id: ${{ inputs.reuse_run }}
+          github-token: ${{ github.token }}
+          path: .
       - name: Record and score (batched first reads)
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -44,7 +57,7 @@ jobs:
           args=()
           for m in $MODES; do args+=(--mode "$m"); done
           uv run wbcal eval --record --batch --max-cost "$MAX_COST" "${args[@]}" \
-            --report-dir docs/evals
+            --details --report-dir docs/evals
       - name: Upload report and recordings
         uses: actions/upload-artifact@v4
         with:
