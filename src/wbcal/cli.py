@@ -59,9 +59,13 @@ def doctor(
     strict: Annotated[
         bool, typer.Option("--strict", help="Exit non-zero on warnings too.")
     ] = False,
+    online: Annotated[
+        bool,
+        typer.Option("--online", help="Also sign in to Google and open the target calendar."),
+    ] = False,
 ) -> None:
-    """Check Python, configuration and credentials. Makes no network calls."""
-    checks = run_checks(env_file)
+    """Check Python, configuration and credentials. Offline unless --online is given."""
+    checks = run_checks(env_file, online=online)
     for check in checks:
         typer.echo(f"{_SYMBOL[check.status]} {check.name}: {check.detail}")
         if check.hint and check.status is not Status.OK:
@@ -619,3 +623,10 @@ def simulate(
     if failed:
         typer.echo(f"{failed} simulation(s) failed.", err=True)
         raise typer.Exit(code=1)
+
+
+# ---------------------------------------------------------------- Phase 5: setup and the live loop
+
+from wbcal.cli_setup import register as _register_setup_commands  # noqa: E402
+
+_register_setup_commands(app)

@@ -10,7 +10,16 @@ from pathlib import Path
 import pytest
 from langgraph.checkpoint.memory import InMemorySaver
 
-from tests.extract_helpers import CONFIG, FAST, RULES, STRONG, TODAY, good_reading, tiny_image
+from tests.extract_helpers import (
+    CONFIG,
+    FAST,
+    RULES,
+    STRONG,
+    TODAY,
+    good_reading,
+    mostly_uncertain,
+    tiny_image,
+)
 from wbcal.budget import BudgetLedger, Limits
 from wbcal.calendar import CalendarEvent, EventFields, InMemoryCalendarBackend
 from wbcal.contract import WhiteboardReading
@@ -215,3 +224,27 @@ def test_run_ids_are_bound_per_run() -> None:
     assert p.read(tiny_image(1), TODAY).run_id == "run-a"
     assert p.read(tiny_image(2), TODAY).run_id == "run-b"
     assert "run-b" in (p.state().get("run_id") or "")
+
+
+def test_escalation_is_not_blocked_by_the_call_gap() -> None:
+    """Regression: with WBCAL_MIN_SECONDS_BETWEEN_CALLS set, the strong re-read inside one
+    reading came seconds after the fast read and was refused by the pacing check, so live
+    escalation (M2) could never happen. Pacing now applies between readings only."""
+    ledger = BudgetLedger(
+        None, Limits(monthly_budget_usd=10, min_seconds_between_calls=120, max_calls_per_day=50)
+    )
+
+    def respond(request: ClaudeRequest) -> object:
+        answer = good_reading() if request.model == STRONG else mostly_uncertain(good_reading())
+        return fake_message(answer, model=request.model)
+
+    extractor = ClaudeExtractor(
+        ScriptedTransport(respond),  # type: ignore[arg-type]
+        CONFIG,
+        RULES,
+        ledger=ledger,
+        clock=lambda: NOW,
+    )
+    result = pipeline(extractor, InMemoryCalendarBackend()).read(tiny_image(), TODAY)
+    assert result.outcome is Outcome.APPLIED
+    assert (result.tier, result.calls) == ("strong", 2)

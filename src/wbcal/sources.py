@@ -4,8 +4,15 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from wbcal.config import FrameSourceKind
 from wbcal.synth.scene import Scenario, SyntheticSceneSource
-from wbcal.vision.frames import FrameSource, ImageSequenceSource, VideoFileSource, WebcamSource
+from wbcal.vision.frames import (
+    FrameSource,
+    FrameSourceError,
+    ImageSequenceSource,
+    VideoFileSource,
+    WebcamSource,
+)
 
 
 def open_source(spec: str, *, interval: float = 1.0, every_nth: int = 1) -> FrameSource:
@@ -25,3 +32,20 @@ def open_source(spec: str, *, interval: float = 1.0, every_nth: int = 1) -> Fram
     if path.is_dir():
         return ImageSequenceSource(path, interval=interval)
     return VideoFileSource(path, every_nth=every_nth)
+
+
+def source_from_settings(kind: FrameSourceKind, arg: str) -> FrameSource:
+    """The source named by ``WBCAL_FRAME_SOURCE`` and ``WBCAL_FRAME_SOURCE_ARG``."""
+    if kind is FrameSourceKind.PICAMERA:
+        msg = (
+            "the Raspberry Pi camera source arrives in Phase 6; use WBCAL_FRAME_SOURCE=webcam "
+            "(or pass --source) for now"
+        )
+        raise FrameSourceError(msg)
+    if kind is FrameSourceKind.WEBCAM:
+        return WebcamSource(int(arg or "0"))
+    if kind is FrameSourceKind.SYNTHETIC:
+        return SyntheticSceneSource(Scenario.load(Path(arg)))
+    if kind is FrameSourceKind.IMAGES:
+        return ImageSequenceSource(Path(arg))
+    return VideoFileSource(Path(arg))

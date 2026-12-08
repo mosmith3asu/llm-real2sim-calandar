@@ -155,6 +155,8 @@ or Claude Code at it ([setup](../setup/mcp.md)) and ask "what's on the whiteboar
 - **Recorded LLM fixtures:** a `RecordedExtractor` that replays stored `WhiteboardReading` JSON
   keyed by image hash + prompt version. Re-record with `wbcal eval --record`.
 - `pytest-recording` (vcrpy) cassettes for Google Calendar HTTP, with auth headers scrubbed.
+  *Superseded in Phase 5 by an in-process fake of the Calendar API plus an opt-in live suite
+  (ADR 0008): cassettes can't be recorded without a real account and only replay fixed requests.*
 - `hypothesis` property tests for the diff engine: applying `diff(A, B)` to A always yields B;
   diff is idempotent; non-owned events are never touched.
 - `freezegun` for "today" so date resolution tests are deterministic.

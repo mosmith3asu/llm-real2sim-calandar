@@ -1,0 +1,640 @@
+"""Setup and live commands: ``wbcal init``, ``auth google``, ``calendars ...``, ``run``, ``status``.
+
+Registered on the main app by :func:`register` (see :mod:`wbcal.cli`).
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import time
+from collections.abc import Iterator
+from contextlib import ExitStack, contextmanager
+from pathlib import Path
+from typing import TYPE_CHECKING, Annotated, Any
+
+import typer
+
+from wbcal.config import (
+    CalendarBackendKind,
+    GoogleScopeMode,
+    Settings,
+    guess_timezone,
+    load_settings,
+)
+from wbcal.doctor import Status
+
+if TYPE_CHECKING:
+    from langgraph.checkpoint.base import BaseCheckpointSaver
+
+    from wbcal.calendar.base import CalendarBackend
+    from wbcal.calendar.google import GoogleCalendars
+    from wbcal.live.dryrun import DryRunCalendar
+    from wbcal.pipeline import RunResult
+
+ENV_TEMPLATE = Path(".env.example")
+CALENDAR_ID_KEY = "WBCAL_CALENDAR_ID"
+GUIDE = "docs/setup/google-calendar.md"
+EnvFileOption = Annotated[Path, typer.Option("--env-file", help="Settings file to use and update.")]
+
+auth_app = typer.Typer(help="Sign in to the services wbcal uses.", no_args_is_help=True)
+calendars_app = typer.Typer(
+    help="Choose the Google calendar events are written to.", no_args_is_help=True
+)
+
+
+def _fail(message: str, code: int = 1) -> typer.Exit:
+    typer.echo(f"error: {message}", err=True)
+    return typer.Exit(code=code)
+
+
+def _google_settings(env_file: Path) -> Settings:
+    settings = load_settings(env_file)
+    if settings.calendar_backend is not CalendarBackendKind.GOOGLE:
+        raise _fail(
+            f"WBCAL_CALENDAR_BACKEND is {settings.calendar_backend.value}; set it to google "
+            f"in {env_file} to use Google Calendar."
+        )
+    return settings
+
+
+def _calendars(settings: Settings) -> GoogleCalendars:
+    from wbcal.calendar.factory import BackendUnavailableError, google_service
+    from wbcal.calendar.google import GoogleCalendars
+
+    try:
+        return GoogleCalendars(google_service(settings))
+    except BackendUnavailableError as exc:
+        raise _fail(str(exc), code=2) from exc
+
+
+def _save_calendar_id(env_file: Path, calendar_id: str) -> None:
+    from wbcal.envfile import set_values
+
+    set_values(env_file, {CALENDAR_ID_KEY: calendar_id}, template=ENV_TEMPLATE)
+    typer.echo(f"Saved {CALENDAR_ID_KEY} in {env_file}.")
+
+
+# ---------------------------------------------------------------------------- auth
+
+
+@auth_app.command("google")
+def auth_google(
+    no_browser: Annotated[
+        bool,
+        typer.Option(
+            "--no-browser", help="Print the sign-in link instead of opening a browser (headless)."
+        ),
+    ] = False,
+    port: Annotated[
+        int,
+        typer.Option(
+            "--port",
+            min=0,
+            max=65535,
+            help="Local port for Google's redirect (0 = any). Fix it for an SSH port forward.",
+        ),
+    ] = 0,
+    force: Annotated[
+        bool, typer.Option("--force", help="Sign in again even if a valid token exists.")
+    ] = False,
+    env_file: EnvFileOption = Path(".env"),
+) -> None:
+    """Sign in to Google Calendar (a browser window opens) and save the token."""
+    from wbcal.calendar.google_auth import (
+        GoogleAuthError,
+        authorize,
+        load_credentials,
+        scopes_for,
+    )
+
+    settings = load_settings(env_file)
+    if not force and settings.google_token_file.is_file():
+        try:
+            load_credentials(settings)
+        except GoogleAuthError as exc:
+            typer.echo(f"The saved sign-in can't be used ({exc}). Signing in again.")
+        else:
+            typer.echo(
+                f"Already signed in ({settings.google_token_file}). Use --force to sign in again."
+            )
+            _next_step_after_auth(settings)
+            return
+    scopes = ", ".join(s.rsplit("/", 1)[-1] for s in scopes_for(settings.google_scope_mode))
+    typer.echo(f"Asking Google for: {scopes} (WBCAL_GOOGLE_SCOPE_MODE="
+               f"{settings.google_scope_mode.value}).")  # fmt: skip
+    if no_browser:
+        typer.echo(
+            "On a headless machine, forward the port first, e.g. "
+            f"`ssh -L {port or 8765}:localhost:{port or 8765} <this-host>`, and run with "
+            f"--port {port or 8765}."
+        )
+    try:
+        authorize(settings, open_browser=not no_browser, port=port)
+    except GoogleAuthError as exc:
+        raise _fail(str(exc), code=2) from exc
+    typer.echo(f"Signed in. Token saved to {settings.google_token_file} (keep it private).")
+    _next_step_after_auth(settings)
+
+
+def _next_step_after_auth(settings: Settings) -> None:
+    if settings.calendar_id:
+        typer.echo("Next: `wbcal doctor --online` checks the calendar end to end.")
+    elif settings.google_scope_mode is GoogleScopeMode.APP_CREATED:
+        typer.echo('Next: `wbcal calendars create "Whiteboard"` makes the calendar to sync to.')
+    else:
+        typer.echo('Next: `wbcal calendars list`, then `wbcal calendars use "<name>"`.')
+
+
+# ---------------------------------------------------------------------------- calendars
+
+
+@calendars_app.command("create")
+def calendars_create(
+    name: Annotated[str, typer.Argument(help="Name of the new calendar, e.g. Whiteboard.")],
+    force: Annotated[
+        bool,
+        typer.Option("--force", help="Create a new one even if WBCAL_CALENDAR_ID already works."),
+    ] = False,
+    env_file: EnvFileOption = Path(".env"),
+) -> None:
+    """Create a new calendar for the whiteboard and make it the target (recommended)."""
+    from wbcal.calendar.base import CalendarError
+
+    settings = _google_settings(env_file)
+    calendars = _calendars(settings)
+    if settings.calendar_id and not force:
+        try:
+            current = calendars.get(settings.calendar_id)
+        except CalendarError:
+            current = None
+        if current is not None:
+            raise _fail(
+                f"{CALENDAR_ID_KEY} already points at {current.name!r}. "
+                "Use --force to create another calendar anyway."
+            )
+    description = "Synced from a whiteboard calendar by wbcal. Events you add here are kept."
+    try:
+        created = calendars.create(name.strip(), settings.timezone, description)
+    except CalendarError as exc:
+        raise _fail(str(exc)) from exc
+    typer.echo(f"Created calendar {created.name!r} ({settings.timezone}).")
+    typer.echo(f"  ID: {created.id}")
+    _save_calendar_id(env_file, created.id)
+    typer.echo("It shows up in Google Calendar like any other calendar; you can share it.")
+
+
+@calendars_app.command("use")
+def calendars_use(
+    name_or_id: Annotated[str, typer.Argument(help="A calendar name or a calendar ID.")],
+    env_file: EnvFileOption = Path(".env"),
+) -> None:
+    """Make an existing calendar the target, by name (needs scope mode owned) or by ID."""
+    from wbcal.calendar.base import CalendarError
+
+    settings = _google_settings(env_file)
+    calendars = _calendars(settings)
+    looks_like_id = "@" in name_or_id or name_or_id == "primary"
+    try:
+        if looks_like_id:
+            chosen = calendars.get(name_or_id)
+        else:
+            if settings.google_scope_mode is GoogleScopeMode.APP_CREATED:
+                raise _fail(
+                    "finding a calendar by name needs WBCAL_GOOGLE_SCOPE_MODE=owned (the default "
+                    "scope can't list your calendars). Pass the calendar ID instead, or use "
+                    f"`wbcal calendars create`. See {GUIDE}, step 5."
+                )
+            matches = calendars.find(name_or_id)
+            if not matches:
+                raise _fail(f"no calendar named {name_or_id!r}. See `wbcal calendars list`.")
+            if len(matches) > 1:
+                ids = ", ".join(m.id for m in matches)
+                raise _fail(f"{len(matches)} calendars are named {name_or_id!r}; pass an ID: {ids}")
+            chosen = matches[0]
+    except CalendarError as exc:
+        raise _fail(str(exc)) from exc
+    if chosen.writable is False:
+        raise _fail(
+            f"you are {chosen.access_role!r} on {chosen.name!r}, not its owner; the app can only "
+            "write to calendars you own."
+        )
+    if chosen.primary or name_or_id == "primary":
+        typer.echo(
+            "Note: this is your main calendar. Only events the app creates are ever changed, "
+            "but a dedicated calendar is easier to hide or share."
+        )
+    typer.echo(f"Using calendar {chosen.name!r}.")
+    _save_calendar_id(env_file, chosen.id)
+
+
+@calendars_app.command("list")
+def calendars_list(env_file: EnvFileOption = Path(".env")) -> None:
+    """List calendars you could sync to and show which one is configured."""
+    from wbcal.calendar.base import CalendarError
+
+    settings = _google_settings(env_file)
+    calendars = _calendars(settings)
+    try:
+        if settings.google_scope_mode is GoogleScopeMode.APP_CREATED:
+            typer.echo(
+                "With the default scope the app can't see your other calendars, only the ones "
+                "it created. Set WBCAL_GOOGLE_SCOPE_MODE=owned to pick an existing calendar."
+            )
+            if settings.calendar_id:
+                info = calendars.get(settings.calendar_id)
+                typer.echo(f"* {info.name}  ({info.id})  [configured]")
+            else:
+                typer.echo('No calendar configured yet: run `wbcal calendars create "Whiteboard"`.')
+            return
+        listed = calendars.list_all()
+    except CalendarError as exc:
+        raise _fail(str(exc)) from exc
+    for info in sorted(listed, key=lambda c: (not c.primary, c.name.casefold())):
+        mark = "*" if info.id == settings.calendar_id else " "
+        notes = [info.access_role or "?"]
+        if info.primary:
+            notes.append("main")
+        if info.id == settings.calendar_id:
+            notes.append("configured")
+        if info.writable is False:
+            notes.append("can't write")
+        typer.echo(f"{mark} {info.name}  ({info.id})  [{', '.join(notes)}]")
+    if not settings.calendar_id:
+        typer.echo('Pick one with `wbcal calendars use "<name>"`.')
+
+
+# ---------------------------------------------------------------------------- init
+
+
+def _ask(prompt: str, default: str, assume_yes: bool) -> str:
+    if assume_yes:
+        return default
+    return str(typer.prompt(prompt, default=default)).strip()
+
+
+def _confirm(prompt: str, assume_yes: bool, default: bool = True) -> bool:
+    return default if assume_yes else typer.confirm(prompt, default=default)
+
+
+def init(
+    timezone: Annotated[
+        str | None, typer.Option("--timezone", help="IANA timezone, e.g. America/Phoenix.")
+    ] = None,
+    backend: Annotated[
+        CalendarBackendKind | None,
+        typer.Option("--backend", help="google, or memory to try it without a calendar."),
+    ] = None,
+    calendar_name: Annotated[
+        str | None,
+        typer.Option("--calendar-name", help="Create a calendar with this name if none is set."),
+    ] = None,
+    yes: Annotated[
+        bool, typer.Option("--yes", "-y", help="Accept the defaults; don't ask questions.")
+    ] = False,
+    no_browser: Annotated[
+        bool, typer.Option("--no-browser", help="Print the Google sign-in link instead.")
+    ] = False,
+    env_file: EnvFileOption = Path(".env"),
+) -> None:
+    """Set up wbcal on this machine, step by step. Safe to run again at any time."""
+    from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+    from wbcal.doctor import check_anthropic, run_checks, worst
+    from wbcal.envfile import read_value, set_values
+
+    typer.echo(f"Setting up wbcal in {Path.cwd()}\n")
+    # 1. Settings file
+    if env_file.is_file():
+        typer.echo(f"[1/5] Using the existing {env_file}.")
+    else:
+        set_values(env_file, {}, template=ENV_TEMPLATE)
+        source = ENV_TEMPLATE if ENV_TEMPLATE.is_file() else "defaults"
+        typer.echo(f"[1/5] Created {env_file} from {source}.")
+    # 2. Timezone
+    current_tz = read_value(env_file, "WBCAL_TIMEZONE") or guess_timezone()
+    tz = timezone or _ask("[2/5] Your timezone (IANA name)", current_tz, yes)
+    try:
+        ZoneInfo(tz)
+    except (ZoneInfoNotFoundError, ValueError) as exc:
+        raise _fail(f"unknown timezone {tz!r}; use a name like America/Phoenix") from exc
+    set_values(env_file, {"WBCAL_TIMEZONE": tz}, template=ENV_TEMPLATE)
+    typer.echo(f"[2/5] Timezone: {tz}")
+    # 3. Calendar backend
+    current_backend = read_value(env_file, "WBCAL_CALENDAR_BACKEND") or "google"
+    kind = backend or CalendarBackendKind(
+        _ask("[3/5] Calendar (google, or memory to try without one)", current_backend, yes)
+    )
+    set_values(env_file, {"WBCAL_CALENDAR_BACKEND": kind.value}, template=ENV_TEMPLATE)
+    typer.echo(f"[3/5] Calendar backend: {kind.value}")
+    settings = load_settings(env_file)
+    # 4. Claude
+    claude = check_anthropic(settings)
+    if claude.status is Status.OK:
+        typer.echo(f"[4/5] Claude: {claude.detail}")
+    else:
+        typer.echo(f"[4/5] Claude: {claude.detail}. {claude.hint}")
+    # 5. Google
+    if kind is CalendarBackendKind.GOOGLE:
+        _init_google(settings, env_file, calendar_name, yes, no_browser)
+    else:
+        typer.echo("[5/5] Google Calendar: skipped (memory backend).")
+    typer.echo("\nChecking everything:")
+    checks = run_checks(env_file)
+    for check in checks:
+        typer.echo(f"  [{check.status.value}] {check.name}: {check.detail}")
+    if worst(checks) is Status.OK:
+        typer.echo("\nAll set. Try `wbcal run --dry-run` to see what would be written.")
+    else:
+        typer.echo("\nFix the items above, then run `wbcal init` again (it keeps what's done).")
+
+
+def _init_google(
+    settings: Settings, env_file: Path, calendar_name: str | None, yes: bool, no_browser: bool
+) -> None:
+    from wbcal.calendar.google_auth import (
+        GoogleAuthError,
+        authorize,
+        check_client_secrets,
+        load_credentials,
+    )
+
+    try:
+        check_client_secrets(settings.google_client_secrets)
+    except GoogleAuthError as exc:
+        typer.echo(f"[5/5] Google Calendar: {exc}")
+        typer.echo(f"      Follow {GUIDE} (about 10 minutes, once), then run `wbcal init` again.")
+        return
+    try:
+        load_credentials(settings)
+        typer.echo("[5/5] Google: signed in.")
+    except GoogleAuthError as exc:
+        typer.echo(f"[5/5] Google: {exc}")
+        if not _confirm("      Sign in to Google now?", yes):
+            return
+        try:
+            authorize(settings, open_browser=not no_browser)
+        except GoogleAuthError as auth_exc:
+            typer.echo(f"      error: {auth_exc}")
+            return
+        typer.echo("      Signed in.")
+    if settings.calendar_id:
+        typer.echo(f"      Target calendar: {settings.calendar_id}")
+        return
+    if settings.google_scope_mode is GoogleScopeMode.OWNED:
+        typer.echo('      Pick one: `wbcal calendars list`, then `wbcal calendars use "<name>"`.')
+        return
+    name = calendar_name or _ask("      Name of the new calendar to sync to", "Whiteboard", yes)
+    calendars_create(name, force=False, env_file=env_file)
+
+
+# ---------------------------------------------------------------------------- run
+
+
+@contextmanager
+def _checkpointer(settings: Settings, dry_run: bool) -> Iterator[BaseCheckpointSaver[Any]]:
+    """The real checkpoint file, or for a dry run a throwaway copy of it."""
+    import shutil
+    import tempfile
+
+    from wbcal.pipeline import sqlite_checkpointer
+
+    if not dry_run:
+        with sqlite_checkpointer(settings.checkpoint_path) as saver:
+            yield saver
+        return
+    with tempfile.TemporaryDirectory(prefix="wbcal-dry-run-") as tmp:
+        copy = Path(tmp) / "pipeline.sqlite"
+        if settings.checkpoint_path.is_file():
+            shutil.copyfile(settings.checkpoint_path, copy)
+        with sqlite_checkpointer(copy) as saver:
+            yield saver
+
+
+def _print_result(trigger: str, result: RunResult, dry: DryRunCalendar | None) -> None:
+    stamp = dt.datetime.now().strftime("%H:%M:%S")
+    typer.echo(f"{stamp}  {trigger:<7} {result.summary()}")
+    if dry is not None:
+        for write in dry.take_writes():
+            typer.echo(f"           would {write.describe()}")
+
+
+def run(
+    source: Annotated[
+        str | None,
+        typer.Option(
+            "--source",
+            help="Override the camera: video file, photo folder, scenario .yaml or webcam[:N].",
+        ),
+    ] = None,
+    once: Annotated[
+        Path | None,
+        typer.Option("--once", help="Read this one photo, sync, and exit.", exists=True),
+    ] = None,
+    dry_run: Annotated[
+        bool,
+        typer.Option("--dry-run", help="Read the board and print the plan; write nothing."),
+    ] = False,
+    direct: Annotated[
+        bool, typer.Option("--direct", help="Write to the calendar directly, not through MCP.")
+    ] = False,
+    max_reads: Annotated[
+        int | None, typer.Option("--max-reads", min=1, help="Stop after this many readings.")
+    ] = None,
+    env_file: EnvFileOption = Path(".env"),
+) -> None:
+    """Watch the board and keep the calendar in sync (calls Claude, which costs money)."""
+    from wbcal.budget import BudgetLedger, Limits, Purpose
+    from wbcal.calendar.base import CalendarError
+    from wbcal.calendar.factory import open_backend
+    from wbcal.calendar.mcp_client import mcp_calendar
+    from wbcal.cli import _client
+    from wbcal.extract import ClaudeExtractor, ExtractorConfig, TierMode
+    from wbcal.extract.image import prepare_image
+    from wbcal.extract.transport import SDKTransport
+    from wbcal.live import (
+        DryRunCalendar,
+        HealthMonitor,
+        LiveLoop,
+        LoopConfig,
+        LoopStatus,
+        prune_checkpoints,
+        prune_images,
+    )
+    from wbcal.live.status import now_iso
+    from wbcal.log import configure_logging
+    from wbcal.pipeline import Pipeline, PipelineConfig, tracing_callbacks
+    from wbcal.rules import RuleConfig
+    from wbcal.sources import open_source, source_from_settings
+    from wbcal.vision.board import resolve_region
+    from wbcal.vision.detector import ChangeDetector, params_from_settings
+    from wbcal.vision.frames import Frame, FrameSource, FrameSourceError
+
+    configure_logging()
+    settings, client = _client(env_file)
+    tz = settings.tz
+
+    def clock() -> dt.datetime:
+        return dt.datetime.now(tz)
+
+    try:
+        backend: CalendarBackend = open_backend(settings)
+    except CalendarError as exc:
+        raise _fail(str(exc), code=2) from exc
+    dry = DryRunCalendar(backend) if dry_run else None
+    calendar: CalendarBackend = dry if dry is not None else backend
+    ledger = BudgetLedger(
+        settings.budget_ledger_path,
+        Limits(
+            monthly_budget_usd=settings.monthly_budget_usd,
+            min_seconds_between_calls=settings.min_seconds_between_calls,
+            max_calls_per_day=settings.max_calls_per_day,
+        ),
+    )
+    rules = RuleConfig.from_settings(settings)
+    extractor = ClaudeExtractor(
+        SDKTransport(client),
+        ExtractorConfig.from_settings(settings),
+        rules,
+        ledger=ledger,
+        purpose=Purpose.LIVE,
+        mode=TierMode.TIERED,
+    )
+    config = PipelineConfig(
+        rules=rules,
+        confirm_deletes_above=settings.confirm_deletes_above,
+        images_dir=settings.images_dir,
+        history_path=None if dry_run else settings.history_path,
+    )
+    label = settings.calendar_id or settings.calendar_backend.value
+    if dry_run:
+        typer.echo("Dry run: reading the board and the calendar; nothing will be written.")
+    with ExitStack() as stack:
+        saver = stack.enter_context(_checkpointer(settings, dry_run))
+        view = calendar if direct else stack.enter_context(mcp_calendar(calendar, rules))
+        # One checkpoint thread per target calendar: what the app "last wrote" (S3) only means
+        # something for the calendar it was written to, so switching calendars starts fresh.
+        pipeline = Pipeline(
+            extractor,
+            view,
+            config,
+            saver,
+            thread_id=f"board:{label}",
+            callbacks=tracing_callbacks(settings),
+        )
+        try:
+            if once is not None:
+                image = prepare_image(once, crop=settings.board_crop)
+                result = pipeline.read(image, clock().date())
+                _print_result("photo", result, dry)
+                return
+            resumed = pipeline.resume()
+            if resumed is not None:
+                _print_result("resumed", resumed, dry)
+        except CalendarError as exc:
+            raise _fail(f"Google Calendar: {exc}") from exc
+
+        def make_source() -> FrameSource:
+            if source is not None:
+                return open_source(source)
+            return source_from_settings(settings.frame_source, settings.frame_source_arg)
+
+        params = params_from_settings(settings)
+
+        def make_detector(frame: Frame) -> ChangeDetector:
+            return ChangeDetector(params, resolve_region(frame.image, settings.board_crop))
+
+        def maintenance(now: dt.datetime) -> None:
+            prune_images(settings.images_dir, settings.keep_images_days, now)
+            conn = getattr(saver, "conn", None)
+            if conn is not None and not dry_run:
+                prune_checkpoints(conn)
+
+        loop = LiveLoop(
+            make_source,
+            make_detector,
+            pipeline,
+            HealthMonitor(calendar, clock),
+            LoopConfig(
+                daily_read_time=settings.daily_read_time,
+                keep_images_days=settings.keep_images_days,
+            ),
+            ledger=ledger,
+            clock=clock,
+            sleep=time.sleep,
+            status_path=None if dry_run else settings.status_path,
+            status=LoopStatus(started_at=now_iso(clock()), calendar=label, dry_run=dry_run),
+            maintenance=maintenance,
+            on_result=lambda trigger, result: _print_result(trigger.value, result, dry),
+        )
+        typer.echo(f"Watching the board; syncing to {label}. Ctrl+C stops.")
+        try:
+            stats = loop.run(max_reads=max_reads)
+        except KeyboardInterrupt:
+            typer.echo("\nStopped.")
+            return
+        except FrameSourceError as exc:  # pragma: no cover - the loop handles camera errors
+            raise _fail(str(exc)) from exc
+    typer.echo(f"Done: {stats.frames} frames, {stats.reads} readings.")
+
+
+# ---------------------------------------------------------------------------- status
+
+
+def status(env_file: EnvFileOption = Path(".env")) -> None:
+    """Show what the sync is doing: health, last reading, Claude spend."""
+    import json
+
+    from wbcal.budget import BudgetLedger, Limits
+    from wbcal.live import read_status
+
+    settings = load_settings(env_file)
+    now = dt.datetime.now(settings.tz)
+    current = read_status(settings.status_path)
+    if current is None:
+        typer.echo("The sync has not run on this machine yet (`wbcal run`).")
+    else:
+        typer.echo(f"State: {current.state}" + (f" ({current.reason})" if current.reason else ""))
+        typer.echo(f"Calendar: {current.calendar}" + ("  [dry run]" if current.dry_run else ""))
+        typer.echo(f"Running since: {current.started_at}; last update {current.updated_at}")
+        if current.last_read_at:
+            typer.echo(
+                f"Last reading: {current.last_read_at} ({current.last_read_trigger}): "
+                f"{current.last_summary}"
+            )
+        if current.warning_error:
+            typer.echo(f"Couldn't update the warning event: {current.warning_error}")
+    ledger = BudgetLedger(
+        settings.budget_ledger_path,
+        Limits(
+            monthly_budget_usd=settings.monthly_budget_usd,
+            max_calls_per_day=settings.max_calls_per_day,
+        ),
+    )
+    typer.echo(
+        f"Claude: ${ledger.month_spend(now):.2f} of ${settings.monthly_budget_usd:.2f} this month; "
+        f"{ledger.calls_today(now)} of {settings.max_calls_per_day} calls today."
+    )
+    history = settings.history_path
+    if history.is_file():
+        lines = [ln for ln in history.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        if lines:
+            typer.echo("Recent readings:")
+        for line in lines[-5:]:
+            entry = json.loads(line)
+            plan = entry.get("plan") or {}
+            changes = (
+                f"+{plan.get('creates', 0)} ~{plan.get('updates', 0)} -{plan.get('deletes', 0)}"
+                if plan
+                else ""
+            )
+            typer.echo(f"  {entry.get('at')}  {entry.get('outcome'):<9} {changes}  "
+                       f"${entry.get('cost_usd', 0):.4f}")  # fmt: skip
+
+
+def register(app: typer.Typer) -> None:
+    """Add the setup and live commands to the main ``wbcal`` app."""
+    app.add_typer(auth_app, name="auth")
+    app.add_typer(calendars_app, name="calendars")
+    app.command()(init)
+    app.command()(run)
+    app.command()(status)

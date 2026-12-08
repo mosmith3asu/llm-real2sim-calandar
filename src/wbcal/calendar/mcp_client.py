@@ -28,6 +28,7 @@ from wbcal.calendar.base import (
     HASH_PROP,
     KEY_PROP,
     CalendarBackend,
+    CalendarError,
     CalendarEvent,
     EventFields,
     EventNotFoundError,
@@ -53,7 +54,7 @@ TOOL_NAMES = (
 )
 
 
-class McpCalendarError(RuntimeError):
+class McpCalendarError(CalendarError):
     """The MCP server refused a call for a reason other than a missing event."""
 
 

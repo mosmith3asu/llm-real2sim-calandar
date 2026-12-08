@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
@@ -64,10 +65,28 @@ def test_google_files_and_calendar(monkeypatch: pytest.MonkeyPatch, tmp_path: Pa
     assert {c.status for c in check_google(load_settings(env_file=None))} == {Status.WARN}
     secrets = tmp_path / "secrets"
     secrets.mkdir()
-    (secrets / "credentials.json").write_text("{}")
-    (secrets / "token.json").write_text("{}")
+    (secrets / "credentials.json").write_text('{"installed": {"client_id": "x"}}')
+    scope = "https://www.googleapis.com/auth/calendar.app.created"
+    (secrets / "token.json").write_text(json.dumps({"scopes": [scope]}))
     monkeypatch.setenv("WBCAL_CALENDAR_ID", "abc@group.calendar.google.com")
     assert {c.status for c in check_google(load_settings(env_file=None))} == {Status.OK}
+
+
+def test_google_wrong_client_type_and_missing_scope(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    secrets = tmp_path / "secrets"
+    secrets.mkdir()
+    (secrets / "credentials.json").write_text('{"web": {"client_id": "x"}}')
+    scope = "https://www.googleapis.com/auth/calendar.app.created"
+    (secrets / "token.json").write_text(json.dumps({"scopes": [scope]}))
+    monkeypatch.setenv("WBCAL_GOOGLE_SCOPE_MODE", "owned")
+    checks = {c.name: c for c in check_google(load_settings(env_file=None))}
+    assert checks["google client secrets"].status is Status.WARN
+    assert "Web application" in checks["google client secrets"].detail
+    assert checks["google token"].status is Status.WARN
+    assert "calendar.events.owned" in checks["google token"].detail
+    assert "--force" in (checks["google token"].hint or "")
 
 
 def test_run_checks_reports_invalid_settings_by_env_name(monkeypatch: pytest.MonkeyPatch) -> None:

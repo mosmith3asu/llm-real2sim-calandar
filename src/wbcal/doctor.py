@@ -2,7 +2,7 @@
 
 Each check returns a ``Check``. ``FAIL`` means the app cannot run as configured; ``WARN`` means
 something is missing that a later step (a live run, Google sync) will need, with a hint on how
-to fix it. Checks never call a network API and never print secret values.
+to fix it. Checks never print secret values, and only ``--online`` calls a network API.
 """
 
 from __future__ import annotations
@@ -85,32 +85,48 @@ def check_google(settings: Settings) -> list[Check]:
                 f"skipped (WBCAL_CALENDAR_BACKEND={settings.calendar_backend.value})",
             )
         ]
+    from wbcal.calendar.google_auth import GoogleAuthError, check_client_secrets, missing_scopes
+
     guide = "See docs/setup/google-calendar.md."
     checks: list[Check] = []
-    if settings.google_client_secrets.is_file():
-        checks.append(
-            Check("google client secrets", Status.OK, f"found {settings.google_client_secrets}")
-        )
-    else:
+    try:
+        check_client_secrets(settings.google_client_secrets)
+    except GoogleAuthError as exc:
         checks.append(
             Check(
                 "google client secrets",
                 Status.WARN,
-                f"{settings.google_client_secrets} not found",
+                str(exc).split(". ", 1)[0],
                 hint=f"Download the OAuth client file (Desktop app) from Google Cloud. {guide}",
             )
         )
-    if settings.google_token_file.is_file():
-        checks.append(Check("google token", Status.OK, f"found {settings.google_token_file}"))
     else:
+        checks.append(
+            Check("google client secrets", Status.OK, f"found {settings.google_client_secrets}")
+        )
+    token = settings.google_token_file
+    if not token.is_file():
         checks.append(
             Check(
                 "google token",
                 Status.WARN,
-                f"{settings.google_token_file} not found (not signed in yet)",
-                hint=f"Sign in with `wbcal auth google` once it is available. {guide}",
+                f"{token} not found (not signed in yet)",
+                hint=f"Sign in with `wbcal auth google`. {guide}",
             )
         )
+    elif missing := missing_scopes(token, settings.google_scope_mode):
+        names = ", ".join(sorted(s.rsplit("/", 1)[-1] for s in missing))
+        checks.append(
+            Check(
+                "google token",
+                Status.WARN,
+                f"the saved sign-in lacks {names} "
+                f"(WBCAL_GOOGLE_SCOPE_MODE={settings.google_scope_mode.value})",
+                hint="Sign in again with `wbcal auth google --force`.",
+            )
+        )
+    else:
+        checks.append(Check("google token", Status.OK, f"found {token}"))
     if settings.calendar_id:
         checks.append(Check("target calendar", Status.OK, "WBCAL_CALENDAR_ID is set"))
     else:
@@ -119,7 +135,42 @@ def check_google(settings: Settings) -> list[Check]:
                 "target calendar",
                 Status.WARN,
                 "WBCAL_CALENDAR_ID is not set",
-                hint=f"Pick or create the calendar events are written to. {guide}",
+                hint='Run `wbcal calendars create "Whiteboard"` (or `calendars use`). ' + guide,
+            )
+        )
+    return checks
+
+
+def check_google_online(settings: Settings) -> list[Check]:
+    """Sign in, open the target calendar and list today's events. Calls the Google API."""
+    import datetime as dt
+
+    from wbcal.calendar.base import CalendarError
+    from wbcal.calendar.factory import google_service
+    from wbcal.calendar.google import GoogleCalendarBackend, GoogleCalendars
+
+    if settings.calendar_backend is not CalendarBackendKind.GOOGLE or not settings.calendar_id:
+        return []
+    try:
+        service = google_service(settings)
+        info = GoogleCalendars(service).get(settings.calendar_id)
+        today = dt.datetime.now(settings.tz).date()
+        backend = GoogleCalendarBackend(service, settings.calendar_id, settings.timezone)
+        events = backend.list_events(today, today + dt.timedelta(days=7))
+    except CalendarError as exc:
+        return [Check("google calendar (online)", Status.FAIL, str(exc))]
+    owned = sum(e.owned for e in events)
+    detail = (
+        f"opened {info.name!r}; {len(events)} events in the next 7 days, {owned} from the board"
+    )
+    checks = [Check("google calendar (online)", Status.OK, detail)]
+    if info.time_zone and info.time_zone != settings.timezone:
+        checks.append(
+            Check(
+                "calendar timezone",
+                Status.WARN,
+                f"the calendar is in {info.time_zone}, WBCAL_TIMEZONE is {settings.timezone}",
+                hint="Events are written in WBCAL_TIMEZONE; set it to where the board hangs.",
             )
         )
     return checks
@@ -136,8 +187,11 @@ def _env_name(loc: tuple[int | str, ...]) -> str:
     return f"{prefix}{loc[0]}".upper()
 
 
-def run_checks(env_file: Path | None = Path(".env")) -> list[Check]:
-    """Run every check. Settings errors become one ``FAIL`` instead of an exception."""
+def run_checks(env_file: Path | None = Path(".env"), *, online: bool = False) -> list[Check]:
+    """Run every check. Settings errors become one ``FAIL`` instead of an exception.
+
+    ``online=True`` adds checks that call the Google API (``wbcal doctor --online``).
+    """
     checks = [check_python(), check_env_file(env_file)]
     try:
         settings = load_settings(env_file)
@@ -155,6 +209,8 @@ def run_checks(env_file: Path | None = Path(".env")) -> list[Check]:
     checks.append(Check("settings", Status.OK, "configuration is valid"))
     checks.append(check_anthropic(settings))
     checks.extend(check_google(settings))
+    if online:
+        checks.extend(check_google_online(settings))
     return checks
 
 

@@ -12,7 +12,7 @@ live in `.env.example`.
 | S2 | **Deletes** happen only when an item is erased from a date that is still on the board. |
 | S3 | **Your edits win until the board changes.** Each owned event records a fingerprint of the board item (title, `[?]`/`[!]` tag, date and time) it was last written from. While the item is unchanged on the board, the app leaves the event alone, whatever you changed in Google: title, time, description, or moving or deleting it. If the item itself changes on the board later, the board wins again and the event is rewritten (or re-created, if you had deleted it). |
 | S4 | **Owned events only.** The app touches only events it created (`extendedProperties.private.wbcal = "1"`) on the configured calendar. |
-| S5 | **Mass-delete guard.** A plan that deletes more than `WBCAL_CONFIRM_DELETES_ABOVE` (5) events, or an empty reading over a calendar with owned events in the window, waits for a second agreeing reading. |
+| S5 | **Mass-delete guard.** A plan that deletes more than `WBCAL_CONFIRM_DELETES_ABOVE` (5) events, or an empty reading over a calendar with owned events in the window, waits for a second agreeing reading. The live loop takes that second reading itself, from a fresh camera frame once the pacing limit (C3) allows, rather than waiting for the next edit. |
 
 ## Reading rules (how board marks become events)
 
@@ -36,7 +36,7 @@ live in `.env.example`.
 |---|---|
 | C1 | On a stable change from the detector (sensitivity `WBCAL_SENSITIVITY`). |
 | C2 | Once a day at `WBCAL_DAILY_READ_TIME` (12:00 local) even without a detected change. Blank disables. The image-hash cache skips the call if the board is unchanged. |
-| C3 | Never more than one call per `WBCAL_MIN_SECONDS_BETWEEN_CALLS` or `WBCAL_MAX_CALLS_PER_DAY` per day. |
+| C3 | Never more than one **reading** per `WBCAL_MIN_SECONDS_BETWEEN_CALLS`, and no new reading once `WBCAL_MAX_CALLS_PER_DAY` calls were made today. The calls inside one reading (the alignment re-ask and the strong-tier re-read, M2) are not spaced out. A change seen during the gap is read when the gap ends, from the newest still frame. A reading that fails is tried at most 3 times in all, then dropped until the next change or daily read. |
 | C4 | **Monthly budget** `WBCAL_MONTHLY_BUDGET_USD` (10). Cost is computed from each response's `usage` and a pricing table in config. At the cap, no more calls until the next calendar month, and the warning event (O1) is shown. |
 
 ## Models
@@ -51,6 +51,7 @@ live in `.env.example`.
 
 | # | Rule |
 |---|---|
-| O1 | **Failure warning in the calendar.** On a persistent failure (camera offline, Claude errors, budget reached, Google write errors) the app creates an all-day `[!] Whiteboard sync is down` event for today in the target calendar, with the reason in the description, and deletes it once things recover. If Google itself is unreachable, the reason goes to logs and `wbcal status`. |
-| O2 | **Retention.** Board photos and readings are kept for `WBCAL_KEEP_IMAGES_DAYS` (30), then deleted automatically. History of applied plans is kept as text. |
+| O1 | **Failure warning in the calendar.** On a persistent failure the app creates an all-day `[!] Whiteboard sync is down` event for today in the target calendar, with the reason in the description, and deletes it once a reading succeeds again. Persistent means 3 failures in a row (failed readings, Google errors, failed attempts to open the camera), or straight away when the monthly budget is reached. During a long outage the event moves to the current day. It is tagged `wbcal = "status"`, not `"1"`, so syncing never treats it as a board item. If Google itself is unreachable, the reason goes to logs and `wbcal status`. |
+| O2 | **Retention.** Board photos and readings are kept for `WBCAL_KEEP_IMAGES_DAYS` (30), then deleted automatically (checked once a day). The pipeline's checkpoints, which also hold readings, are cut to the newest 20, which carry the state the next reading needs. History of applied plans is kept as text. |
 | O3 | **Calendar backend.** Google Calendar only in v1. Other backends implement `CalendarBackend`; contributions welcome. |
+| O4 | **Target calendar.** The user picks it: a new calendar made by `wbcal calendars create` (default scope), or an existing calendar they own via `wbcal calendars use` (scope mode `owned`). The app's memory of what it wrote (S3) is kept per calendar, so switching calendars syncs the whole board to the new one and leaves the old one as it is. |

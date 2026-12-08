@@ -217,8 +217,9 @@ Each phase ends in a PR with green CI and a short demo note in the PR descriptio
   `wbcal calendars create "<name>"` (least-privilege scope) or `wbcal calendars use "<name>"`
   for an existing one.
 - `wbcal auth google` (loopback OAuth, with headless instructions).
-- Backend contract tests recorded with vcrpy (scrubbed), plus an opt-in `live_google` run against
-  a throwaway calendar.
+- Backend contract tests against an in-process fake of the Calendar API (ADR 0008; replaces the
+  vcrpy cassettes first planned), plus an opt-in `live_google` run against a throwaway calendar.
+- `wbcal init` (guided setup), `wbcal status`, `wbcal doctor --online`.
 - `wbcal run --dry-run` prints the plan without writing, for first-time setup and debugging.
 - The `[!] Whiteboard sync is down` warning event (spec O1), the daily scheduled read (C2) and
   30-day photo retention (O2).
