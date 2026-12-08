@@ -58,6 +58,7 @@ def test_calendars_create_saves_the_id(fake: FakeGoogleCalendarHttp, tmp_path: P
     assert again.exit_code == 1
     assert "--force" in again.output
     assert len(fake.calendars) == 1
+    assert fake.closes == 2, "each command closes its Google client, even when it fails"
     forced = runner.invoke(app, ["calendars", "create", "Board 2", "--force"])
     assert forced.exit_code == 0, forced.output
     assert len(fake.calendars) == 2
@@ -234,8 +235,11 @@ def test_run_once_dry_run_prints_the_plan_and_writes_nothing(
     result = runner.invoke(app, ["run", "--once", str(photo(tmp_path)), "--dry-run"])
     assert result.exit_code == 0, result.output
     assert "Dry run" in result.output
+    assert "dry run (not applied) | 5 create" in result.output
+    assert " applied" not in result.output.replace("(not applied)", "")
     assert result.output.count("would create") == 5
     assert made.events == {}
+    assert fake.closes >= 1, "the Google client must be closed when the run ends"
     assert not (tmp_path / "data" / "runtime" / "history.jsonl").exists()
 
 
@@ -248,7 +252,9 @@ def test_run_once_writes_through_mcp_to_google(
     result = runner.invoke(app, ["run", "--once", str(photo(tmp_path))])
     assert result.exit_code == 0, result.output
     assert "applied" in result.output
+    assert "dry run" not in result.output
     assert len(made.events) == 5
+    assert fake.closes >= 1
     assert all(e["extendedProperties"]["private"]["wbcal"] == "1" for e in made.events.values())
     history = tmp_path / "data" / "runtime" / "history.jsonl"
     assert json.loads(history.read_text().splitlines()[0])["outcome"] == "applied"

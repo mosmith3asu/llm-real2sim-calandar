@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import datetime as dt
 import os
 from collections.abc import Iterator
@@ -13,7 +14,7 @@ import pytest
 from langgraph.checkpoint.memory import InMemorySaver
 
 from tests.extract_helpers import CONFIG, RULES, STRONG, good_reading
-from tests.factories import TZ, all_day
+from tests.factories import TZ, all_day, timed
 from wbcal.budget import BudgetLedger, LedgerEntry, Limits, Purpose
 from wbcal.calendar import (
     OWNER_PROP,
@@ -40,7 +41,9 @@ from wbcal.live import (
     prune_images,
     read_status,
 )
+from wbcal.live.dryrun import describe_when
 from wbcal.pipeline import Outcome, Pipeline, PipelineConfig, sqlite_checkpointer
+from wbcal.pipeline.state import RunResult
 from wbcal.rules import ReadContext, render_reading
 from wbcal.vision.detector import Reason
 from wbcal.vision.frames import Frame, FrameSourceError
@@ -324,6 +327,37 @@ def test_dry_run_update_and_delete_stay_local() -> None:
     assert dry.list_events(dt.date(2026, 11, 1), dt.date(2026, 12, 1)) == []
     assert real.get_event(event.id).fields.title == "x"
     assert [w.action for w in dry.take_writes()] == ["update", "delete"]
+
+
+def test_dry_run_lines_show_how_long_each_event_is() -> None:
+    nov6 = dt.date(2026, 11, 6)
+    assert describe_when(all_day("x", nov6)) == "2026-11-06 (all day)"
+    assert describe_when(all_day("x", nov6, days=3)) == "2026-11-06 to 2026-11-08 (all day)"
+    assert describe_when(timed("x", nov6, 19)) == "2026-11-06 19:00-20:00"
+    assert describe_when(timed("x", nov6, 23, minutes=120)) == (
+        "2026-11-06 23:00 to 2026-11-07 01:00"
+    )
+
+
+def test_a_dry_run_summary_does_not_say_applied() -> None:
+    """Regression: `wbcal run --dry-run` printed "applied" though nothing was written."""
+    result = RunResult(
+        run_id="r",
+        outcome=Outcome.APPLIED,
+        reason=None,
+        error=None,
+        plan=None,
+        applied={"create": 2},
+        model=None,
+        tier=None,
+        escalation_reasons=(),
+        calls=1,
+        cost_usd=0.0,
+    )
+    assert result.summary().startswith("applied")
+    assert result.summary(dry_run=True).startswith("dry run (not applied)")
+    held = dataclasses.replace(result, outcome=Outcome.HELD)
+    assert held.summary(dry_run=True).startswith("held")
 
 
 # ----------------------------------------------------------------------------- retention (O2)

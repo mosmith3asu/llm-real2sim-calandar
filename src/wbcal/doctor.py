@@ -147,16 +147,19 @@ def check_google_online(settings: Settings) -> list[Check]:
 
     from wbcal.calendar.base import CalendarError
     from wbcal.calendar.factory import google_service
-    from wbcal.calendar.google import GoogleCalendarBackend, GoogleCalendars
+    from wbcal.calendar.google import GoogleCalendarBackend, GoogleCalendars, close_service
 
     if settings.calendar_backend is not CalendarBackendKind.GOOGLE or not settings.calendar_id:
         return []
     try:
         service = google_service(settings)
-        info = GoogleCalendars(service).get(settings.calendar_id)
-        today = dt.datetime.now(settings.tz).date()
-        backend = GoogleCalendarBackend(service, settings.calendar_id, settings.timezone)
-        events = backend.list_events(today, today + dt.timedelta(days=7))
+        try:
+            info = GoogleCalendars(service).get(settings.calendar_id)
+            today = dt.datetime.now(settings.tz).date()
+            backend = GoogleCalendarBackend(service, settings.calendar_id, settings.timezone)
+            events = backend.list_events(today, today + dt.timedelta(days=7))
+        finally:
+            close_service(service)
     except CalendarError as exc:
         return [Check("google calendar (online)", Status.FAIL, str(exc))]
     owned = sum(e.owned for e in events)

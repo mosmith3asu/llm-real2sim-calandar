@@ -63,6 +63,8 @@ class FakeGoogleCalendarHttp:
         self.calendars: dict[str, FakeCalendar] = {}
         self.requests: list[str] = []
         self.faults: list[Fault] = []
+        self.closes = 0
+        """How many times the client closed its connections (``httplib2.Http.close``)."""
         self._ids = itertools.count(1)
 
     # ------------------------------------------------------------------ setup helpers
@@ -86,6 +88,9 @@ class FakeGoogleCalendarHttp:
         self.faults.append(Fault(status, reason, match))
 
     # ------------------------------------------------------------------ httplib2 interface
+
+    def close(self) -> None:
+        self.closes += 1
 
     def request(
         self,

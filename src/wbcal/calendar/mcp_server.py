@@ -285,7 +285,7 @@ def main() -> None:  # pragma: no cover - runs a stdio server until the client d
     """``wbcal-calendar-mcp``: serve the configured calendar over stdio for MCP clients."""
     import sys
 
-    from wbcal.calendar.factory import BackendUnavailableError, open_backend
+    from wbcal.calendar.factory import BackendUnavailableError, close_backend, open_backend
     from wbcal.config import load_settings
 
     settings = load_settings()
@@ -294,4 +294,7 @@ def main() -> None:  # pragma: no cover - runs a stdio server until the client d
     except BackendUnavailableError as exc:
         sys.stderr.write(f"wbcal-calendar-mcp: {exc}\n")
         raise SystemExit(2) from exc
-    build_server(backend, RuleConfig.from_settings(settings)).run("stdio")
+    try:
+        build_server(backend, RuleConfig.from_settings(settings)).run("stdio")
+    finally:
+        close_backend(backend)

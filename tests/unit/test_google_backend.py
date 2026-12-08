@@ -13,14 +13,17 @@ import pytest
 from tests.factories import TZ, all_day, timed
 from tests.google_fake import FakeGoogleCalendarHttp, fake_google_backend
 from wbcal.calendar import OWNER_PROP, CalendarBackend, CalendarError, EventNotFoundError
+from wbcal.calendar.factory import close_backend
 from wbcal.calendar.google import (
     CalendarInfo,
     GoogleCalendarBackend,
     GoogleCalendars,
     RetryPolicy,
     build_service,
+    close_service,
     from_item,
 )
+from wbcal.calendar.memory import InMemoryCalendarBackend
 
 NOV6 = dt.date(2026, 11, 6)
 OWNED = {OWNER_PROP: "1", "wbcal_key": "k1", "wbcal_hash": "h1"}
@@ -175,6 +178,37 @@ def test_an_unknown_calendar_says_how_to_pick_one() -> None:
 def test_a_calendar_id_is_required() -> None:
     with pytest.raises(CalendarError, match="WBCAL_CALENDAR_ID"):
         GoogleCalendarBackend(build_service(http=FakeGoogleCalendarHttp()), "", "UTC")
+
+
+# ----------------------------------------------------------------------------- closing
+
+# Regression: the API client's HTTPS connections were never closed, so Python warned about an
+# unclosed ssl.SSLSocket at exit (seen at the end of the live Google tests on Windows).
+
+
+def test_closing_the_backend_closes_its_connections() -> None:
+    backend, fake, _ = fake_google_backend()
+    backend.list_events(NOV6, NOV6 + dt.timedelta(1))
+    assert fake.closes == 0
+    backend.close()
+    assert fake.closes == 1
+    close_backend(backend)  # closing twice is harmless
+    assert fake.closes == 2
+
+
+def test_the_backend_and_calendars_close_at_the_end_of_a_with_block() -> None:
+    fake = FakeGoogleCalendarHttp()
+    made = fake.add_calendar("Whiteboard")
+    with GoogleCalendarBackend(build_service(http=fake), made.id, "UTC") as backend:
+        backend.list_events(NOV6, NOV6 + dt.timedelta(1))
+    with calendars(fake) as cals:
+        cals.get(made.id)
+    assert fake.closes == 2
+
+
+def test_close_backend_ignores_backends_without_connections() -> None:
+    close_backend(InMemoryCalendarBackend())
+    close_service(object())
 
 
 # ----------------------------------------------------------------------------- calendars

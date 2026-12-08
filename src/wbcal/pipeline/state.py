@@ -197,8 +197,13 @@ class RunResult:
             resumed=resumed,
         )
 
-    def summary(self) -> str:
-        parts = [self.outcome.value]
+    def summary(self, *, dry_run: bool = False) -> str:
+        """One line for the console. In a dry run nothing was written, so a plan that would have
+        been applied reads ``dry run (not applied)`` instead of ``applied``."""
+        outcome = self.outcome.value
+        if dry_run and self.outcome is Outcome.APPLIED:
+            outcome = "dry run (not applied)"
+        parts = [outcome]
         if self.plan is not None:
             p = self.plan
             parts.append(
