@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from pathlib import Path
 
-from wbcal.evals.metrics import Totals, agreement, match_events
+from wbcal.evals.metrics import EXACT_TITLE, Totals, agreement, match_events
 from wbcal.evals.runner import CaseResult, EvalRun
 from wbcal.extract.base import TierMode
 from wbcal.prompts import prompt_digest
@@ -170,7 +170,7 @@ def render_details(run: EvalRun, mode: TierMode) -> str:
         expected = r.case.events
         pairs = match_events(predicted, expected)
         notes: list[str] = []
-        for i, j, _ in pairs:
+        for i, j, score in pairs:
             p, e, d = predicted[i], expected[j], desired[i]
             item = items[d.source_index]
             raw = (
@@ -178,7 +178,11 @@ def render_details(run: EvalRun, mode: TierMode) -> str:
                 f"{item.confidence:.2f}, time text {item.start_time_text!r}-"
                 f"{item.end_time_text!r}, am/pm written {item.am_pm_written})"
             )
-            if e.tag is Tag.CLEAR and p.tag is not Tag.CLEAR:
+            misread = (bool(e.title) and score < EXACT_TITLE) or (p.start_time, p.end_time) != (
+                e.start_time,
+                e.end_time,
+            )
+            if e.tag is Tag.CLEAR and p.tag is not Tag.CLEAR and not misread:
                 why = "; ".join(d.reasons) or "model's legibility or confidence"
                 notes.append(f"- over-tagged `{d.fields.title}` on {p.start_date}: {why}; {raw}")
             elif e.tag is not None and e.tag is not Tag.CLEAR and p.tag is Tag.CLEAR:

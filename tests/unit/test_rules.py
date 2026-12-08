@@ -68,6 +68,18 @@ def _at(hour: int, minute: int = 0, day: dt.date = NOV6) -> dt.datetime:
         ("2p", dt.time(14, 0), True),
         ("Noon", dt.time(12, 0), True),
         ("midnight", dt.time(0, 0), True),
+        # Written without a colon (seen in the first live eval, where these were all-day [?]).
+        ("530", dt.time(17, 30), False),
+        ("600", dt.time(18, 0), False),
+        ("1045", dt.time(10, 45), False),
+        ("1230", dt.time(12, 30), False),
+        ("230am", dt.time(2, 30), True),
+        ("145pm", dt.time(13, 45), True),
+        ("615 AM", dt.time(6, 15), True),
+        # A round letter o read in place of a zero.
+        ("6oo", dt.time(18, 0), False),
+        ("23o", dt.time(14, 30), False),
+        ("7:3O", dt.time(7, 30), False),
     ],
 )
 def test_parse_time(text: str, expected: dt.time, written: bool) -> None:
@@ -77,7 +89,9 @@ def test_parse_time(text: str, expected: dt.time, written: bool) -> None:
     assert parsed.am_pm_written is written
 
 
-@pytest.mark.parametrize("text", ["", "soon", "25:00", "7:75", "13pm", "0am", "7:5"])
+@pytest.mark.parametrize(
+    "text", ["", "soon", "25:00", "7:75", "13pm", "0am", "7:5", "12345", "975", "o", "oo"]
+)
 def test_unparseable_times(text: str) -> None:
     assert parse_time(text) is None
 

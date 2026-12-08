@@ -52,7 +52,7 @@ numbers.
 | All dates anchored | Boards where the anchored dates equal the dates on the board |
 | Title similarity | Mean title ratio (0-100) of matched events |
 | Time accuracy | Matched timed events with the right start and end |
-| Tag precision / recall | Whether `[?]`/`[!]` went to the items that deserved them |
+| Tag precision / recall | Whether `[?]`/`[!]` went to the items that deserved them: items the truth marks unclear, and clear items whose title (similarity < 90) or time was misread |
 | Escalated | Share of two-tier reads that went to the strong model, and why |
 | Cost / latency | Per board, at standard prices from recorded `usage` |
 | Agreement | F1 between repeated reads of the same board (`--repeat`) |

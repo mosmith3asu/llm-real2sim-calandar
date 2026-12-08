@@ -39,9 +39,10 @@ UNCERTAIN_PREFIX = "[?] "
 _ONE_DAY = dt.timedelta(days=1)
 _TAG_PREFIX = re.compile(r"^\s*\[[!?]\]\s*")
 _TIME = re.compile(
-    r"^(?P<hour>\d{1,2})(?:[:.](?P<minute>\d{2}))?\s*(?:(?P<ampm>[ap])\.?\s*m?\.?)?$",
+    r"^(?P<hour>\d{1,2})(?:[:.]?(?P<minute>\d{2}))?\s*(?:(?P<ampm>[ap])\.?\s*m?\.?)?$",
     re.IGNORECASE,
 )
+_LETTER_ZERO = re.compile(r"(?<=[\d:.])o|o(?=[\d:.])")
 _RANGE_SPLIT = re.compile(r"\s*(?:-|–|—|\bto\b)\s*", re.IGNORECASE)  # noqa: RUF001
 
 
@@ -223,7 +224,10 @@ def parse_time(text: str) -> ParsedTime | None:
     """Parse a time as written on the board; ``None`` if it can't be read.
 
     Accepts ``7``, ``7pm``, ``7:00 PM``, ``1:30``, ``7.30``, ``19:00``, ``noon`` and
-    ``midnight``. Without AM/PM the fixed rule R4 applies: 1:00-6:59 is PM, 7:00-11:59 is AM,
+    ``midnight``, and times written without a colon (``530``, ``1045``, ``230pm``). A round
+    letter ``o`` next to a digit is read as a zero (``6oo``).
+
+    Without AM/PM the fixed rule R4 applies: 1:00-6:59 is PM, 7:00-11:59 is AM,
     12:xx is noon or afternoon. Hours 13-23 and 0 are read as a 24-hour clock.
     """
     cleaned = text.strip().casefold()
@@ -231,6 +235,8 @@ def parse_time(text: str) -> ParsedTime | None:
         return ParsedTime(dt.time(12, 0), am_pm_written=True)
     if cleaned == "midnight":
         return ParsedTime(dt.time(0, 0), am_pm_written=True)
+    while (zeroed := _LETTER_ZERO.sub("0", cleaned)) != cleaned:
+        cleaned = zeroed
     match = _TIME.match(cleaned)
     if match is None:
         return None
