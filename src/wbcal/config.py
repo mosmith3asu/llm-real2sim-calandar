@@ -75,7 +75,7 @@ class Settings(BaseSettings):
     google_token_file: Path = Path("./secrets/token.json")
     google_scope_mode: GoogleScopeMode = GoogleScopeMode.APP_CREATED
     calendar_id: str | None = None
-    timezone: str = "America/Phoenix"
+    timezone: str = "America/Phoenix"  # DEFAULT_TIMEZONE
 
     # ---------- Whiteboard reading ----------
     uncertain_below: float = Field(default=0.7, ge=0.0, le=1.0)
@@ -172,6 +172,11 @@ class Settings(BaseSettings):
         return self.state_dir / "history.jsonl"
 
     @property
+    def status_path(self) -> Path:
+        """What the live loop is doing, for ``wbcal status`` (spec O1)."""
+        return self.state_dir / "status.json"
+
+    @property
     def images_dir(self) -> Path:
         """Board photos sent to Claude, kept for ``keep_images_days`` (spec O2)."""
         return self.state_dir / "images"
@@ -180,6 +185,28 @@ class Settings(BaseSettings):
     def tz(self) -> ZoneInfo:
         """The configured timezone as a ``ZoneInfo``."""
         return ZoneInfo(self.timezone)
+
+
+DEFAULT_TIMEZONE = "America/Phoenix"
+
+
+def guess_timezone(localtime: Path = Path("/etc/localtime")) -> str:
+    """This machine's IANA timezone where it can be told (Linux, macOS), else the default.
+
+    Used only to suggest a value in ``wbcal init``; the setting itself is always explicit.
+    """
+    try:
+        target = str(localtime.resolve())
+    except OSError:
+        return DEFAULT_TIMEZONE
+    _, sep, name = target.partition("zoneinfo/")
+    if not sep or not name:
+        return DEFAULT_TIMEZONE
+    try:
+        ZoneInfo(name)
+    except (ZoneInfoNotFoundError, ValueError):
+        return DEFAULT_TIMEZONE
+    return name
 
 
 def load_settings(env_file: Path | None = Path(".env")) -> Settings:

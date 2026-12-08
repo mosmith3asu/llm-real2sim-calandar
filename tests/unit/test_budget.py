@@ -84,3 +84,17 @@ def test_ledger_survives_a_restart(tmp_path: Path) -> None:
     again = BudgetLedger(path, Limits(monthly_budget_usd=10))
     assert again.entries == first.entries
     assert again.month_spend(NOW) == pytest.approx(0.75)
+
+
+def test_budget_only_checks_skip_pacing_and_check_pacing_does_it_alone() -> None:
+    ledger = BudgetLedger(
+        None, Limits(monthly_budget_usd=1, min_seconds_between_calls=120, max_calls_per_day=1)
+    )
+    ledger.record(entry(NOW - dt.timedelta(seconds=5), 0.5))
+    ledger.check(NOW, Purpose.LIVE, pacing=False)
+    with pytest.raises(CallLimitError, match="minimum gap"):
+        ledger.check_pacing(NOW)
+    with pytest.raises(CallLimitError, match="daily limit"):
+        ledger.check_pacing(NOW + dt.timedelta(minutes=5))
+    with pytest.raises(BudgetExceededError):
+        ledger.check(NOW, Purpose.LIVE, estimate_usd=0.6, pacing=False)

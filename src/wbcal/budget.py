@@ -191,11 +191,23 @@ class BudgetLedger:
             if e.purpose is purpose and e.at.astimezone(now.tzinfo).date() == today
         )
 
-    def check(self, now: dt.datetime, purpose: Purpose, *, estimate_usd: float = 0.0) -> None:
+    def check(
+        self,
+        now: dt.datetime,
+        purpose: Purpose,
+        *,
+        estimate_usd: float = 0.0,
+        pacing: bool = True,
+    ) -> None:
         """Raise if a call made now would break a limit.
 
         The budget applies to every purpose. The pacing limits (C3) only apply to the live loop,
         so an eval run is not throttled, but it still cannot spend past the monthly cap.
+
+        ``pacing=False`` checks the budget only. The extractor uses it for the calls inside one
+        reading (the alignment re-ask and the strong-tier re-read, M2): those follow the first
+        call within seconds, so a per-call gap would block every escalation. The live loop
+        paces whole readings with :meth:`check_pacing` instead.
         """
         spent = self.month_spend(now)
         if spent + estimate_usd > self.limits.monthly_budget_usd:
@@ -204,8 +216,11 @@ class BudgetLedger:
                 f"(spent ${spent:.4f}, this call needs about ${estimate_usd:.4f})"
             )
             raise BudgetExceededError(msg)
-        if purpose is not Purpose.LIVE:
-            return
+        if purpose is Purpose.LIVE and pacing:
+            self.check_pacing(now)
+
+    def check_pacing(self, now: dt.datetime) -> None:
+        """Raise :class:`CallLimitError` if starting a live reading now would break C3."""
         live = [e for e in self._entries if e.purpose is Purpose.LIVE]
         if live and self.limits.min_seconds_between_calls:
             since = (now - max(e.at for e in live)).total_seconds()

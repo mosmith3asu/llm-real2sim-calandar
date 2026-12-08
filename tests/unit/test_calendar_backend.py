@@ -1,7 +1,8 @@
 """Contract tests every ``CalendarBackend`` must pass.
 
-Only the in-memory backend exists so far; the Google backend joins the ``backend`` fixture in
-Phase 5 (opt-in, ``live_google``), so the fake cannot drift from the real thing.
+They run on the in-memory backend and on the Google backend talking to a fake Calendar API
+(``tests/google_fake.py``). ``tests/live/test_live_google.py`` runs them against the real API
+(opt-in, ``live_google``), so neither fake can drift from the real thing.
 """
 
 from __future__ import annotations
@@ -12,6 +13,7 @@ from collections.abc import Callable
 import pytest
 
 from tests.factories import TZ, all_day, timed
+from tests.google_fake import fake_google_backend
 from wbcal.calendar import (
     OWNER_PROP,
     CalendarBackend,
@@ -21,7 +23,10 @@ from wbcal.calendar import (
     InMemoryCalendarBackend,
 )
 
-BACKENDS: dict[str, Callable[[], CalendarBackend]] = {"memory": InMemoryCalendarBackend}
+BACKENDS: dict[str, Callable[[], CalendarBackend]] = {
+    "memory": InMemoryCalendarBackend,
+    "google-fake": lambda: fake_google_backend()[0],
+}
 NOV6 = dt.date(2026, 11, 6)
 
 

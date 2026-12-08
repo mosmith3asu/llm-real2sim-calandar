@@ -252,8 +252,13 @@ class ClaudeExtractor:
             sample=self.sample,
         )
         if self.ledger is not None:
+            # Budget only: pacing (C3) is per reading and is checked by the live loop, so the
+            # re-ask and the escalation inside one reading are not blocked by the call gap.
             self.ledger.check(
-                self._clock(), self.purpose, estimate_usd=cost_of(ESTIMATE_USAGE, settings.model)
+                self._clock(),
+                self.purpose,
+                estimate_usd=cost_of(ESTIMATE_USAGE, settings.model),
+                pacing=False,
             )
         result = self.transport.send(request)
         message = result.message

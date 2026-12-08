@@ -16,9 +16,9 @@ are invisible to it and cannot be changed through it.
 | `delete_whiteboard_event(event_id)` | Delete a whiteboard event |
 | `preview_sync(reading)` | The changes a `WhiteboardReading` would make, without writing |
 
-> Until Phase 5 adds Google Calendar, the server runs on the in-memory calendar
-> (`WBCAL_CALENDAR_BACKEND=memory`), which starts empty each time. It is useful for trying the
-> tools; it becomes your real whiteboard calendar once Google is configured.
+> The server uses the calendar configured in `.env` (`WBCAL_CALENDAR_ID`, see
+> [Google Calendar setup](google-calendar.md)). To try the tools without a calendar, set
+> `WBCAL_CALENDAR_BACKEND=memory`; that calendar starts empty each time.
 
 ## Claude Code
 

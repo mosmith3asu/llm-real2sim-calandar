@@ -6,11 +6,11 @@ and a deterministic diff engine updates Google Calendar.
 
 [![CI](https://github.com/mosmith3asu/llm-real2sim-calendar/actions/workflows/ci.yml/badge.svg)](https://github.com/mosmith3asu/llm-real2sim-calendar/actions/workflows/ci.yml)
 
-> **Status:** Phases 0-4 are in place: foundations, the contract and diff engine, synthetic
-> boards and change detection, the two-tier Claude extractor with its eval harness, and the
-> LangGraph pipeline with the calendar MCP server and end-to-end simulations. See the
-> [implementation plan](docs/implementation-plan.md). The other commands below describe the
-> target interface and are built phase by phase.
+> **Status:** Phases 0-5 are in place: foundations, the contract and diff engine, synthetic
+> boards and change detection, the two-tier Claude extractor with its eval harness, the
+> LangGraph pipeline with the calendar MCP server, and the real Google Calendar connection with
+> guided setup and the live loop. Raspberry Pi deployment (Phase 6) is next. See the
+> [implementation plan](docs/implementation-plan.md).
 
 ```mermaid
 flowchart LR
@@ -39,21 +39,37 @@ flowchart LR
 - **Production hygiene:** uv, ruff, mypy, pytest + hypothesis, pre-commit, GitHub Actions,
   Docker, least-privilege OAuth, dry-run by default.
 
-## Quick start (target)
+## Quick start
+
+Try it with no accounts at all:
 
 ```bash
 git clone https://github.com/mosmith3asu/llm-real2sim-calendar && cd llm-real2sim-calendar
-uv sync
+uv sync                           # installs Python 3.12+ and everything else
 uv run pytest                     # offline, no credentials needed
-uv run wbcal doctor               # checks Python, config and credentials (no network calls)
-uv run wbcal tune --source tests/data/scenarios/two_edits.yaml   # pick a sensitivity, offline
-uv run wbcal extract tests/data/real/sample_board_2026-11.jpg   # one live Claude read
-uv run wbcal eval                 # score the extractor from recorded responses (free)
 uv run wbcal simulate             # full pipeline on scripted scenarios, offline and free
-uv run wbcal init                 # guided setup: Claude credentials, Google OAuth, calendar
-uv run wbcal run --source webcam --dry-run   # show what would change
-uv run wbcal run --source webcam             # keep your calendar in sync
+uv run wbcal eval                 # score the extractor from recorded responses (free)
+uv run wbcal tune --source tests/data/scenarios/two_edits.yaml   # pick a sensitivity, offline
 ```
+
+Then connect your own Claude account and Google Calendar (about 15 minutes, once):
+
+```bash
+ant auth login                    # or put ANTHROPIC_API_KEY in .env (docs/setup/anthropic.md)
+# create a Google OAuth "Desktop app" client: docs/setup/google-calendar.md, steps 1-3
+uv run wbcal init                 # .env, timezone, Google sign-in, creates a "Whiteboard" calendar
+uv run wbcal doctor --online      # checks everything end to end
+uv run wbcal run --once tests/data/real/sample_board_2026-11.jpg --dry-run   # ~$0.01, writes nothing
+uv run wbcal run --dry-run        # watch the webcam and print what would change
+uv run wbcal run                  # keep the calendar in sync
+uv run wbcal status               # health, last reading, spend this month
+```
+
+Events go to a calendar you choose: a new one made by `wbcal calendars create "<name>"`
+(recommended, narrowest permission), or an existing one you own via
+`wbcal calendars use "<name>"`. See [choose the target calendar](docs/setup/google-calendar.md#5-choose-the-target-calendar).
+The app only ever changes events it created, and stops calling Claude at the monthly budget
+(`WBCAL_MONTHLY_BUDGET_USD`, $10 by default).
 
 Setup guides:
 [Claude API](docs/setup/anthropic.md) ·

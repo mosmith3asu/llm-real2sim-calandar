@@ -21,12 +21,25 @@ KEY_PROP = "wbcal_key"
 """Stable identity of the board item the event came from (see ``wbcal.rules.event_key``)."""
 HASH_PROP = "wbcal_hash"
 """Fingerprint of the board item when the app last wrote the event (spec S3)."""
+STATUS_VALUE = "status"
+"""``wbcal`` value of the app's own status event (``[!] Whiteboard sync is down``, spec O1).
+
+It is not ``"1"``, so the diff engine and the MCP tools never see the warning as a board item:
+only :mod:`wbcal.live.health` creates and deletes it."""
 
 _ONE_DAY = dt.timedelta(days=1)
 
 
 class EventNotFoundError(LookupError):
     """The event does not exist (any more) on the backend's calendar."""
+
+
+class CalendarError(RuntimeError):
+    """The calendar could not be reached or refused a request (after any retries).
+
+    The message says what to do about it where that is known (sign in again, pick a calendar
+    the app may write to). The live loop reports it through the failure warning (spec O1).
+    """
 
 
 @dataclass(frozen=True)
@@ -92,6 +105,11 @@ class CalendarEvent:
     def owned(self) -> bool:
         """True if this app created the event (spec S4)."""
         return self.private.get(OWNER_PROP) == OWNER_VALUE
+
+    @property
+    def is_status(self) -> bool:
+        """True for the app's own status event (spec O1), which is never a board item."""
+        return self.private.get(OWNER_PROP) == STATUS_VALUE
 
     @property
     def key(self) -> str | None:
