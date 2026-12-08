@@ -205,3 +205,18 @@ def test_every_call_is_charged_to_the_ledger() -> None:
     assert [e.model for e in ledger.entries] == [FAST, FAST, STRONG]
     assert {e.purpose for e in ledger.entries} == {Purpose.EVAL}
     assert sum(e.cost_usd for e in ledger.entries) == pytest.approx(result.cost_usd)
+
+
+def test_escalate_reads_with_the_strong_tier_and_replaces_the_cache() -> None:
+    transport = ScriptedTransport(
+        {FAST: fake_message(good_reading()), STRONG: fake_message(good_reading(), model=STRONG)}
+    )
+    ex = extractor(transport)
+    image = tiny_image()
+    ex.extract(image, TODAY)
+    strong = ex.escalate(image, TODAY, "plan trips the guard")
+    assert (strong.tier, strong.model) == (Tier.STRONG, STRONG)
+    assert strong.escalation_reasons == ("plan trips the guard",)
+    assert [r.model for r in transport.requests] == [FAST, STRONG]
+    again = ex.extract(image, TODAY)
+    assert again.from_cache and again.tier is Tier.STRONG

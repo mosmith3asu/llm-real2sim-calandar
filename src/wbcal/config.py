@@ -109,6 +109,7 @@ class Settings(BaseSettings):
     # ---------- Optional ----------
     langsmith_api_key: SecretStr | None = Field(default=None, validation_alias="LANGSMITH_API_KEY")
     langsmith_tracing: bool = Field(default=False, validation_alias="LANGSMITH_TRACING")
+    langsmith_project: str = Field(default="wbcal", validation_alias="LANGSMITH_PROJECT")
 
     # ---------- Local paths (not in .env.example; rarely changed) ----------
     anthropic_profile_dir: Path = Field(
@@ -159,6 +160,21 @@ class Settings(BaseSettings):
     def budget_ledger_path(self) -> Path:
         """The JSON-lines ledger of Claude calls and their cost (spec C4)."""
         return self.state_dir / "claude_usage.jsonl"
+
+    @property
+    def checkpoint_path(self) -> Path:
+        """SQLite checkpoints of the pipeline graph (crash recovery, held plans, S3 state)."""
+        return self.state_dir / "pipeline.sqlite"
+
+    @property
+    def history_path(self) -> Path:
+        """JSON-lines history of every pipeline run."""
+        return self.state_dir / "history.jsonl"
+
+    @property
+    def images_dir(self) -> Path:
+        """Board photos sent to Claude, kept for ``keep_images_days`` (spec O2)."""
+        return self.state_dir / "images"
 
     @property
     def tz(self) -> ZoneInfo:

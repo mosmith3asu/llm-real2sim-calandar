@@ -1,0 +1,28 @@
+name: uncertain_then_clear
+description: >
+  A messy item is read as "Bren Party" with low confidence, so it is written as "[?] Bren Party"
+  (R2). The next read is clear and the same event is renamed, not duplicated (fuzzy match on the
+  same date, ADR 0004).
+today: 2026-12-01
+grid: {first_sunday: 2026-11-29, rows: 5}
+board:
+  - {title: Prescott Tree Lighting, date: 2026-12-05}
+  - {title: Botanical garden Lights, date: 2026-12-11}
+  - {title: "Bren's Party", date: 2026-12-12}
+  - {title: Host the gals, date: 2026-12-13}
+  - {title: Brennan Bday, date: 2026-12-20}
+  - {title: Oliver BDAY, date: 2026-12-23}
+steps:
+  - note: one item is hard to read
+    fast: {uncertain: {"Bren's Party": Bren Party}}
+    expect:
+      outcome: applied
+      escalated: false
+      contains: ["[?] Bren Party"]
+      absent: ["Bren's Party"]
+  - note: the next read is clear
+    expect:
+      outcome: applied
+      titles: [Prescott Tree Lighting, Botanical garden Lights, "Bren's Party", Host the gals,
+               Brennan Bday, Oliver BDAY]
+      matches_board: true

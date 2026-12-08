@@ -1,0 +1,26 @@
+name: unreadable
+description: >
+  An item nobody can read becomes "[!] Unreadable Event" on its date (R1), keeping its time.
+  When it is rewritten clearly it is replaced by the real event (ADR 0004: delete + create).
+today: 2026-11-03
+grid: {first_sunday: 2026-11-01, rows: 5}
+board:
+  - {title: Mud run, date: 2026-11-07}
+  - {title: Scott BDAY, date: 2026-11-06, time: "7:00PM"}
+  - {title: Indy Vet, date: 2026-11-20, time: "1:30"}
+  - {title: Thanksgiving, date: 2026-11-26}
+  - {title: Book club, date: 2026-11-12}
+  - {title: Flight home, date: 2026-11-28, time: "5:25AM", color: light green}
+steps:
+  - note: the light green item is smudged
+    fast: {unreadable: [Flight home]}
+    expect:
+      outcome: applied
+      escalated: false
+      titles: [Mud run, Scott BDAY, Indy Vet, Thanksgiving, Book club, "[!] Unreadable Event"]
+  - note: rewritten clearly
+    change: [{title: Flight home, date: 2026-11-28, time: "5:25AM", color: light green}]
+    expect:
+      outcome: applied
+      absent: ["[!] Unreadable Event"]
+      matches_board: true

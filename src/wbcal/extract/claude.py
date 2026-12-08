@@ -174,6 +174,27 @@ class ClaudeExtractor:
             self._cache.popitem(last=False)
         return extraction
 
+    def escalate(self, image: BoardImage, today: dt.date, reason: str) -> Extraction:
+        """Re-read ``image`` with the strong tier for a reason found after extraction.
+
+        The pipeline calls this when the fast reading's plan would trip the mass-delete guard
+        (spec M2), which only the calendar can tell. The strong reading replaces the cached one.
+        """
+        log.info("escalating", reasons=[reason], image=image.sha256[:12])
+        read = self._read_tier(Tier.STRONG, image, today)
+        extraction = Extraction(
+            reading=read.reading,
+            rendered=read.rendered,
+            tier=Tier.STRONG,
+            model=self.config.strong.model,
+            prompt_version=self.config.prompt_version,
+            image_sha256=image.sha256,
+            attempts=read.attempts,
+            escalation_reasons=(reason,),
+        )
+        self._cache[(image.sha256, today)] = extraction
+        return extraction
+
     # ------------------------------------------------------------------ steps
 
     def _escalation_reasons(self, rendered: RenderedReading) -> tuple[str, ...]:

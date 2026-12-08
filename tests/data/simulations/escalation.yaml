@@ -1,0 +1,33 @@
+name: escalation
+description: >
+  The two model tiers (M1-M2). Too many uncertain items from the fast model escalate to the
+  strong model, whose reading is used in full. A fast reading that would delete most of the
+  board escalates too (the plan trips the guard), and the strong reading avoids the deletes.
+  If the strong model fails, the fast reading is kept.
+today: 2026-11-03
+grid: {first_sunday: 2026-11-01, rows: 5}
+board:
+  - {title: Mud run, date: 2026-11-07}
+  - {title: Scott BDAY, date: 2026-11-06, time: "7:00PM"}
+  - {title: Indy Vet, date: 2026-11-20, time: "1:30"}
+  - {title: Thanksgiving, date: 2026-11-26}
+  - {title: Book club, date: 2026-11-12}
+  - {title: Baby Shower, date: 2026-11-29}
+  - {title: Dissertation due, date: 2026-11-18, color: navy}
+  - {title: Order present, date: 2026-11-20, color: pink}
+steps:
+  - note: the fast model is unsure of three items
+    fast: {uncertain: {Mud run: Mad run, Book club: Book dub, Baby Shower: ""}}
+    expect: {outcome: applied, tier: strong, escalated: true, matches_board: true}
+  - note: the fast model misses six items
+    fast: {drop: [Mud run, Scott BDAY, Indy Vet, Thanksgiving, Book club, Baby Shower]}
+    expect: {outcome: no_change, tier: strong, escalated: true, matches_board: true}
+  - note: a new item, the fast model is unsure, and the strong model refuses
+    add: [{title: Ski trip, date: 2026-11-21}]
+    fast: {uncertain: {Ski trip: Ski tip, Mud run: "", Book club: ""}}
+    strong: {refuse: true}
+    expect:
+      outcome: applied
+      tier: fast
+      escalated: true
+      contains: ["[?] Ski tip"]

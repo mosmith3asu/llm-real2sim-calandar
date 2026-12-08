@@ -1,0 +1,39 @@
+name: mass_delete
+description: >
+  The mass-delete guard (S5). Someone standing in front of the board makes a reading with no
+  events; the plan is escalated to the strong model (M2), still empty, and held, so nothing is
+  deleted. The next normal read releases nothing and clears the hold. Later six items really
+  are wiped off: the plan is held once, and applied when the next reading agrees.
+today: 2026-11-03
+confirm_deletes_above: 5
+grid: {first_sunday: 2026-11-01, rows: 5}
+board:
+  - {title: Mud run, date: 2026-11-07}
+  - {title: Scott BDAY, date: 2026-11-06, time: "7:00PM"}
+  - {title: Indy Vet, date: 2026-11-20, time: "1:30"}
+  - {title: Thanksgiving, date: 2026-11-26}
+  - {title: Book club, date: 2026-11-12}
+  - {title: Baby Shower, date: 2026-11-29}
+  - {title: Dissertation due, date: 2026-11-18, color: navy}
+  - {title: Order present, date: 2026-11-20, color: pink}
+steps:
+  - note: first read
+    expect: {outcome: applied, matches_board: true}
+  - note: someone is standing in front of the board
+    fast: {blank: true}
+    strong: {blank: true}
+    expect: {outcome: held, tier: strong, escalated: true, matches_board: true}
+  - note: they step away
+    expect: {outcome: no_change, tier: fast, escalated: false, matches_board: true}
+  - note: six items are wiped off
+    erase: [Mud run, Scott BDAY, Indy Vet, Thanksgiving, Book club, Baby Shower]
+    expect:
+      outcome: held
+      escalated: true
+      titles: [Mud run, Scott BDAY, Indy Vet, Thanksgiving, Book club, Baby Shower,
+               Dissertation due, Order present]
+  - note: the next reading agrees
+    expect:
+      outcome: applied
+      titles: [Dissertation due, Order present]
+      matches_board: true

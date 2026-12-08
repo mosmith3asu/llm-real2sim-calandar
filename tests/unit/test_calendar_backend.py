@@ -39,8 +39,10 @@ def test_create_list_update_delete(backend: CalendarBackend) -> None:
     assert created.owned
     assert backend.list_events(NOV6, NOV6 + dt.timedelta(days=1)) == [created]
 
+    assert backend.get_event(created.id) == created
     updated = backend.update_event(created.id, timed("Mud run", NOV6, 9), {OWNER_PROP: "1"})
     assert updated.id == created.id
+    assert backend.get_event(created.id) == updated
     assert backend.list_events(NOV6, NOV6 + dt.timedelta(days=1)) == [updated]
 
     backend.delete_event(created.id)
@@ -48,6 +50,8 @@ def test_create_list_update_delete(backend: CalendarBackend) -> None:
 
 
 def test_missing_events_raise(backend: CalendarBackend) -> None:
+    with pytest.raises(EventNotFoundError):
+        backend.get_event("nope")
     with pytest.raises(EventNotFoundError):
         backend.update_event("nope", all_day("x", NOV6), {})
     with pytest.raises(EventNotFoundError):
@@ -115,4 +119,4 @@ def test_memory_backend_helpers() -> None:
     other = backend.add_unowned(all_day("Dentist", NOV6))
     assert other.id == "mem-2"  # skips the seeded ID
     assert backend.events == [seeded, other]
-    assert backend.get("mem-2") == other
+    assert backend.get_event("mem-2") == other

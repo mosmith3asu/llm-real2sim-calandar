@@ -10,7 +10,7 @@ from __future__ import annotations
 import datetime as dt
 from dataclasses import dataclass, field
 from enum import StrEnum
-from typing import Protocol
+from typing import Protocol, runtime_checkable
 
 from wbcal.alignment import AlignmentReport
 from wbcal.budget import TokenUsage
@@ -117,4 +117,13 @@ class InvalidOutputError(ExtractionError):
 class Extractor(Protocol):
     def extract(self, image: BoardImage, today: dt.date) -> Extraction:
         """Read one board image. ``today`` is in the configured timezone."""
+        ...
+
+
+@runtime_checkable
+class EscalatingExtractor(Extractor, Protocol):
+    """An extractor with a stronger tier the pipeline can ask for (spec M2)."""
+
+    def escalate(self, image: BoardImage, today: dt.date, reason: str) -> Extraction:
+        """Re-read ``image`` with the strong tier because of ``reason``."""
         ...

@@ -111,6 +111,10 @@ class CalendarBackend(Protocol):
         """All events (owned or not) that cover any date in ``[start, end)``."""
         ...
 
+    def get_event(self, event_id: str) -> CalendarEvent:
+        """One event by ID. Raises :class:`EventNotFoundError` if it does not exist."""
+        ...
+
     def create_event(self, fields: EventFields, private: Mapping[str, str]) -> CalendarEvent:
         """Create an event and return it with its new ID."""
         ...

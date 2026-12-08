@@ -6,8 +6,9 @@ and a deterministic diff engine updates Google Calendar.
 
 [![CI](https://github.com/mosmith3asu/llm-real2sim-calendar/actions/workflows/ci.yml/badge.svg)](https://github.com/mosmith3asu/llm-real2sim-calendar/actions/workflows/ci.yml)
 
-> **Status:** Phases 0-3 are in place: foundations, the contract and diff engine, synthetic
-> boards and change detection, and the two-tier Claude extractor with its eval harness. See the
+> **Status:** Phases 0-4 are in place: foundations, the contract and diff engine, synthetic
+> boards and change detection, the two-tier Claude extractor with its eval harness, and the
+> LangGraph pipeline with the calendar MCP server and end-to-end simulations. See the
 > [implementation plan](docs/implementation-plan.md). The other commands below describe the
 > target interface and are built phase by phase.
 
@@ -48,7 +49,7 @@ uv run wbcal doctor               # checks Python, config and credentials (no ne
 uv run wbcal tune --source tests/data/scenarios/two_edits.yaml   # pick a sensitivity, offline
 uv run wbcal extract tests/data/real/sample_board_2026-11.jpg   # one live Claude read
 uv run wbcal eval                 # score the extractor from recorded responses (free)
-uv run wbcal simulate scenarios/week_edits.yaml   # full pipeline, all virtual
+uv run wbcal simulate             # full pipeline on scripted scenarios, offline and free
 uv run wbcal init                 # guided setup: Claude credentials, Google OAuth, calendar
 uv run wbcal run --source webcam --dry-run   # show what would change
 uv run wbcal run --source webcam             # keep your calendar in sync
@@ -57,6 +58,7 @@ uv run wbcal run --source webcam             # keep your calendar in sync
 Setup guides:
 [Claude API](docs/setup/anthropic.md) ·
 [Google Calendar](docs/setup/google-calendar.md) ·
+[Calendar MCP server](docs/setup/mcp.md) ·
 [Raspberry Pi](docs/setup/raspberry-pi.md)
 
 ## Docs

@@ -1,0 +1,9 @@
+name: scene_add_event
+description: >
+  The full loop from camera frames: a synthetic scene where someone walks past, writes a new
+  event and leaves, then the lights dim. The detector reads the board twice (start-up and the
+  edit) and the calendar ends up matching the board.
+today: 2026-11-03
+scene: ../scenarios/add_event.yaml
+sensitivity: medium
+expect: {reads: 2, matches_board: true}
