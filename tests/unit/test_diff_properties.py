@@ -65,7 +65,7 @@ def test_applying_the_diff_from_a_to_b_gives_b(a: list[BoardEvent], b: list[Boar
     state = _sync(b, calendar, state)
     assert _owned(calendar) == _snapshot(render(reading(b)))
     # untagged events are never touched
-    assert calendar.get(dentist.id) == dentist
+    assert calendar.get_event(dentist.id) == dentist
 
     # re-applying is a no-op
     rendered = render(reading(b))

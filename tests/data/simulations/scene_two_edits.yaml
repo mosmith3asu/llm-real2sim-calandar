@@ -1,0 +1,8 @@
+name: scene_two_edits
+description: >
+  Camera frames for an add, a lighting change and an erase. Three reads (start-up and the two
+  edits), and the erased event is deleted from the calendar.
+today: 2026-11-03
+scene: ../scenarios/two_edits.yaml
+sensitivity: medium
+expect: {reads: 3, matches_board: true}

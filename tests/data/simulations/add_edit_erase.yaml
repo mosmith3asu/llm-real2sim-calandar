@@ -1,0 +1,37 @@
+name: add_edit_erase
+description: >
+  The everyday loop. The first read fills an empty calendar; then an event is added, one has
+  its time changed, and one is wiped off. The user's own dentist appointment is never touched.
+today: 2026-11-03
+grid: {first_sunday: 2026-11-01, rows: 5}
+unowned:
+  - {title: Dentist (my own), date: 2026-11-04}
+board:
+  - {title: Mud run, date: 2026-11-07}
+  - {title: Scott BDAY, date: 2026-11-06, time: "7:00PM"}
+  - {title: Indy Vet, date: 2026-11-20, time: "1:30"}
+  - {title: Thanksgiving, date: 2026-11-26}
+  - {title: Camping, date: 2026-11-13, end: 2026-11-15, color: green}
+steps:
+  - note: first read
+    expect:
+      outcome: applied
+      titles: [Mud run, Scott BDAY, Indy Vet, Thanksgiving, Camping]
+      matches_board: true
+      tier: fast
+      escalated: false
+  - note: same board again
+    expect: {outcome: no_change, matches_board: true}
+  - note: add an event
+    add: [{title: Book club, date: 2026-11-12, time: "6-8"}]
+    expect: {outcome: applied, contains: [Book club], matches_board: true}
+  - note: edit a time
+    change: [{title: Indy Vet, date: 2026-11-20, time: "2:30"}]
+    expect: {outcome: applied, matches_board: true}
+  - note: erase an event
+    erase: [Mud run]
+    expect:
+      outcome: applied
+      absent: [Mud run]
+      titles: [Scott BDAY, Indy Vet, Thanksgiving, Camping, Book club]
+      matches_board: true

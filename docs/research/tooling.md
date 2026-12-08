@@ -17,7 +17,7 @@ decoration, this document says so.
 | Model | Two tiers: Claude Haiku 5.5 reads first, Claude Opus 5.5 on escalation | Cost-aware model routing, tuned with eval data | **Core** |
 | Custom contract | `pydantic` 2.14 | One schema drives the API's `output_config.format`, runtime validation, the fake backends and the docs | **Core** |
 | Orchestration | `langgraph` 1.2 (+ `langchain` 1.5, `langchain-anthropic` 1.9) | Explicit state machine, conditional retry and guard edges, checkpointing | **Core** |
-| Tool protocol | `mcp` 2.3 (Python SDK, `MCPServer`) + `langchain-mcp-adapters` 0.3 | A calendar MCP server usable by this pipeline *and* by Claude Desktop/Code | **Core** |
+| Tool protocol | `mcp` 1.30 (Python SDK, `FastMCP`; 2.x waits on the adapters, ADR 0007) + `langchain-mcp-adapters` 0.3 | A calendar MCP server usable by this pipeline *and* by Claude Desktop/Code | **Core** |
 | Computer vision | `opencv-python-headless` 5.1 | Board-region detection, credit-saving change detection with tunable sensitivity | **Core** |
 | Calendar | `google-api-python-client` 2.203, `google-auth-oauthlib` 1.5 | Least-privilege OAuth, idempotent sync via `extendedProperties` | **Core** |
 | Config | `pydantic-settings` 2.16 | Typed config from `.env` + env vars, validated at startup | **Core** |
@@ -100,17 +100,21 @@ capture -> detect_change -> preprocess -> extract -> validate/align -> diff -> g
 
 ### MCP server for calendar operations
 
-`wbcal-calendar-mcp` exposes a small, safe tool surface built with the official `mcp` SDK
-(v2 uses `from mcp.server import MCPServer`; the v1 `FastMCP` class name is the older API):
+`wbcal-calendar-mcp` exposes a small, safe tool surface built with the official `mcp` SDK.
+`langchain-mcp-adapters` 0.3 needs `mcp<2`, so this is `mcp` 1.x and its `FastMCP` class
+(ADR 0007). The tools mirror the `CalendarBackend` protocol, so every decision stays in the diff
+engine:
 
-- `list_whiteboard_events(start, end)`: only events this app owns.
-- `upsert_event(item)`, `delete_event(event_key)`: only on the configured calendar, only owned
-  events, idempotent.
+- `list_whiteboard_events(start, end)`, `get_whiteboard_event(event_id)`: only events this app
+  owns. Unowned events do not exist as far as the tools are concerned.
+- `create_whiteboard_event(event)`, `update_whiteboard_event(event_id, event)`,
+  `delete_whiteboard_event(event_id)`: only on the configured calendar, only owned events;
+  creates are always tagged.
 - `preview_sync(reading)`: returns the diff without applying it.
 
 It is backed by the same `CalendarBackend` interface as the pipeline (Google or in-memory), and
-it is testable with the SDK's in-memory `Client(server)` without any transport. Bonus demo:
-point Claude Desktop or Claude Code at it and ask "what's on the whiteboard this week?"
+it is tested through a real MCP session over in-memory streams. Bonus demo: point Claude Desktop
+or Claude Code at it ([setup](../setup/mcp.md)) and ask "what's on the whiteboard this week?"
 
 ### OpenCV
 

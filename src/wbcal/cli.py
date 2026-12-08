@@ -547,3 +547,75 @@ def _record_first_reads(
     typer.echo(f"Submitting up to {len(requests)} first reads as a Message Batch...")
     count = record_batch(requests, client, store, ledger=ledger, run_id=run_id)
     typer.echo(f"Recorded {count} batched responses.")
+
+
+# ---------------------------------------------------------------- Phase 4: the pipeline
+
+DEFAULT_SIMULATIONS = Path("tests/data/simulations")
+
+
+def _simulation_files(paths: list[Path]) -> list[Path]:
+    files: list[Path] = []
+    for path in paths or [DEFAULT_SIMULATIONS]:
+        if path.is_dir():
+            files += sorted(path.glob("*.yaml"))
+        elif path.is_file():
+            files.append(path)
+        else:
+            typer.echo(f"error: no such file or folder: {path}", err=True)
+            raise typer.Exit(code=2)
+    return files
+
+
+@app.command()
+def simulate(
+    paths: Annotated[
+        list[Path] | None,
+        typer.Argument(help="Simulation YAML files or folders (default: tests/data/simulations)."),
+    ] = None,
+    direct: Annotated[
+        bool,
+        typer.Option(
+            "--direct", help="Write to the calendar directly, not through the MCP server."
+        ),
+    ] = False,
+    checkpoint: Annotated[
+        Path | None,
+        typer.Option("--checkpoint", help="SQLite checkpoint file (default: in memory)."),
+    ] = None,
+    quiet: Annotated[bool, typer.Option("--quiet", "-q", help="Only print pass or fail.")] = False,
+    env_file: Annotated[Path, typer.Option("--env-file")] = Path(".env"),
+) -> None:
+    """Run end-to-end simulations of the pipeline. Offline and free: no camera, Claude or Google."""
+    from contextlib import ExitStack
+
+    from wbcal.log import configure_logging
+    from wbcal.pipeline import sqlite_checkpointer
+    from wbcal.rules import RuleConfig
+    from wbcal.sim import Simulation, run_simulation
+
+    configure_logging(level="WARNING")
+    rules = RuleConfig.from_settings(load_settings(env_file))
+    failed = 0
+    for path in _simulation_files(paths or []):
+        sim = Simulation.load(path)
+        with ExitStack() as stack:
+            saver = (
+                stack.enter_context(sqlite_checkpointer(checkpoint / f"{sim.name}.sqlite"))
+                if checkpoint is not None
+                else None
+            )
+            report = run_simulation(sim, rules=rules, via_mcp=not direct, checkpointer=saver)
+        failed += not report.passed
+        verdict = "PASS" if report.passed else "FAIL"
+        typer.echo(f"{verdict}  {sim.name}  ({len(report.steps)} steps, "
+                   f"{report.claude_calls} scripted Claude calls)")  # fmt: skip
+        if not quiet:
+            for step in report.steps:
+                outcome = step.result.summary() if step.result else ""
+                typer.echo(f"   {step.index:>2}. {step.note or 'read'}: {outcome}")
+        for failure in report.failures:
+            typer.echo(f"   ! {failure}")
+    if failed:
+        typer.echo(f"{failed} simulation(s) failed.", err=True)
+        raise typer.Exit(code=1)

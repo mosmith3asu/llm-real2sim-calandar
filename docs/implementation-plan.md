@@ -201,6 +201,14 @@ Each phase ends in a PR with green CI and a short demo note in the PR descriptio
   calendar).
 - **Done when:** add, edit, erase, unreadable, uncertain-then-clear, mass-delete, month
   roll-over (erased dates kept), user-edit-in-Google and escalation scenarios pass end to end.
+- **Built (2026-12-08, ADR 0007):** `wbcal.pipeline` (graph, JSON-only checkpoint state,
+  `SqliteSaver`, LangSmith behind `LANGSMITH_TRACING`), `wbcal-calendar-mcp` (owned-only tools,
+  `preview_sync`), `McpCalendarBackend` over `langchain-mcp-adapters`, and `wbcal simulate`
+  with step scenarios in `tests/data/simulations/` plus two scene scenarios that start from
+  synthetic camera frames. The alignment retry and uncertain-ratio escalation stay in
+  `ClaudeExtractor`; the graph's conditional edges are extraction failure, guard-triggered
+  escalation (M2) and the guard hold. Simulations script Claude's answers from the board's truth
+  (scene frames are new images, so there are no recordings for them).
 
 ### Phase 5: Google Calendar for real
 - `GoogleCalendarBackend` with `extendedProperties` tagging, timezone from config, all-day and

@@ -83,7 +83,7 @@ def test_unowned_events_are_never_touched(board: Board) -> None:  # S4
     assert len(plan.creates) == 1
     assert not plan.deletes
     board.sync([])
-    assert board.calendar.get(dentist.id) == dentist
+    assert board.calendar.get_event(dentist.id) == dentist
 
 
 def test_erased_item_on_a_visible_date_is_deleted(board: Board) -> None:  # S2

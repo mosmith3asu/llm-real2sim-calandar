@@ -33,7 +33,7 @@ class InMemoryCalendarBackend:
         """Every event on the calendar, in creation order."""
         return list(self._events.values())
 
-    def get(self, event_id: str) -> CalendarEvent:
+    def get_event(self, event_id: str) -> CalendarEvent:
         try:
             return self._events[event_id]
         except KeyError:
@@ -50,11 +50,11 @@ class InMemoryCalendarBackend:
     def update_event(
         self, event_id: str, fields: EventFields, private: Mapping[str, str]
     ) -> CalendarEvent:
-        self.get(event_id)
+        self.get_event(event_id)
         event = CalendarEvent(id=event_id, fields=fields, private=private)
         self._events[event_id] = event
         return event
 
     def delete_event(self, event_id: str) -> None:
-        self.get(event_id)
+        self.get_event(event_id)
         del self._events[event_id]

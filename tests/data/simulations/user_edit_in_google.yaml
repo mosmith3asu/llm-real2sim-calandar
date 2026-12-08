@@ -1,0 +1,31 @@
+name: user_edit_in_google
+description: >
+  Your edits win until the board changes (S3). The user renames one event and deletes another
+  in Google Calendar; re-reading the unchanged board leaves both alone. When those items change
+  on the board, the board wins again: the renamed event is rewritten and the deleted one comes
+  back.
+today: 2026-11-03
+grid: {first_sunday: 2026-11-01, rows: 5}
+board:
+  - {title: Mud run, date: 2026-11-07}
+  - {title: Scott BDAY, date: 2026-11-06, time: "7:00PM"}
+  - {title: Indy Vet, date: 2026-11-20, time: "1:30"}
+  - {title: Thanksgiving, date: 2026-11-26}
+steps:
+  - note: first read
+    expect: {outcome: applied, matches_board: true}
+  - note: edits in Google, board unchanged
+    user:
+      rename: {Scott BDAY: "Scott's 30th at Rosa's"}
+      delete: [Mud run]
+    expect:
+      outcome: no_change
+      titles: ["Scott's 30th at Rosa's", Indy Vet, Thanksgiving]
+  - note: both items change on the board
+    change:
+      - {title: Scott BDAY, date: 2026-11-06, time: "8:00PM"}
+      - {title: Mud run, date: 2026-11-07, time: "8:00"}
+    expect:
+      outcome: applied
+      titles: [Scott BDAY, Mud run, Indy Vet, Thanksgiving]
+      matches_board: true

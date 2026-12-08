@@ -1,0 +1,26 @@
+name: month_rollover
+description: >
+  The board is wiped to make room for a new month (S1). Events on dates that are no longer on
+  the board are frozen and kept; an item erased from a date still on the board is deleted (S2).
+today: 2026-11-25
+grid: {first_sunday: 2026-11-01, rows: 5}
+board:
+  - {title: Mud run, date: 2026-11-07}
+  - {title: Indy Vet, date: 2026-11-20, time: "1:30"}
+  - {title: Thanksgiving, date: 2026-11-26}
+  - {title: Baby Shower, date: 2026-11-29}
+  - {title: Prescott Tree Lighting, date: 2026-12-05}
+steps:
+  - note: November board
+    expect: {outcome: applied, matches_board: true}
+  - note: November rows erased, December and early January drawn in
+    grid: {first_sunday: 2026-11-29, rows: 5}
+    erase: [Mud run, Indy Vet, Thanksgiving, Baby Shower]
+    add:
+      - {title: Christmas party, date: 2026-12-19, time: "6:00"}
+      - {title: Travis BDAY, date: 2027-01-01}
+    expect:
+      outcome: applied
+      titles: [Mud run, Indy Vet, Thanksgiving, Prescott Tree Lighting, Christmas party,
+               Travis BDAY]
+      matches_board: true
