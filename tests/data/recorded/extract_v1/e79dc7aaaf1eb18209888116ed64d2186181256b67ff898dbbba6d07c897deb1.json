@@ -1,0 +1,56 @@
+{
+ "batch": false,
+ "latency_s": 17.737,
+ "recorded_at": "2026-12-08T02:27:58+00:00",
+ "request": {
+  "effort": "high",
+  "feedback": null,
+  "image_sha256": "17b16cb08c36ed27df21f7a841dc20a31c53e71fbd563db17dec70d52c096ec5",
+  "max_tokens": 32000,
+  "model": "claude-opus-5-5",
+  "prompt_digest": "5ffbe0a387c9",
+  "prompt_version": "extract_v1",
+  "sample": 0,
+  "schema_digest": "457460ae06a9",
+  "timezone": "America/Phoenix",
+  "today": "2028-06-07"
+ },
+ "response": {
+  "container": null,
+  "content": [
+   {
+    "signature": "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",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "text": "{\"schema_version\":\"1.0\",\"layout\":{\"description\":\"Sunday-first single-week grid, 4-10 June 2028, titled 'Week of Jun 4'\",\"columns\":7,\"rows\":1,\"column_weekdays\":[\"sunday\",\"monday\",\"tuesday\",\"wednesday\",\"thursday\",\"friday\",\"saturday\"],\"month_labels\":[\"Week of Jun 4 above the grid, row 1\"]},\"anchors\":[{\"row\":1,\"column\":1,\"day_number\":4,\"date\":\"2028-06-04\"},{\"row\":1,\"column\":2,\"day_number\":5,\"date\":\"2028-06-05\"},{\"row\":1,\"column\":3,\"day_number\":6,\"date\":\"2028-06-06\"},{\"row\":1,\"column\":4,\"day_number\":7,\"date\":\"2028-06-07\"},{\"row\":1,\"column\":5,\"day_number\":8,\"date\":\"2028-06-08\"},{\"row\":1,\"column\":6,\"day_number\":9,\"date\":\"2028-06-09\"},{\"row\":1,\"column\":7,\"day_number\":10,\"date\":\"2028-06-10\"}],\"events\":[{\"title\":\"Payday\",\"raw_text\":\"Payday\",\"start_date\":\"2028-06-04\",\"end_date\":\"2028-06-04\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.95,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"black\",\"medium\":\"black marker\",\"location_on_board\":\"row 1, Sunday cell, top\",\"anchors\":[{\"row\":1,\"column\":1}]},{\"title\":\"Piano lesson\",\"raw_text\":\"Piano lesson\",\"start_date\":\"2028-06-04\",\"end_date\":\"2028-06-04\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"uncertain\",\"confidence\":0.4,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"gray\",\"medium\":\"faded gray marker (partly erased ghost writing)\",\"location_on_board\":\"row 1, large faded text starting in Sunday cell and spilling across Monday into Tuesday\",\"anchors\":[{\"row\":1,\"column\":1}]},{\"title\":\"Game night\",\"raw_text\":\"Game night\",\"start_date\":\"2028-06-05\",\"end_date\":\"2028-06-05\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.9,\"crossed_out\":true,\"is_holiday_label\":false,\"color\":\"orange\",\"medium\":\"orange marker\",\"location_on_board\":\"row 1, Monday cell, top, struck through\",\"anchors\":[{\"row\":1,\"column\":2}]},{\"title\":\"Field trip\",\"raw_text\":\"10PM Field rip\",\"start_date\":\"2028-06-05\",\"end_date\":\"2028-06-05\",\"start_time_text\":\"10PM\",\"end_time_text\":null,\"am_pm_written\":true,\"legibility\":\"uncertain\",\"confidence\":0.65,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"orange\",\"medium\":\"orange marker\",\"location_on_board\":\"row 1, Monday cell, under Game night, second line partly obscured by faded writing\",\"anchors\":[{\"row\":1,\"column\":2}]},{\"title\":\"\",\"raw_text\":\"\",\"start_date\":\"2028-06-10\",\"end_date\":\"2028-06-10\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"unreadable\",\"confidence\":0.3,\"crossed_out\":true,\"is_holiday_label\":false,\"color\":\"navy\",\"medium\":\"navy marker\",\"location_on_board\":\"row 1, Saturday cell, top, wavy scribble\",\"anchors\":[{\"row\":1,\"column\":7}]},{\"title\":\"Concert\",\"raw_text\":\"5-6 Concert\",\"start_date\":\"2028-06-10\",\"end_date\":\"2028-06-10\",\"start_time_text\":\"5\",\"end_time_text\":\"6\",\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.9,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"orange\",\"medium\":\"orange marker\",\"location_on_board\":\"row 1, Saturday cell, under navy scribble\",\"anchors\":[{\"row\":1,\"column\":7}]}],\"non_event_marks\":[]}",
+    "type": "text"
+   }
+  ],
+  "diagnostics": null,
+  "id": "msg_011ChoU9bbiN2eRPUWkLvTT3",
+  "model": "claude-opus-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 6277,
+   "inference_geo": "global",
+   "input_tokens": 1092,
+   "output_tokens": 2081,
+   "output_tokens_details": {
+    "thinking_tokens": 671
+   },
+   "service_tier": "standard",
+   "speed": "standard"
+  }
+ }
+}

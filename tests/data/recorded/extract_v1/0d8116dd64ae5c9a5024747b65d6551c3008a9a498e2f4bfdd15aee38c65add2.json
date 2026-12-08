@@ -1,0 +1,56 @@
+{
+ "batch": false,
+ "latency_s": 16.763,
+ "recorded_at": "2026-12-08T02:28:15+00:00",
+ "request": {
+  "effort": "high",
+  "feedback": null,
+  "image_sha256": "03639a70f1d492a7e885a2be2078c385ffb4ac6a396bc97abef9d88018c7ef3b",
+  "max_tokens": 32000,
+  "model": "claude-opus-5-5",
+  "prompt_digest": "5ffbe0a387c9",
+  "prompt_version": "extract_v1",
+  "sample": 0,
+  "schema_digest": "457460ae06a9",
+  "timezone": "America/Phoenix",
+  "today": "2027-03-16"
+ },
+ "response": {
+  "container": null,
+  "content": [
+   {
+    "signature": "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",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "text": "{\"schema_version\":\"1.0\",\"layout\":{\"description\":\"Sunday-first monthly grid for March 2027, five week rows, with weekday headers S M T W T F S\",\"columns\":7,\"rows\":5,\"column_weekdays\":[\"sunday\",\"monday\",\"tuesday\",\"wednesday\",\"thursday\",\"friday\",\"saturday\"],\"month_labels\":[\"MARCH above the grid, rows 1-5\"]},\"anchors\":[{\"row\":1,\"column\":2,\"day_number\":1,\"date\":\"2027-03-01\"},{\"row\":1,\"column\":3,\"day_number\":2,\"date\":\"2027-03-02\"},{\"row\":1,\"column\":4,\"day_number\":3,\"date\":\"2027-03-03\"},{\"row\":1,\"column\":5,\"day_number\":4,\"date\":\"2027-03-04\"},{\"row\":1,\"column\":6,\"day_number\":5,\"date\":\"2027-03-05\"},{\"row\":1,\"column\":7,\"day_number\":6,\"date\":\"2027-03-06\"},{\"row\":2,\"column\":1,\"day_number\":7,\"date\":\"2027-03-07\"},{\"row\":2,\"column\":2,\"day_number\":8,\"date\":\"2027-03-08\"},{\"row\":2,\"column\":3,\"day_number\":9,\"date\":\"2027-03-09\"},{\"row\":2,\"column\":4,\"day_number\":10,\"date\":\"2027-03-10\"},{\"row\":2,\"column\":5,\"day_number\":11,\"date\":\"2027-03-11\"},{\"row\":2,\"column\":6,\"day_number\":12,\"date\":\"2027-03-12\"},{\"row\":2,\"column\":7,\"day_number\":13,\"date\":\"2027-03-13\"},{\"row\":3,\"column\":1,\"day_number\":14,\"date\":\"2027-03-14\"},{\"row\":3,\"column\":2,\"day_number\":15,\"date\":\"2027-03-15\"},{\"row\":3,\"column\":3,\"day_number\":16,\"date\":\"2027-03-16\"},{\"row\":3,\"column\":4,\"day_number\":17,\"date\":\"2027-03-17\"},{\"row\":3,\"column\":5,\"day_number\":18,\"date\":\"2027-03-18\"},{\"row\":3,\"column\":6,\"day_number\":19,\"date\":\"2027-03-19\"},{\"row\":3,\"column\":7,\"day_number\":20,\"date\":\"2027-03-20\"},{\"row\":4,\"column\":1,\"day_number\":21,\"date\":\"2027-03-21\"},{\"row\":4,\"column\":2,\"day_number\":22,\"date\":\"2027-03-22\"},{\"row\":4,\"column\":3,\"day_number\":23,\"date\":\"2027-03-23\"},{\"row\":4,\"column\":4,\"day_number\":24,\"date\":\"2027-03-24\"},{\"row\":4,\"column\":5,\"day_number\":25,\"date\":\"2027-03-25\"},{\"row\":4,\"column\":6,\"day_number\":26,\"date\":\"2027-03-26\"},{\"row\":4,\"column\":7,\"day_number\":27,\"date\":\"2027-03-27\"},{\"row\":5,\"column\":1,\"day_number\":28,\"date\":\"2027-03-28\"},{\"row\":5,\"column\":2,\"day_number\":29,\"date\":\"2027-03-29\"},{\"row\":5,\"column\":3,\"day_number\":30,\"date\":\"2027-03-30\"},{\"row\":5,\"column\":4,\"day_number\":31,\"date\":\"2027-03-31\"}],\"events\":[{\"title\":\"Paint night\",\"raw_text\":\"1045-11 Paint night\",\"start_date\":\"2027-03-11\",\"end_date\":\"2027-03-11\",\"start_time_text\":\"1045\",\"end_time_text\":\"11\",\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.9,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"black\",\"medium\":\"black marker\",\"location_on_board\":\"row 2, Thursday cell (11)\",\"anchors\":[{\"row\":2,\"column\":5}]},{\"title\":\"Karate\",\"raw_text\":\"Karate\",\"start_date\":\"2027-03-23\",\"end_date\":\"2027-03-23\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.9,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"pink\",\"medium\":\"pink sticky note\",\"location_on_board\":\"row 4, Tuesday cell (23)\",\"anchors\":[{\"row\":4,\"column\":3}]},{\"title\":\"Dentist\",\"raw_text\":\"615am Dentist\",\"start_date\":\"2027-03-29\",\"end_date\":\"2027-03-29\",\"start_time_text\":\"615am\",\"end_time_text\":null,\"am_pm_written\":true,\"legibility\":\"clear\",\"confidence\":0.9,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"purple\",\"medium\":\"purple marker\",\"location_on_board\":\"row 5, Monday cell (29)\",\"anchors\":[{\"row\":5,\"column\":2}]},{\"title\":\"Car inspection\",\"raw_text\":\"Car inspection\",\"start_date\":\"2027-04-02\",\"end_date\":\"2027-04-02\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"uncertain\",\"confidence\":0.45,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"light purple\",\"medium\":\"faint light marker, possibly partly erased\",\"location_on_board\":\"row 5, Friday cell with no day number, very faint writing\",\"anchors\":[{\"row\":5,\"column\":6}]}],\"non_event_marks\":[\"small purple flower doodle in row 3, Thursday cell (18)\"]}",
+    "type": "text"
+   }
+  ],
+  "diagnostics": null,
+  "id": "msg_011ChoUAtNJTF71gAu795ikr",
+  "model": "claude-opus-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 6277,
+   "inference_geo": "global",
+   "input_tokens": 931,
+   "output_tokens": 2297,
+   "output_tokens_details": {
+    "thinking_tokens": 506
+   },
+   "service_tier": "standard",
+   "speed": "standard"
+  }
+ }
+}

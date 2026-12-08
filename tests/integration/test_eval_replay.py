@@ -30,6 +30,7 @@ from wbcal.extract.fakes import ScriptedTransport, fake_message
 from wbcal.extract.image import prepare_image
 from wbcal.extract.request import ClaudeRequest
 from wbcal.extract.transport import FixtureStore, RecordingTransport
+from wbcal.prompts import DEFAULT_PROMPT
 from wbcal.rules import RuleConfig
 from wbcal.synth.dataset import SyntheticTruth
 
@@ -86,7 +87,7 @@ def test_eval_replays_recordings_and_writes_a_report(
         args += ["--dataset", str(dataset)]
     result = CliRunner().invoke(app, args)
     assert result.exit_code == 0, result.output
-    reports = list(tmp_path.glob("*-tiers-extract_v1.md"))
+    reports = list(tmp_path.glob(f"*-tiers-{DEFAULT_PROMPT}.md"))
     assert len(reports) == 1
     text = reports[0].read_text(encoding="utf-8")
     assert "replayed from recordings" in text
@@ -102,6 +103,19 @@ def test_eval_without_recordings_fails_clearly(tmp_path: Path) -> None:
     result = CliRunner().invoke(app, args)
     assert result.exit_code == 1
     assert "no recording" in result.output
+
+
+def test_require_all_fails_when_some_boards_have_no_recording(
+    recorded: tuple[Path, list[EvalCase]],
+) -> None:
+    fixtures, _ = recorded
+    args = ["eval", "--fixtures", str(fixtures), "--limit", "6", "--mode", "fast"]
+    for dataset in DATASETS:
+        args += ["--dataset", str(dataset)]
+    assert CliRunner().invoke(app, args).exit_code == 0
+    result = CliRunner().invoke(app, [*args, "--require-all"])
+    assert result.exit_code == 1
+    assert "1 board read(s) failed or had no recording" in result.output
 
 
 def test_batch_and_record_need_credentials(tmp_path: Path) -> None:
@@ -167,3 +181,17 @@ def test_batch_records_first_reads_under_the_live_keys(tmp_path: Path) -> None:
     # Already-recorded requests are not sent again.
     record_batch(requests, client, store, sleep=batches.sleeps.append)
     assert [item["custom_id"] for item in batches.submitted] == [failing]
+
+
+def test_details_trace_each_mismatch(recorded: tuple[Path, list[EvalCase]]) -> None:
+    fixtures, _ = recorded
+    args = ["eval", "--fixtures", str(fixtures), "--limit", "5", "--mode", "fast", "--details"]
+    for dataset in DATASETS:
+        args += ["--dataset", str(dataset)]
+    result = CliRunner().invoke(app, args)
+    assert result.exit_code == 0, result.output
+    assert "## Item details: Fast only" in result.output
+    assert f"### {SHAKY_BOARD}" in result.output
+    assert "over-tagged" in result.output
+    assert "its date failed the alignment check" in result.output
+    assert "confidence" in result.output

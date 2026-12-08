@@ -1,0 +1,56 @@
+{
+ "batch": true,
+ "latency_s": 0.0,
+ "recorded_at": "2026-12-08T03:32:37+00:00",
+ "request": {
+  "effort": "medium",
+  "feedback": null,
+  "image_sha256": "2d874e9e73024b50d10d8c468f42d2cfb20cad56e6d9870783edbf0d8f7d5a13",
+  "max_tokens": 32000,
+  "model": "claude-haiku-5-5",
+  "prompt_digest": "2ab4781d820c",
+  "prompt_version": "extract_v2",
+  "sample": 0,
+  "schema_digest": "457460ae06a9",
+  "timezone": "America/Phoenix",
+  "today": "2027-03-25"
+ },
+ "response": {
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSxBEKEAgUGAI4AUIIdGhpbmtpbmcSDAXvt+EzPw+qFX9syBoMFS8isErIx0GOgwTKIjAyPZJ9iaBe+o2HIxJDC2c35XIx90++mHc75ZatnFxYbkZZRDca+diI+ZVJXNM5ddAq4RBvRaNL7UQA3vVl1BTGY6VCluQNHqz/2ygUUr5d5lvFvv1rBwBSWKw/fmiXUEJ58bkGslp3r5eHoKTv6tMCplTHdd7sy2fC9Vq5wP5zsekOhGgP/H4B7DyQ2uJThmu3tyImY0Fko0xYYlrCzrmeitC2hu8wkAV6ft4QsH5ETyulT5qZVsXhk7hjmrymEHnw1OS7+vFAbFzdJvJWl506yaq9HRtXalny+J83StFG7q4xAqQfDeS9wmeCyo/u2E/g7YPV7oVwCiIMSEUnvLS+6N6gG1dyPGsBLfv6d2D0b7ZMZMhEyXx7vDQQaUSG3jtCCUcC5+tYjMLfV/aTZ1fGBH/RhpoabNVgetj2UTQYihHw1JvQ32+sNU0JAC5CFlcxtX6p7dg1gb3S+S80rczfHbhqP3/REsiDXRJZGjS3iSjoN1cztKQ7LuuTJhHBpsqVq6zTtk5+yPGUfJx0T2C4Ls8qsbIQv5zqo8PNT5jTB8mux0Zg/15cmjZiOK6choHAWieQfz2H5n8GftI6BhCkLTT6EYb3XYhQCqT+h/JcReVIWywjA5a1xIWAMTZXYRhwVWkWQmVRdkjRXgKWJ717Q7z1INS2BW/KP5k5yHOFzucqZP+qkU3/+61CsYkTsJ+5obn5ep3BbJwK8B33jh733IW3cKCQVXvIIFhCVpz5s0UShbn2DWhRQ7KN6ALRjTpEi9HgXm6bf47a2KPtSU+Y6UqYYu59vepCbeWQ2fOG1d/6b1az0Mc4tsrpH2T08G49LQuEzZPTSnwGOgchmgNHA7eH8XVigUGjXyxk50JCVa37tH3BljpKqMPzltvNg79PpSRaS6EiLlbowL9hsrkmmeOxziQbqAcBB1fxOBcy2Hk3Pps/mVNPYktUqyiXfne/dQwocEEL4cHNJ/2d0qaRa9MEbnT9AJ+IGZA+RL38YFUAH+HI16va3Yb8BJnHGnIWOb51IYE8as0ZDQ5sGlTM8NzCbSsfgv4hWRm3dGZP1y85BMcEYqdn70g4hB3EMs01PhYr/ls5jAP9y7xCWF/0WbF679PIos9dYIUDduG7dRIsfNjeteE2K07k4ZoO+uq+N/Vd1UuEMfoaLWYvbvGQuyBvlnm6m87+04Dt2RQLd0xoFtFsvzD0/OLagb6mKZnP6C9CqoRhWHbnjec47aZ3wZUBc3mF9cTlcPw69oGzKwLjnHavY+Ec6PwOG4bnME2Eqz9nas+czjaVAQrEK4mYGuJTOHAnv1fSuAlT50l7fwn7nyvgmARx0ttwZqeaaED7EX+J5KDZ3RP8iyL7D+NKNRuJQB03lp9gLMnp3maDx72hyGnNy77wBsACCC7962Ax+2N59QPGBxzrDfHGNh59nb4lcFAIHz9h3rfgrQOrK587ZyfJ2qxh7AUJmHzio85TSVnmxzqR9rYaz62qKdhk+xQeEN166eyYnT9pvtV9jaCXhsi4JSXcC84rmyAGN4hDpRbYt8RP6daDBTCqMPzu46sWnvpDl3hXpbOSBY0FjstqdwWWWKMZS9FtMJ1ZM2ztqnA117ius8TiSJmI35NzmpuMXaADzGAbtpAQlyR8gMYe0u6qNvWTcjTdZs8NicfPuJyt0w28LNhxY8iOnjITAJNBX8s953qnvX1xzvfDYrgQcTd09iir02kGhTHbzsFYo8hP4KGga9jeYbP+w3b5Zhe4ggGgbvtU4rEwlfhbkvYaTTriRqTYO6VxeNMYwPWEJSmcIaMhZJK79UkqzE675aXPOP9QJkngMzcvZwHVYkYPwGZ8mi82rBc4bGgSdl5bDMO1oXcTokdtpII9G2D+BEYMgJ9TeaNj4LtrYqso2RhIIz1CoEx4scZTxhxusSrXJJTZ+Y5djBnbYMdvIZFQW4EMLHEt3svnouOLO98tkV31jTdENFQUHf0+Q2XYX6rl4/rvNFgxxOEI+13APTyE2jL5+tDeohmURg14ZlfCm3Z96xwm1QmnjkKk91J7IsGqGuTY711ByzBhFozabf+MJDjZ0d5XY+dJTw/bBiskFzU5cDmQSZK4SBdhl0rLHRvpY8TumKC6w7WFdeqGbydLNVxOyW1lf9WcVikvTR3DBXFGmTQpH4aphCbH0rwECAVDQQd73jL8dyxO9a6XrhAl8coACAuc+padgx/bXgqbrbJXuW2ypNAGl4tHyGb5S8p68UdRj/IVeewjTJOX/4XUiGlftO9C0QLu+w2s+XMW97/+P3g7YnhIV2tqrTg7BR8Rfiu/fj0k9Xaf0APMRyC6D36P1xk2gtWIF8Lr+SC1vPXakQbn9L1CbBdohNKmakT9hWPg6oLdIX6UWi5BU9KXdUni3BNDZ+uRYAiN9pMW+3cMGuTrdcWF2pEGXFQrpdqugrp7Lda4YMV3sgFDbKQ+ummhsc0UEauukPQlS0BlLqkXSApjsSTCaR8wqUnhqnm0C1FthskJmJLqfhMKDT6VhetYRU3JOxNmWche47J6G6cABU8SBQqB3L8SjWNI2vvqt8l9Y168a340REsUsMzt3Z49RGSmr+LnxCMQ5Mbk1JHn8uI2Jn0fAEh635Lo5fbOJv840MX96bGfLyZrMO1unCNOOQhbj3i0QQJKtTcQh7EBlOb+N/0WWaIpGR4qUJPfLdc2Pyp/95wfbYnb5f/82tLrqb9DKPP92dy9ANak1/0bCouK8ZANtYtbfGjzcKNOUbj/Vk/Zf94veFOXOL0LVePDO2uAeI3NV1+zikgukZR3Lq+bO8DSChJz0qIkV/Oyd22W6plScjEB9Z2EmOhUa16WH7qKSTP2MSwu63YI/5LTjqKaZXmjbEYXHYrfZ42yVYBrQEmq0xq0ugjTpBnUcLzCKUprRGXIolP9r0OsoNKyvgsYAQ==",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "text": "{\"schema_version\":\"1.0\",\"layout\":{\"description\":\"Monday-first one-week grid, 22-28 March 2027, with weekday headers\",\"columns\":7,\"rows\":1,\"column_weekdays\":[\"monday\",\"tuesday\",\"wednesday\",\"thursday\",\"friday\",\"saturday\",\"sunday\"],\"month_labels\":[]},\"anchors\":[{\"row\":1,\"column\":1,\"day_number\":22,\"date\":\"2027-03-22\"},{\"row\":1,\"column\":2,\"day_number\":23,\"date\":\"2027-03-23\"},{\"row\":1,\"column\":3,\"day_number\":24,\"date\":\"2027-03-24\"},{\"row\":1,\"column\":4,\"day_number\":25,\"date\":\"2027-03-25\"},{\"row\":1,\"column\":5,\"day_number\":26,\"date\":\"2027-03-26\"},{\"row\":1,\"column\":6,\"day_number\":27,\"date\":\"2027-03-27\"},{\"row\":1,\"column\":7,\"day_number\":28,\"date\":\"2027-03-28\"}],\"events\":[{\"title\":\"Team offsite\",\"raw_text\":\"10-11 Team offsite\",\"start_date\":\"2027-03-23\",\"end_date\":\"2027-03-23\",\"start_time_text\":\"10-11\",\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.9,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"purple\",\"medium\":\"purple marker\",\"location_on_board\":\"row 1, Tuesday cell, top left\",\"anchors\":[{\"row\":1,\"column\":2}]},{\"title\":\"Parent teacher conf\",\"raw_text\":\"Parent teacher conf\",\"start_date\":\"2027-03-24\",\"end_date\":\"2027-03-24\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.92,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"yellow\",\"medium\":\"yellow sticky note\",\"location_on_board\":\"row 1, Wednesday cell, top\",\"anchors\":[{\"row\":1,\"column\":3}]},{\"title\":\"Plumber\",\"raw_text\":\"11:45 Plumber\",\"start_date\":\"2027-03-24\",\"end_date\":\"2027-03-24\",\"start_time_text\":\"11:45\",\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.9,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"blue\",\"medium\":\"blue marker\",\"location_on_board\":\"row 1, Wednesday cell, below the sticky note\",\"anchors\":[{\"row\":1,\"column\":3}]},{\"title\":\"Work travel\",\"raw_text\":\"Work travel\",\"start_date\":\"2027-03-26\",\"end_date\":\"2027-03-28\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.9,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"pink\",\"medium\":\"pink marker with arrow\",\"location_on_board\":\"row 1, Friday to Sunday, arrow runs to the right edge of the Sunday cell\",\"anchors\":[{\"row\":1,\"column\":5},{\"row\":1,\"column\":6},{\"row\":1,\"column\":7}]},{\"title\":\"Garage sale\",\"raw_text\":\"Garage sale\",\"start_date\":\"2027-03-27\",\"end_date\":\"2027-03-27\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.92,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"blue\",\"medium\":\"blue marker\",\"location_on_board\":\"row 1, Saturday cell, lower half\",\"anchors\":[{\"row\":1,\"column\":6}]},{\"title\":\"Soccer practice\",\"raw_text\":\"Soccer practice\",\"start_date\":\"2027-03-28\",\"end_date\":\"2027-03-28\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.92,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"yellow\",\"medium\":\"yellow sticky note\",\"location_on_board\":\"row 1, Sunday cell, top\",\"anchors\":[{\"row\":1,\"column\":7}]},{\"title\":\"Swim class\",\"raw_text\":\"Swim class\",\"start_date\":\"2027-03-28\",\"end_date\":\"2027-03-28\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.9,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"brown\",\"medium\":\"brown marker\",\"location_on_board\":\"row 1, Sunday cell, lower half\",\"anchors\":[{\"row\":1,\"column\":7}]}],\"non_event_marks\":[]}",
+    "type": "text"
+   }
+  ],
+  "diagnostics": null,
+  "id": "msg_011ChoYyLL14yc9zJBiZeqgh",
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 6509,
+   "inference_geo": "global",
+   "input_tokens": 1043,
+   "output_tokens": 2333,
+   "output_tokens_details": {
+    "thinking_tokens": 757
+   },
+   "service_tier": "batch",
+   "speed": "standard"
+  }
+ }
+}

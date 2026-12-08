@@ -1,0 +1,56 @@
+{
+ "batch": false,
+ "latency_s": 13.638,
+ "recorded_at": "2026-12-08T02:29:10+00:00",
+ "request": {
+  "effort": "high",
+  "feedback": null,
+  "image_sha256": "c0601843396119831282398284abbf17f1497dc8ce9867e7586285ac6da28f52",
+  "max_tokens": 32000,
+  "model": "claude-opus-5-5",
+  "prompt_digest": "5ffbe0a387c9",
+  "prompt_version": "extract_v1",
+  "sample": 0,
+  "schema_digest": "457460ae06a9",
+  "timezone": "America/Phoenix",
+  "today": "2027-04-14"
+ },
+ "response": {
+  "container": null,
+  "content": [
+   {
+    "signature": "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",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "text": "{\"schema_version\":\"1.0\",\"layout\":{\"description\":\"Sunday-first single-week grid, 11-17 April 2027, titled 'Week of Apr 11'\",\"columns\":7,\"rows\":1,\"column_weekdays\":[\"sunday\",\"monday\",\"tuesday\",\"wednesday\",\"thursday\",\"friday\",\"saturday\"],\"month_labels\":[\"'Week of Apr 11' above the grid, row 1\"]},\"anchors\":[{\"row\":1,\"column\":1,\"day_number\":11,\"date\":\"2027-04-11\"},{\"row\":1,\"column\":2,\"day_number\":12,\"date\":\"2027-04-12\"},{\"row\":1,\"column\":3,\"day_number\":13,\"date\":\"2027-04-13\"},{\"row\":1,\"column\":4,\"day_number\":14,\"date\":\"2027-04-14\"},{\"row\":1,\"column\":5,\"day_number\":15,\"date\":\"2027-04-15\"},{\"row\":1,\"column\":6,\"day_number\":16,\"date\":\"2027-04-16\"},{\"row\":1,\"column\":7,\"day_number\":17,\"date\":\"2027-04-17\"}],\"events\":[{\"title\":\"Library books due\",\"raw_text\":\"12-1 Library books due\",\"start_date\":\"2027-04-12\",\"end_date\":\"2027-04-12\",\"start_time_text\":\"12\",\"end_time_text\":\"1\",\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.9,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"green\",\"medium\":\"green marker\",\"location_on_board\":\"row 1, Monday cell, top\",\"anchors\":[{\"row\":1,\"column\":2}]},{\"title\":\"Brunch w/ Jo\",\"raw_text\":\"Brunch w/ Jo\",\"start_date\":\"2027-04-12\",\"end_date\":\"2027-04-12\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.92,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"blue\",\"medium\":\"blue marker\",\"location_on_board\":\"row 1, Monday cell, under the green writing\",\"anchors\":[{\"row\":1,\"column\":2}]},{\"title\":\"Garage sale\",\"raw_text\":\"10:30PM Garage sale\",\"start_date\":\"2027-04-12\",\"end_date\":\"2027-04-12\",\"start_time_text\":\"10:30PM\",\"end_time_text\":null,\"am_pm_written\":true,\"legibility\":\"clear\",\"confidence\":0.9,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"pink\",\"medium\":\"pink marker\",\"location_on_board\":\"row 1, Monday cell, under the blue writing\",\"anchors\":[{\"row\":1,\"column\":2}]},{\"title\":\"Concert\",\"raw_text\":\"Concert\",\"start_date\":\"2027-04-13\",\"end_date\":\"2027-04-13\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"uncertain\",\"confidence\":0.4,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"light gray\",\"medium\":\"faint gray marker, looks partly erased or ghosted\",\"location_on_board\":\"row 1, large faint text starting in Tuesday cell and spilling across Wednesday to the edge of Thursday\",\"anchors\":[{\"row\":1,\"column\":3},{\"row\":1,\"column\":4}]}],\"non_event_marks\":[]}",
+    "type": "text"
+   }
+  ],
+  "diagnostics": null,
+  "id": "msg_011ChoUF8nafqufSWWrvobrD",
+  "model": "claude-opus-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 6277,
+   "inference_geo": "global",
+   "input_tokens": 1129,
+   "output_tokens": 1603,
+   "output_tokens_details": {
+    "thinking_tokens": 501
+   },
+   "service_tier": "standard",
+   "speed": "standard"
+  }
+ }
+}

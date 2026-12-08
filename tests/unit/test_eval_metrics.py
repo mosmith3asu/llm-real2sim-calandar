@@ -117,3 +117,16 @@ def test_agreement() -> None:
     assert agreement(a, a) == 1.0
     assert agreement(a, [ev("A")]) == pytest.approx(2 / 3)
     assert agreement([], []) == 1.0
+
+
+def test_a_misread_clear_item_deserves_its_tag() -> None:
+    totals = Totals()
+    totals.add(
+        score_case(
+            [ev("Order Dremen Present", tag=Tag.UNCERTAIN), ev("Gym", tag=Tag.UNCERTAIN)],
+            [ev("Order Brennan Present"), ev("Gym", start_time=dt.time(18))],
+            frozenset(),
+            frozenset(),
+        )
+    )
+    assert totals.tag_calibration() == (1.0, 1.0)

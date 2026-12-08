@@ -20,6 +20,8 @@ from wbcal.rules import Tag, normalize_title
 
 MATCH_THRESHOLD = 60.0
 """Minimum title similarity (0-100) for two items on the same date to be the same event."""
+EXACT_TITLE = 90.0
+"""Below this similarity a matched title counts as misread, which makes a ``[?]`` tag deserved."""
 MOVED_THRESHOLD = 85.0
 """Minimum similarity for an unmatched pair on different dates to count as a wrong-date event."""
 
@@ -83,7 +85,8 @@ class CaseScore:
     anchor_recall: float
     anchor_precision: float
     tags: Counter[tuple[Tag, Tag]] = field(default_factory=Counter)
-    """``(expected tag, read tag)`` for matched events whose truth tag is known."""
+    """``(deserved tag, read tag)`` for matched events whose truth tag is known. A clear item
+    whose title or time was misread deserves ``[?]``."""
 
     @property
     def dates_exact(self) -> bool:
@@ -117,11 +120,15 @@ def score_case(
         p, e = predicted[i], expected[j]
         if e.title:
             titles.append(score)
+        time_right = (p.start_time, p.end_time) == (e.start_time, e.end_time)
         if e.tag is not None and p.tag is not None:
-            tags[(e.tag, p.tag)] += 1
+            # A clear board item that was misread deserves its [?]: the tag did its job.
+            misread = (bool(e.title) and score < EXACT_TITLE) or not time_right
+            deserved = Tag.UNCERTAIN if e.tag is Tag.CLEAR and misread else e.tag
+            tags[(deserved, p.tag)] += 1
         if e.start_time is not None or p.start_time is not None:
             times_total += 1
-            times_correct += (p.start_time, p.end_time) == (e.start_time, e.end_time)
+            times_correct += time_right
         spans += p.last_date == e.last_date
 
     hit = anchored & board_dates

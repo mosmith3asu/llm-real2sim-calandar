@@ -1,0 +1,56 @@
+{
+ "batch": false,
+ "latency_s": 18.627,
+ "recorded_at": "2026-12-08T02:29:28+00:00",
+ "request": {
+  "effort": "high",
+  "feedback": null,
+  "image_sha256": "b9d9035711a69679752b5d223dc91805858759b7ee9521d205bc4c53e9cdf821",
+  "max_tokens": 32000,
+  "model": "claude-opus-5-5",
+  "prompt_digest": "5ffbe0a387c9",
+  "prompt_version": "extract_v1",
+  "sample": 0,
+  "schema_digest": "457460ae06a9",
+  "timezone": "America/Phoenix",
+  "today": "2027-12-16"
+ },
+ "response": {
+  "container": null,
+  "content": [
+   {
+    "signature": "CAQSlgsKEAgUGAI4AUIIdGhpbmtpbmcSDJtOA4lywOVuyILAtRoMpDOuSkn4cVoR3btEIjBR+WXlUovfvOURTb0uYQBQYuOaOHNtCOc/gOtVkCQtDB15LFNO3owCgvMq3lghgLUqswp8+V83D62VIOtjPSd6JJNbPnVyz9eX8l3ctwMMKyejPTMEWDgXjGgX67Xkpfi+tdA5nkwebRLBc2uY0FENJXiCet5J5VOi8HK2iBvmvJmv9F4P/jxitirqLEyd7rHgA6CLOChTOQzdxf13uc+VcVBUe8jO+zl5LqbusdTDZdunViMYbtSFuCdzaa32Y2w72RpgTN0TRIaffOgqtQA/LiOg6j8oYE9OVRPXSlE1ZobR//h2Iq6kTFf5O56zkHQx8zUVpo3sYLA5tX4pthT2xHp4gaiPHZ7o07OGlnd92a1Qkz5ZBd4Vpg8becMMLUKx+sU3EFNFVIs/lXkgivfm5eDqcswmenl/fPNggPbMhSaVkvq4uPbecu4gUqCWRc4ej9fZqV3wOW84SmAG5ducWLK03QSdMOknJRUA2bMiD6ul7zua/xyMiL8ccovrW7ZqOrtVAhzIeMWwN726Rrt3DurrtdDajlMKGtvriQbfgtFO23ViJGsUfbjMd+044gLPM/sEM81plsFkB5I7nbz2rUmdEkxkX9pKvRKcbESZmx5Ot8eg/gQsrEoKE5hH1O0j3odAkGhkxGEoDWbika2i+0EZvG8PgsX7lEpR+SAUoOUx3HqT+R7TF9yS5YFvY+NXMm9Z9tsjwpM6iXrY/8rfhLgH8WzM656MFRKqhM7zO9CfNmU0PEvioQ1bJQqe9evqba+tQs8AZXhvY/uhazDLZChxHDyUCv1U0VI7OajnZwJfaEaPA+9RHC1jpu1M9pZhafokmMat40Qz4pqOGc9OTDZf91nw0T/KaoIRMoowt8h6crL8efA23XxzjcltP58+b9FHwK02aV2YaQ7sTuZ8PPSlnoKSkkNcHrGR4XL1R7h7Cw1RYnvCYdrXl4OnKzf6Qqa2ffpYh7/2/SlHlXRZ79QTRdRXZnMv2s3+1dY/nuU2QY9vvRy78ky/HlaT+P8nBMTrJJn8bvj2QI6agD1/nk8cTRbAZi8MYkHG3mcLkG9tpXBgMDRdIV5okn2VOuDMMlRCzAaK9HdmUEG8/jwdZwf5mhIaG1U4yRG3pJZ1FvLuHT0MEIco4QhHuxDzwNsVxXdqdNfLMlq03Yy+AbpgZ1DVjKKo9xDQNQ8pWj+t2zZStuDZIvM7slLamvKCGYEDeh04PcxJSbnwR3KckaTxlj4dusts9UOVTPGR5LCz08Sxiuay2kprWG8CIDMA08Z6Hyt8KyvfEL+CA9oLTrGj/NLgLtJjCA2+8iGvdxo31PlN8TrbTxuVvNfpk0EuKeOQJIZmzIlkaujfN+7ydoqpm7UnxyJGCgRH6RJgxaccU8Cw+TyzWdG7ezwFyVwSmZFfizo0UC6SVlzFZvFn/cDHLfdhSq8Rx1TA/JoWsOwZFWruUlOsY7bGwZBe3ngLjkOHNd5niF1Ojgybk5WioAhcga32UiVyCTEEx9Ah1FfahgvITLJiDJbwGseBYm+udCvd/FcOZjmHDfNvhh+O/VyvFGmE1DoEU0rgvFrAUeINFSQXH2R3h1poFbBC5RmAzksPKyQXO+Idhk2fuxMDv3TdVWWMelZDKdbJBlnjlT98H0nJKhTYVLX1E00tVeGlLHwp1KL3nt0DNahj9KG8TA/jOzcKu+rGC7UAcibHR1S9K24s+iCb4alYhQ8k1mI5LnyaWXo4dCHRciRbHu5Wqlv9ijgXM8MOjzOTio3QZ+cS3gCwM3v/G05kSrCU6qIL9QCC17gZgzXF3VsLNkT33CsNH7qDO/jNsEfHsQN8XtFRcUt+PzlUDxgB",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "text": "{\"schema_version\":\"1.0\",\"layout\":{\"description\":\"Sunday-first monthly grid for December 2027, five week rows\",\"columns\":7,\"rows\":5,\"column_weekdays\":[\"sunday\",\"monday\",\"tuesday\",\"wednesday\",\"thursday\",\"friday\",\"saturday\"],\"month_labels\":[\"December 2027 above the grid, rows 1-5\"]},\"anchors\":[{\"row\":1,\"column\":4,\"day_number\":1,\"date\":\"2027-12-01\"},{\"row\":1,\"column\":5,\"day_number\":2,\"date\":\"2027-12-02\"},{\"row\":1,\"column\":6,\"day_number\":3,\"date\":\"2027-12-03\"},{\"row\":1,\"column\":7,\"day_number\":4,\"date\":\"2027-12-04\"},{\"row\":2,\"column\":1,\"day_number\":5,\"date\":\"2027-12-05\"},{\"row\":2,\"column\":2,\"day_number\":6,\"date\":\"2027-12-06\"},{\"row\":2,\"column\":3,\"day_number\":7,\"date\":\"2027-12-07\"},{\"row\":2,\"column\":4,\"day_number\":8,\"date\":\"2027-12-08\"},{\"row\":2,\"column\":5,\"day_number\":9,\"date\":\"2027-12-09\"},{\"row\":2,\"column\":6,\"day_number\":10,\"date\":\"2027-12-10\"},{\"row\":2,\"column\":7,\"day_number\":11,\"date\":\"2027-12-11\"},{\"row\":3,\"column\":1,\"day_number\":12,\"date\":\"2027-12-12\"},{\"row\":3,\"column\":2,\"day_number\":13,\"date\":\"2027-12-13\"},{\"row\":3,\"column\":3,\"day_number\":14,\"date\":\"2027-12-14\"},{\"row\":3,\"column\":4,\"day_number\":15,\"date\":\"2027-12-15\"},{\"row\":3,\"column\":5,\"day_number\":16,\"date\":\"2027-12-16\"},{\"row\":3,\"column\":6,\"day_number\":17,\"date\":\"2027-12-17\"},{\"row\":3,\"column\":7,\"day_number\":18,\"date\":\"2027-12-18\"},{\"row\":4,\"column\":1,\"day_number\":19,\"date\":\"2027-12-19\"},{\"row\":4,\"column\":2,\"day_number\":20,\"date\":\"2027-12-20\"},{\"row\":4,\"column\":3,\"day_number\":21,\"date\":\"2027-12-21\"},{\"row\":4,\"column\":4,\"day_number\":22,\"date\":\"2027-12-22\"},{\"row\":4,\"column\":5,\"day_number\":23,\"date\":\"2027-12-23\"},{\"row\":4,\"column\":6,\"day_number\":24,\"date\":\"2027-12-24\"},{\"row\":4,\"column\":7,\"day_number\":25,\"date\":\"2027-12-25\"},{\"row\":5,\"column\":1,\"day_number\":26,\"date\":\"2027-12-26\"},{\"row\":5,\"column\":2,\"day_number\":27,\"date\":\"2027-12-27\"},{\"row\":5,\"column\":3,\"day_number\":28,\"date\":\"2027-12-28\"},{\"row\":5,\"column\":4,\"day_number\":29,\"date\":\"2027-12-29\"},{\"row\":5,\"column\":5,\"day_number\":30,\"date\":\"2027-12-30\"},{\"row\":5,\"column\":6,\"day_number\":31,\"date\":\"2027-12-31\"}],\"events\":[{\"title\":\"Call Grandpa\",\"raw_text\":\"Call Grandpa\",\"start_date\":\"2027-12-05\",\"end_date\":\"2027-12-05\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.95,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"purple\",\"medium\":\"purple marker\",\"location_on_board\":\"row 2, Sunday cell\",\"anchors\":[{\"row\":2,\"column\":1}]},{\"title\":\"Date night\",\"raw_text\":\"Date night\",\"start_date\":\"2027-12-11\",\"end_date\":\"2027-12-11\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.95,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"red\",\"medium\":\"red marker\",\"location_on_board\":\"row 2, Saturday cell\",\"anchors\":[{\"row\":2,\"column\":7}]},{\"title\":\"Book club\",\"raw_text\":\"Book club\",\"start_date\":\"2027-12-12\",\"end_date\":\"2027-12-12\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.95,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"red\",\"medium\":\"red marker\",\"location_on_board\":\"row 3, Sunday cell\",\"anchors\":[{\"row\":3,\"column\":1}]},{\"title\":\"Christmas Eve\",\"raw_text\":\"Christmas Eve\",\"start_date\":\"2027-12-24\",\"end_date\":\"2027-12-24\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.95,\"crossed_out\":false,\"is_holiday_label\":true,\"color\":\"black\",\"medium\":\"printed label\",\"location_on_board\":\"row 4, Friday cell, small printed text at bottom\",\"anchors\":[{\"row\":4,\"column\":6}]},{\"title\":\"Christmas Day\",\"raw_text\":\"Christmas Day\",\"start_date\":\"2027-12-25\",\"end_date\":\"2027-12-25\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.95,\"crossed_out\":false,\"is_holiday_label\":true,\"color\":\"black\",\"medium\":\"printed label\",\"location_on_board\":\"row 4, Saturday cell, small printed text at bottom\",\"anchors\":[{\"row\":4,\"column\":7}]},{\"title\":\"Eye exam\",\"raw_text\":\"645-7 Eye exam\",\"start_date\":\"2027-12-31\",\"end_date\":\"2027-12-31\",\"start_time_text\":\"645\",\"end_time_text\":\"7\",\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.85,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"magenta\",\"medium\":\"magenta marker\",\"location_on_board\":\"row 5, Friday cell\",\"anchors\":[{\"row\":5,\"column\":6}]},{\"title\":\"New Year's Eve\",\"raw_text\":\"New Year's Eve\",\"start_date\":\"2027-12-31\",\"end_date\":\"2027-12-31\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.95,\"crossed_out\":false,\"is_holiday_label\":true,\"color\":\"black\",\"medium\":\"printed label\",\"location_on_board\":\"row 5, Friday cell, small printed text at bottom\",\"anchors\":[{\"row\":5,\"column\":6}]}],\"non_event_marks\":[\"red smiley face drawing in row 3, Sunday cell (Dec 12)\",\"orange star drawing in row 5, Tuesday cell (Dec 28)\"]}",
+    "type": "text"
+   }
+  ],
+  "diagnostics": null,
+  "id": "msg_011ChoUG95UNVjAugsxjNntD",
+  "model": "claude-opus-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 6277,
+   "inference_geo": "global",
+   "input_tokens": 791,
+   "output_tokens": 2756,
+   "output_tokens_details": {
+    "thinking_tokens": 464
+   },
+   "service_tier": "standard",
+   "speed": "standard"
+  }
+ }
+}

@@ -1,0 +1,56 @@
+{
+ "batch": true,
+ "latency_s": 0.0,
+ "recorded_at": "2026-12-08T03:32:37+00:00",
+ "request": {
+  "effort": "medium",
+  "feedback": null,
+  "image_sha256": "9c126b943dfe8161c712fd3e1b07fead5c1ca33ea12a5f31312118950a0c1964",
+  "max_tokens": 32000,
+  "model": "claude-haiku-5-5",
+  "prompt_digest": "2ab4781d820c",
+  "prompt_version": "extract_v2",
+  "sample": 0,
+  "schema_digest": "457460ae06a9",
+  "timezone": "America/Phoenix",
+  "today": "2028-07-08"
+ },
+ "response": {
+  "container": null,
+  "content": [
+   {
+    "signature": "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",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "text": "{\"schema_version\":\"1.0\",\"layout\":{\"description\":\"Sunday-first two-week grid, 2-15 July 2028, with 'July' written above the grid\",\"columns\":7,\"rows\":2,\"column_weekdays\":[\"sunday\",\"monday\",\"tuesday\",\"wednesday\",\"thursday\",\"friday\",\"saturday\"],\"month_labels\":[\"July above the grid, rows 1-2\"]},\"anchors\":[{\"row\":1,\"column\":1,\"day_number\":2,\"date\":\"2028-07-02\"},{\"row\":1,\"column\":2,\"day_number\":3,\"date\":\"2028-07-03\"},{\"row\":1,\"column\":3,\"day_number\":4,\"date\":\"2028-07-04\"},{\"row\":1,\"column\":4,\"day_number\":5,\"date\":\"2028-07-05\"},{\"row\":1,\"column\":5,\"day_number\":6,\"date\":\"2028-07-06\"},{\"row\":1,\"column\":6,\"day_number\":7,\"date\":\"2028-07-07\"},{\"row\":1,\"column\":7,\"day_number\":8,\"date\":\"2028-07-08\"},{\"row\":2,\"column\":1,\"day_number\":9,\"date\":\"2028-07-09\"},{\"row\":2,\"column\":2,\"day_number\":10,\"date\":\"2028-07-10\"},{\"row\":2,\"column\":3,\"day_number\":11,\"date\":\"2028-07-11\"},{\"row\":2,\"column\":4,\"day_number\":12,\"date\":\"2028-07-12\"},{\"row\":2,\"column\":5,\"day_number\":13,\"date\":\"2028-07-13\"},{\"row\":2,\"column\":6,\"day_number\":14,\"date\":\"2028-07-14\"},{\"row\":2,\"column\":7,\"day_number\":15,\"date\":\"2028-07-15\"}],\"events\":[{\"title\":\"Team offsite\",\"raw_text\":\"7:15 Team offsite\",\"start_date\":\"2028-07-02\",\"end_date\":\"2028-07-02\",\"start_time_text\":\"7:15\",\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.95,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"green\",\"medium\":\"green marker\",\"location_on_board\":\"row 1, Sunday cell, top left\",\"anchors\":[{\"row\":1,\"column\":1}]},{\"title\":\"Mom's bday\",\"raw_text\":\"Mom's bday\",\"start_date\":\"2028-07-04\",\"end_date\":\"2028-07-04\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.95,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"orange\",\"medium\":\"orange marker, written inside an orange box\",\"location_on_board\":\"row 1, Tuesday cell, top\",\"anchors\":[{\"row\":1,\"column\":3}]},{\"title\":\"Concert\",\"raw_text\":\"Concert\",\"start_date\":\"2028-07-04\",\"end_date\":\"2028-07-04\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.95,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"pink\",\"medium\":\"pink sticky note\",\"location_on_board\":\"row 1, Tuesday cell, below Mom's bday\",\"anchors\":[{\"row\":1,\"column\":3}]},{\"title\":\"Haircut\",\"raw_text\":\"5-6 Haircut\",\"start_date\":\"2028-07-06\",\"end_date\":\"2028-07-06\",\"start_time_text\":\"5\",\"end_time_text\":\"6\",\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.95,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"brown\",\"medium\":\"brown marker, written inside a brown box\",\"location_on_board\":\"row 1, Thursday cell, top\",\"anchors\":[{\"row\":1,\"column\":5}]},{\"title\":\"Volunteer\",\"raw_text\":\"8:30am Volunteer\",\"start_date\":\"2028-07-08\",\"end_date\":\"2028-07-08\",\"start_time_text\":\"8:30am\",\"end_time_text\":null,\"am_pm_written\":true,\"legibility\":\"clear\",\"confidence\":0.95,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"brown\",\"medium\":\"brown marker\",\"location_on_board\":\"row 1, Saturday cell, top\",\"anchors\":[{\"row\":1,\"column\":7}]},{\"title\":\"Recycling\",\"raw_text\":\"Recycling\",\"start_date\":\"2028-07-10\",\"end_date\":\"2028-07-10\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.95,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"black\",\"medium\":\"black marker\",\"location_on_board\":\"row 2, Monday cell, top\",\"anchors\":[{\"row\":2,\"column\":2}]},{\"title\":\"Karate\",\"raw_text\":\"Karate\",\"start_date\":\"2028-07-11\",\"end_date\":\"2028-07-11\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.95,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"blue\",\"medium\":\"blue sticky note\",\"location_on_board\":\"row 2, Tuesday cell, top\",\"anchors\":[{\"row\":2,\"column\":3}]},{\"title\":\"Garage sale\",\"raw_text\":\"Garage sale\",\"start_date\":\"2028-07-15\",\"end_date\":\"2028-07-15\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.95,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"brown\",\"medium\":\"brown marker\",\"location_on_board\":\"row 2, Saturday cell, middle\",\"anchors\":[{\"row\":2,\"column\":7}]}],\"non_event_marks\":[\"pink heart outline doodle in the lower right of the Friday 7 cell, row 1\",\"faint grey erased writing trace below the Karate sticky note in the Tuesday 11 cell, row 2\"]}",
+    "type": "text"
+   }
+  ],
+  "diagnostics": null,
+  "id": "msg_011ChoYwPqXru1mBv2uLrS3V",
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 6509,
+   "inference_geo": "global",
+   "input_tokens": 1005,
+   "output_tokens": 3232,
+   "output_tokens_details": {
+    "thinking_tokens": 1245
+   },
+   "service_tier": "batch",
+   "speed": "standard"
+  }
+ }
+}

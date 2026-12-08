@@ -1,0 +1,56 @@
+{
+ "batch": true,
+ "latency_s": 0.0,
+ "recorded_at": "2026-12-08T03:32:37+00:00",
+ "request": {
+  "effort": "medium",
+  "feedback": null,
+  "image_sha256": "4477b511ae368e35f1ad405d4d1b866848af8d1940449a5264646467dddf3376",
+  "max_tokens": 32000,
+  "model": "claude-haiku-5-5",
+  "prompt_digest": "2ab4781d820c",
+  "prompt_version": "extract_v2",
+  "sample": 0,
+  "schema_digest": "457460ae06a9",
+  "timezone": "America/Phoenix",
+  "today": "2027-06-20"
+ },
+ "response": {
+  "container": null,
+  "content": [
+   {
+    "signature": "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",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "text": "{\"schema_version\":\"1.0\",\"layout\":{\"description\":\"Monday-first two-week grid of June 2027, 14-27 June\",\"columns\":7,\"rows\":2,\"column_weekdays\":[\"monday\",\"tuesday\",\"wednesday\",\"thursday\",\"friday\",\"saturday\",\"sunday\"],\"month_labels\":[\"June above the grid, rows 1-2\"]},\"anchors\":[{\"row\":1,\"column\":1,\"day_number\":14,\"date\":\"2027-06-14\"},{\"row\":1,\"column\":2,\"day_number\":15,\"date\":\"2027-06-15\"},{\"row\":1,\"column\":3,\"day_number\":16,\"date\":\"2027-06-16\"},{\"row\":1,\"column\":4,\"day_number\":17,\"date\":\"2027-06-17\"},{\"row\":1,\"column\":5,\"day_number\":18,\"date\":\"2027-06-18\"},{\"row\":1,\"column\":6,\"day_number\":19,\"date\":\"2027-06-19\"},{\"row\":1,\"column\":7,\"day_number\":20,\"date\":\"2027-06-20\"},{\"row\":2,\"column\":1,\"day_number\":21,\"date\":\"2027-06-21\"},{\"row\":2,\"column\":2,\"day_number\":22,\"date\":\"2027-06-22\"},{\"row\":2,\"column\":3,\"day_number\":23,\"date\":\"2027-06-23\"},{\"row\":2,\"column\":4,\"day_number\":24,\"date\":\"2027-06-24\"},{\"row\":2,\"column\":5,\"day_number\":25,\"date\":\"2027-06-25\"},{\"row\":2,\"column\":6,\"day_number\":26,\"date\":\"2027-06-26\"},{\"row\":2,\"column\":7,\"day_number\":27,\"date\":\"2027-06-27\"}],\"events\":[{\"title\":\"Farmers market\",\"raw_text\":\"1:30 Farmers market\",\"start_date\":\"2027-06-18\",\"end_date\":\"2027-06-18\",\"start_time_text\":\"1:30\",\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.9,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"navy blue\",\"medium\":\"blue marker\",\"location_on_board\":\"row 1, Friday cell\",\"anchors\":[{\"row\":1,\"column\":5}]},{\"title\":\"Trash day\",\"raw_text\":\"6-7am Trash day\",\"start_date\":\"2027-06-19\",\"end_date\":\"2027-06-19\",\"start_time_text\":\"6\",\"end_time_text\":\"7am\",\"am_pm_written\":true,\"legibility\":\"clear\",\"confidence\":0.9,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"pink\",\"medium\":\"pink marker\",\"location_on_board\":\"row 1, Saturday cell\",\"anchors\":[{\"row\":1,\"column\":6}]},{\"title\":\"Concert\",\"raw_text\":\"Concert\",\"start_date\":\"2027-06-27\",\"end_date\":\"2027-06-27\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.8,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"blue\",\"medium\":\"blue marker, boxed\",\"location_on_board\":\"row 2, Sunday cell, boxed in blue\",\"anchors\":[{\"row\":2,\"column\":7}]}],\"non_event_marks\":[\"green squiggle under the 17 in the row 1 Thursday cell\",\"faded grey 'Farmers market' trace in the row 2 Saturday cell, erased writing\"]}",
+    "type": "text"
+   }
+  ],
+  "diagnostics": null,
+  "id": "msg_011ChoYyLVBPYMWdUdSNHyzT",
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 6509,
+   "inference_geo": "global",
+   "input_tokens": 1175,
+   "output_tokens": 2346,
+   "output_tokens_details": {
+    "thinking_tokens": 1226
+   },
+   "service_tier": "batch",
+   "speed": "standard"
+  }
+ }
+}

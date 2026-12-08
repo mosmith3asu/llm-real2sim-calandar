@@ -17,6 +17,7 @@ Both are compared *after* the item rules, i.e. as the events that would land in 
 
 ```bash
 uv run wbcal eval                                  # replay recorded responses: free, offline
+uv run wbcal eval --require-all                    # as CI does: fail if any board has no recording
 uv run wbcal eval --record --batch --report-dir docs/evals   # record what is missing (costs money)
 uv run wbcal eval --mode fast --limit 5            # a quick look
 uv run wbcal eval --record --repeat 2 --mode fast  # read-to-read agreement
@@ -52,7 +53,7 @@ numbers.
 | All dates anchored | Boards where the anchored dates equal the dates on the board |
 | Title similarity | Mean title ratio (0-100) of matched events |
 | Time accuracy | Matched timed events with the right start and end |
-| Tag precision / recall | Whether `[?]`/`[!]` went to the items that deserved them |
+| Tag precision / recall | Whether `[?]`/`[!]` went to the items that deserved them: items the truth marks unclear, and clear items whose title (similarity < 90) or time was misread |
 | Escalated | Share of two-tier reads that went to the strong model, and why |
 | Cost / latency | Per board, at standard prices from recorded `usage` |
 | Agreement | F1 between repeated reads of the same board (`--repeat`) |

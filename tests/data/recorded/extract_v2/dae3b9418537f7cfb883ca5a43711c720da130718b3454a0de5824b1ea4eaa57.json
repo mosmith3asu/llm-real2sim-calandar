@@ -1,0 +1,56 @@
+{
+ "batch": true,
+ "latency_s": 0.0,
+ "recorded_at": "2026-12-08T03:32:37+00:00",
+ "request": {
+  "effort": "medium",
+  "feedback": null,
+  "image_sha256": "433c1089395266200748fca88693fb97243753477fa69c7c952d2ab0c53a3c4d",
+  "max_tokens": 32000,
+  "model": "claude-haiku-5-5",
+  "prompt_digest": "2ab4781d820c",
+  "prompt_version": "extract_v2",
+  "sample": 0,
+  "schema_digest": "457460ae06a9",
+  "timezone": "America/Phoenix",
+  "today": "2026-03-21"
+ },
+ "response": {
+  "container": null,
+  "content": [
+   {
+    "signature": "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",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "text": "{\"schema_version\":\"1.0\",\"layout\":{\"description\":\"Sunday-first two-week grid, 15-28 March 2026, with weekday headers across the top and no month label on the board\",\"columns\":7,\"rows\":2,\"column_weekdays\":[\"sunday\",\"monday\",\"tuesday\",\"wednesday\",\"thursday\",\"friday\",\"saturday\"],\"month_labels\":[]},\"anchors\":[{\"row\":1,\"column\":1,\"day_number\":15,\"date\":\"2026-03-15\"},{\"row\":1,\"column\":2,\"day_number\":16,\"date\":\"2026-03-16\"},{\"row\":1,\"column\":3,\"day_number\":17,\"date\":\"2026-03-17\"},{\"row\":1,\"column\":4,\"day_number\":18,\"date\":\"2026-03-18\"},{\"row\":1,\"column\":5,\"day_number\":19,\"date\":\"2026-03-19\"},{\"row\":1,\"column\":6,\"day_number\":20,\"date\":\"2026-03-20\"},{\"row\":1,\"column\":7,\"day_number\":21,\"date\":\"2026-03-21\"},{\"row\":2,\"column\":1,\"day_number\":22,\"date\":\"2026-03-22\"},{\"row\":2,\"column\":2,\"day_number\":23,\"date\":\"2026-03-23\"},{\"row\":2,\"column\":3,\"day_number\":24,\"date\":\"2026-03-24\"},{\"row\":2,\"column\":4,\"day_number\":25,\"date\":\"2026-03-25\"},{\"row\":2,\"column\":5,\"day_number\":26,\"date\":\"2026-03-26\"},{\"row\":2,\"column\":6,\"day_number\":27,\"date\":\"2026-03-27\"},{\"row\":2,\"column\":7,\"day_number\":28,\"date\":\"2026-03-28\"}],\"events\":[{\"title\":\"Library books due\",\"raw_text\":\"Library books due\",\"start_date\":\"2026-03-16\",\"end_date\":\"2026-03-16\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.95,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"blue\",\"medium\":\"blue marker\",\"location_on_board\":\"row 1, Monday cell, top\",\"anchors\":[{\"row\":1,\"column\":2}]},{\"title\":\"Recycling\",\"raw_text\":\"Recycling\",\"start_date\":\"2026-03-17\",\"end_date\":\"2026-03-17\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.95,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"black\",\"medium\":\"black marker\",\"location_on_board\":\"row 1, Tuesday cell, top\",\"anchors\":[{\"row\":1,\"column\":3}]},{\"title\":\"Parent teacher conf\",\"raw_text\":\"12:45-1 Parent teacher conf\",\"start_date\":\"2026-03-18\",\"end_date\":\"2026-03-18\",\"start_time_text\":\"12:45\",\"end_time_text\":\"1\",\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.9,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"purple\",\"medium\":\"purple marker\",\"location_on_board\":\"row 1, Wednesday cell, top\",\"anchors\":[{\"row\":1,\"column\":4}]},{\"title\":\"Garage sale\",\"raw_text\":\"Garage sale\",\"start_date\":\"2026-03-20\",\"end_date\":\"2026-03-20\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.95,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"purple\",\"medium\":\"purple marker\",\"location_on_board\":\"row 1, Friday cell, top\",\"anchors\":[{\"row\":1,\"column\":6}]},{\"title\":\"Taxes due\",\"raw_text\":\"Taxes due\",\"start_date\":\"2026-03-21\",\"end_date\":\"2026-03-21\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.95,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"pink\",\"medium\":\"pink marker\",\"location_on_board\":\"row 1, Saturday cell, top\",\"anchors\":[{\"row\":1,\"column\":7}]},{\"title\":\"Bake sale\",\"raw_text\":\"11:30-12 Bake sale\",\"start_date\":\"2026-03-23\",\"end_date\":\"2026-03-23\",\"start_time_text\":\"11:30\",\"end_time_text\":\"12\",\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.9,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"red\",\"medium\":\"red marker\",\"location_on_board\":\"row 2, Monday cell, below brown squiggle\",\"anchors\":[{\"row\":2,\"column\":2}]},{\"title\":\"Dinner w/ Sam\",\"raw_text\":\"Dinner w/ Sam\",\"start_date\":\"2026-03-26\",\"end_date\":\"2026-03-26\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.92,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"orange\",\"medium\":\"orange marker\",\"location_on_board\":\"row 2, Thursday cell, two lines, underlined\",\"anchors\":[{\"row\":2,\"column\":5}]}],\"non_event_marks\":[\"Faint grey washed-out trace of erased writing reading Paint night, spanning Monday to Tuesday in row 1 (erased writing)\",\"Brown wavy squiggle drawn above the Bake sale text in row 2 Monday cell\",\"Green outlined star in the bottom of the row 2 Friday cell\"]}",
+    "type": "text"
+   }
+  ],
+  "diagnostics": null,
+  "id": "msg_011ChoYyLJWaWWJvrm2opuSR",
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 6509,
+   "inference_geo": "global",
+   "input_tokens": 1215,
+   "output_tokens": 3053,
+   "output_tokens_details": {
+    "thinking_tokens": 1199
+   },
+   "service_tier": "batch",
+   "speed": "standard"
+  }
+ }
+}

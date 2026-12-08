@@ -1,0 +1,56 @@
+{
+ "batch": true,
+ "latency_s": 0.0,
+ "recorded_at": "2026-12-08T02:25:00+00:00",
+ "request": {
+  "effort": "medium",
+  "feedback": null,
+  "image_sha256": "4477b511ae368e35f1ad405d4d1b866848af8d1940449a5264646467dddf3376",
+  "max_tokens": 32000,
+  "model": "claude-haiku-5-5",
+  "prompt_digest": "5ffbe0a387c9",
+  "prompt_version": "extract_v1",
+  "sample": 0,
+  "schema_digest": "457460ae06a9",
+  "timezone": "America/Phoenix",
+  "today": "2027-06-20"
+ },
+ "response": {
+  "container": null,
+  "content": [
+   {
+    "signature": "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",
+    "thinking": "",
+    "type": "thinking"
+   },
+   {
+    "text": "{\"schema_version\":\"1.0\",\"layout\":{\"description\":\"Monday-first two-week grid, 14-27 June 2027\",\"columns\":7,\"rows\":2,\"column_weekdays\":[\"monday\",\"tuesday\",\"wednesday\",\"thursday\",\"friday\",\"saturday\",\"sunday\"],\"month_labels\":[\"June above the grid, rows 1-2\"]},\"anchors\":[{\"row\":1,\"column\":1,\"day_number\":14,\"date\":\"2027-06-14\"},{\"row\":1,\"column\":2,\"day_number\":15,\"date\":\"2027-06-15\"},{\"row\":1,\"column\":3,\"day_number\":16,\"date\":\"2027-06-16\"},{\"row\":1,\"column\":4,\"day_number\":17,\"date\":\"2027-06-17\"},{\"row\":1,\"column\":5,\"day_number\":18,\"date\":\"2027-06-18\"},{\"row\":1,\"column\":6,\"day_number\":19,\"date\":\"2027-06-19\"},{\"row\":1,\"column\":7,\"day_number\":20,\"date\":\"2027-06-20\"},{\"row\":2,\"column\":1,\"day_number\":21,\"date\":\"2027-06-21\"},{\"row\":2,\"column\":2,\"day_number\":22,\"date\":\"2027-06-22\"},{\"row\":2,\"column\":3,\"day_number\":23,\"date\":\"2027-06-23\"},{\"row\":2,\"column\":4,\"day_number\":24,\"date\":\"2027-06-24\"},{\"row\":2,\"column\":5,\"day_number\":25,\"date\":\"2027-06-25\"},{\"row\":2,\"column\":6,\"day_number\":26,\"date\":\"2027-06-26\"},{\"row\":2,\"column\":7,\"day_number\":27,\"date\":\"2027-06-27\"}],\"events\":[{\"title\":\"Farmers market\",\"raw_text\":\"1:30 Farmers market\",\"start_date\":\"2027-06-18\",\"end_date\":\"2027-06-18\",\"start_time_text\":\"1:30\",\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"clear\",\"confidence\":0.9,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"navy blue\",\"medium\":\"navy blue marker\",\"location_on_board\":\"row 1, Friday cell, time written above the title\",\"anchors\":[{\"row\":1,\"column\":5}]},{\"title\":\"Trash day\",\"raw_text\":\"6-7am Trash day\",\"start_date\":\"2027-06-19\",\"end_date\":\"2027-06-19\",\"start_time_text\":\"6\",\"end_time_text\":\"7am\",\"am_pm_written\":true,\"legibility\":\"clear\",\"confidence\":0.9,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"pink\",\"medium\":\"pink marker\",\"location_on_board\":\"row 1, Saturday cell, wraps onto a second line\",\"anchors\":[{\"row\":1,\"column\":6}]},{\"title\":\"Farmers market\",\"raw_text\":\"Farmers market\",\"start_date\":\"2027-06-26\",\"end_date\":\"2027-06-26\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"uncertain\",\"confidence\":0.4,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"light grey\",\"medium\":\"faded grey marker\",\"location_on_board\":\"row 2, Saturday cell, faint ghost writing running into the Sunday cell\",\"anchors\":[{\"row\":2,\"column\":6},{\"row\":2,\"column\":7}]},{\"title\":\"Concert\",\"raw_text\":\"Concert\",\"start_date\":\"2027-06-27\",\"end_date\":\"2027-06-27\",\"start_time_text\":null,\"end_time_text\":null,\"am_pm_written\":false,\"legibility\":\"uncertain\",\"confidence\":0.6,\"crossed_out\":false,\"is_holiday_label\":false,\"color\":\"blue\",\"medium\":\"blue marker, boxed\",\"location_on_board\":\"row 2, Sunday cell, boxed in blue, overlapping the grey Farmers market writing\",\"anchors\":[{\"row\":2,\"column\":7}]}],\"non_event_marks\":[\"green zigzag scribble across the Thursday 17 cell in row 1\"]}",
+    "type": "text"
+   }
+  ],
+  "diagnostics": null,
+  "id": "msg_011ChoTko5t9r4biuhpYBfx3",
+  "model": "claude-haiku-5-5",
+  "role": "assistant",
+  "stop_details": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "type": "message",
+  "usage": {
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 6277,
+   "inference_geo": "global",
+   "input_tokens": 1175,
+   "output_tokens": 2143,
+   "output_tokens_details": {
+    "thinking_tokens": 826
+   },
+   "service_tier": "batch",
+   "speed": "standard"
+  }
+ }
+}

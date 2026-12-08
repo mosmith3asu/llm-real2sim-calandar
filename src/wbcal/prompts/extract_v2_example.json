@@ -1,0 +1,251 @@
+{
+ "schema_version": "1.0",
+ "layout": {
+  "description": "Monday-first two-week grid, 9-22 March 2026",
+  "columns": 7,
+  "rows": 2,
+  "column_weekdays": [
+   "monday",
+   "tuesday",
+   "wednesday",
+   "thursday",
+   "friday",
+   "saturday",
+   "sunday"
+  ],
+  "month_labels": [
+   "MARCH above the grid, rows 1-2"
+  ]
+ },
+ "anchors": [
+  {
+   "row": 1,
+   "column": 1,
+   "day_number": 9,
+   "date": "2026-03-09"
+  },
+  {
+   "row": 1,
+   "column": 2,
+   "day_number": 10,
+   "date": "2026-03-10"
+  },
+  {
+   "row": 1,
+   "column": 3,
+   "day_number": 11,
+   "date": "2026-03-11"
+  },
+  {
+   "row": 1,
+   "column": 4,
+   "day_number": 12,
+   "date": "2026-03-12"
+  },
+  {
+   "row": 1,
+   "column": 5,
+   "day_number": 13,
+   "date": "2026-03-13"
+  },
+  {
+   "row": 1,
+   "column": 6,
+   "day_number": 14,
+   "date": "2026-03-14"
+  },
+  {
+   "row": 1,
+   "column": 7,
+   "day_number": 15,
+   "date": "2026-03-15"
+  },
+  {
+   "row": 2,
+   "column": 1,
+   "day_number": 16,
+   "date": "2026-03-16"
+  },
+  {
+   "row": 2,
+   "column": 2,
+   "day_number": 17,
+   "date": "2026-03-17"
+  },
+  {
+   "row": 2,
+   "column": 3,
+   "day_number": 18,
+   "date": "2026-03-18"
+  },
+  {
+   "row": 2,
+   "column": 4,
+   "day_number": 19,
+   "date": "2026-03-19"
+  },
+  {
+   "row": 2,
+   "column": 5,
+   "day_number": 20,
+   "date": "2026-03-20"
+  },
+  {
+   "row": 2,
+   "column": 6,
+   "day_number": 21,
+   "date": "2026-03-21"
+  },
+  {
+   "row": 2,
+   "column": 7,
+   "day_number": 22,
+   "date": "2026-03-22"
+  }
+ ],
+ "events": [
+  {
+   "title": "Dentist",
+   "raw_text": "Dentist 3:15",
+   "start_date": "2026-03-10",
+   "end_date": "2026-03-10",
+   "start_time_text": "3:15",
+   "end_time_text": null,
+   "am_pm_written": false,
+   "legibility": "clear",
+   "confidence": 0.95,
+   "crossed_out": false,
+   "is_holiday_label": false,
+   "color": "blue",
+   "medium": "blue marker",
+   "location_on_board": "row 1, Tuesday cell",
+   "anchors": [
+    {
+     "row": 1,
+     "column": 2
+    }
+   ]
+  },
+  {
+   "title": "Camping",
+   "raw_text": "Camping",
+   "start_date": "2026-03-13",
+   "end_date": "2026-03-15",
+   "start_time_text": null,
+   "end_time_text": null,
+   "am_pm_written": false,
+   "legibility": "clear",
+   "confidence": 0.9,
+   "crossed_out": false,
+   "is_holiday_label": false,
+   "color": "green",
+   "medium": "green marker",
+   "location_on_board": "row 1, bar from Friday to Sunday",
+   "anchors": [
+    {
+     "row": 1,
+     "column": 5
+    },
+    {
+     "row": 1,
+     "column": 6
+    },
+    {
+     "row": 1,
+     "column": 7
+    }
+   ]
+  },
+  {
+   "title": "Team lunch",
+   "raw_text": "Team lunch",
+   "start_date": "2026-03-18",
+   "end_date": "2026-03-18",
+   "start_time_text": null,
+   "end_time_text": null,
+   "am_pm_written": false,
+   "legibility": "clear",
+   "confidence": 0.85,
+   "crossed_out": true,
+   "is_holiday_label": false,
+   "color": "black",
+   "medium": "black marker",
+   "location_on_board": "row 2, Wednesday cell, struck through",
+   "anchors": [
+    {
+     "row": 2,
+     "column": 3
+    }
+   ]
+  },
+  {
+   "title": "Mom birthday",
+   "raw_text": "Mom bi?thday",
+   "start_date": "2026-03-19",
+   "end_date": "2026-03-19",
+   "start_time_text": null,
+   "end_time_text": null,
+   "am_pm_written": false,
+   "legibility": "uncertain",
+   "confidence": 0.55,
+   "crossed_out": false,
+   "is_holiday_label": false,
+   "color": "red",
+   "medium": "red marker",
+   "location_on_board": "row 2, Thursday cell, second word smudged",
+   "anchors": [
+    {
+     "row": 2,
+     "column": 4
+    }
+   ]
+  },
+  {
+   "title": "",
+   "raw_text": "6:30",
+   "start_date": "2026-03-19",
+   "end_date": "2026-03-19",
+   "start_time_text": "6:30",
+   "end_time_text": null,
+   "am_pm_written": false,
+   "legibility": "unreadable",
+   "confidence": 0.6,
+   "crossed_out": false,
+   "is_holiday_label": false,
+   "color": "purple",
+   "medium": "purple marker",
+   "location_on_board": "row 2, Thursday cell, under the red writing",
+   "anchors": [
+    {
+     "row": 2,
+     "column": 4
+    }
+   ]
+  },
+  {
+   "title": "St. Patrick's Day",
+   "raw_text": "St. Patrick's Day",
+   "start_date": "2026-03-17",
+   "end_date": "2026-03-17",
+   "start_time_text": null,
+   "end_time_text": null,
+   "am_pm_written": false,
+   "legibility": "clear",
+   "confidence": 0.95,
+   "crossed_out": false,
+   "is_holiday_label": true,
+   "color": "green",
+   "medium": "printed label",
+   "location_on_board": "row 2, Tuesday cell, small printed tag",
+   "anchors": [
+    {
+     "row": 2,
+     "column": 2
+    }
+   ]
+  }
+ ],
+ "non_event_marks": [
+  "drawing of a sun in the top-right corner"
+ ]
+}
