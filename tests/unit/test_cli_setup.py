@@ -235,8 +235,10 @@ def test_run_once_dry_run_prints_the_plan_and_writes_nothing(
     result = runner.invoke(app, ["run", "--once", str(photo(tmp_path)), "--dry-run"])
     assert result.exit_code == 0, result.output
     assert "Dry run" in result.output
-    assert "dry run (not applied) | 5 create" in result.output
-    assert " applied" not in result.output.replace("(not applied)", "")
+    # Only the summary line: the output can also hold the pipeline's structured log, which
+    # records the plan's outcome (on Windows CI it is mixed into the captured output).
+    (summary,) = [line for line in result.output.splitlines() if "  photo  " in line]
+    assert "  photo   dry run (not applied) | 5 create" in summary
     assert result.output.count("would create") == 5
     assert made.events == {}
     assert fake.closes >= 1, "the Google client must be closed when the run ends"
