@@ -30,6 +30,7 @@ from wbcal.extract.fakes import ScriptedTransport, fake_message
 from wbcal.extract.image import prepare_image
 from wbcal.extract.request import ClaudeRequest
 from wbcal.extract.transport import FixtureStore, RecordingTransport
+from wbcal.prompts import DEFAULT_PROMPT
 from wbcal.rules import RuleConfig
 from wbcal.synth.dataset import SyntheticTruth
 
@@ -86,7 +87,7 @@ def test_eval_replays_recordings_and_writes_a_report(
         args += ["--dataset", str(dataset)]
     result = CliRunner().invoke(app, args)
     assert result.exit_code == 0, result.output
-    reports = list(tmp_path.glob("*-tiers-extract_v1.md"))
+    reports = list(tmp_path.glob(f"*-tiers-{DEFAULT_PROMPT}.md"))
     assert len(reports) == 1
     text = reports[0].read_text(encoding="utf-8")
     assert "replayed from recordings" in text

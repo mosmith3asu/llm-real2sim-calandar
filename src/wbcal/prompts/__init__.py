@@ -13,7 +13,7 @@ from importlib import resources
 
 from wbcal.contract import WhiteboardReading
 
-DEFAULT_PROMPT = "extract_v1"
+DEFAULT_PROMPT = "extract_v2"
 EXAMPLE_SLOT = "{example}"
 
 
