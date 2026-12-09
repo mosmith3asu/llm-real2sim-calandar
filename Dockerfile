@@ -13,14 +13,25 @@ FROM debian:${DEBIAN}-slim AS base
 ARG DEBIAN
 ARG TARGETARCH
 ENV DEBIAN_FRONTEND=noninteractive
+# Raspberry Pi's apt archive (arm64 only): its old published key has a SHA-1 binding that
+# trixie's default verifier (sqv) rejects since 2026-02. So the first update uses gpgv, which
+# still checks the signatures, only to install raspberrypi-archive-keyring; everything after
+# that is verified by sqv against the keyring package's current key.
 RUN apt-get update \
- && apt-get install -y --no-install-recommends python3 python3-venv ca-certificates curl gnupg \
+ && apt-get install -y --no-install-recommends python3 python3-venv ca-certificates curl gnupg gpgv \
  && if [ "$TARGETARCH" = "arm64" ]; then \
       curl -fsSL https://archive.raspberrypi.com/debian/raspberrypi.gpg.key \
-        | gpg --dearmor -o /usr/share/keyrings/raspberrypi.gpg \
-   &&   gpg --show-keys --with-colons /usr/share/keyrings/raspberrypi.gpg | grep -q 82B129927FA3303E \
-   &&   echo "deb [signed-by=/usr/share/keyrings/raspberrypi.gpg] http://archive.raspberrypi.com/debian/ ${DEBIAN} main" \
+        | gpg --dearmor -o /tmp/raspberrypi-bootstrap.gpg \
+   &&   gpg --show-keys --with-colons /tmp/raspberrypi-bootstrap.gpg | grep -q 82B129927FA3303E \
+   &&   echo "deb [signed-by=/tmp/raspberrypi-bootstrap.gpg] http://archive.raspberrypi.com/debian/ ${DEBIAN} main" \
           > /etc/apt/sources.list.d/raspberrypi.list \
+   &&   apt-get -o APT::Key::GPGVCommand=/usr/bin/gpgv update \
+   &&   apt-get install -y --no-install-recommends raspberrypi-archive-keyring \
+   &&   keyring="$(ls /usr/share/keyrings/raspberrypi-archive-keyring.pgp /usr/share/keyrings/raspberrypi-archive-keyring.gpg 2>/dev/null | head -n1)" \
+   &&   test -n "$keyring" \
+   &&   echo "deb [signed-by=${keyring}] http://archive.raspberrypi.com/debian/ ${DEBIAN} main" \
+          > /etc/apt/sources.list.d/raspberrypi.list \
+   &&   rm /tmp/raspberrypi-bootstrap.gpg \
    &&   apt-get update \
    &&   apt-get install -y --no-install-recommends python3-picamera2; \
     fi \
