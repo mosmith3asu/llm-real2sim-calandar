@@ -246,6 +246,29 @@ def test_run_once_dry_run_prints_the_plan_and_writes_nothing(
 
 
 @pytest.mark.usefixtures("scripted_claude")
+def test_a_memory_soak_leaves_the_real_calendars_state_alone(
+    fake: FakeGoogleCalendarHttp, tmp_path: Path
+) -> None:
+    """Phase 6 rollout: a day on the in-memory calendar, then live on Google.
+
+    The soak must not record "the app wrote these events" for the Google calendar, or the live
+    run would take their absence for user deletions and never create them.
+    """
+    made = fake.add_calendar("Whiteboard")
+    board = str(photo(tmp_path))
+    env(tmp_path, WBCAL_CALENDAR_ID=made.id, WBCAL_CALENDAR_BACKEND="memory")
+    for _ in range(2):  # a restart during the soak starts from an empty calendar again
+        soak = runner.invoke(app, ["run", "--once", board])
+        assert soak.exit_code == 0, soak.output
+        assert "5 create" in soak.output
+    assert made.events == {}
+    env(tmp_path, WBCAL_CALENDAR_ID=made.id, WBCAL_CALENDAR_BACKEND="google")
+    live = runner.invoke(app, ["run", "--once", board])
+    assert live.exit_code == 0, live.output
+    assert len(made.events) == 5
+
+
+@pytest.mark.usefixtures("scripted_claude")
 def test_run_once_writes_through_mcp_to_google(
     fake: FakeGoogleCalendarHttp, tmp_path: Path
 ) -> None:

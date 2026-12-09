@@ -1,0 +1,23 @@
+# Docker alternative to scripts/install-pi.sh (docs/setup/raspberry-pi.md, "Docker").
+#   docker compose up -d          # build (or pull) and start
+#   docker compose logs -f        # follow the logs
+#   docker compose exec wbcal wbcal status
+services:
+  wbcal:
+    image: ghcr.io/mosmith3asu/llm-real2sim-calendar:latest
+    build: .
+    restart: unless-stopped
+    init: true
+    volumes:
+      - ./.env:/app/.env:ro
+      - ./secrets:/app/secrets        # token.json is refreshed in place, so not read-only
+      - wbcal-data:/app/data
+      # libcamera finds the Pi camera through udev
+      - /run/udev:/run/udev:ro
+    # The Pi camera needs its media, video and DMA-heap devices. "privileged" is the simple,
+    # reliable way to pass all of them; see the guide for a narrower list of devices.
+    privileged: true
+    environment:
+      WBCAL_FRAME_SOURCE: picamera
+volumes:
+  wbcal-data:

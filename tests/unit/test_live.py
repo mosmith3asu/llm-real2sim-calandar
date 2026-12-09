@@ -42,6 +42,7 @@ from wbcal.live import (
     read_status,
 )
 from wbcal.live.dryrun import describe_when
+from wbcal.live.service import Heartbeat, read_metrics, read_pulse
 from wbcal.pipeline import Outcome, Pipeline, PipelineConfig, sqlite_checkpointer
 from wbcal.pipeline.state import RunResult
 from wbcal.rules import ReadContext, render_reading
@@ -166,6 +167,22 @@ def test_each_detected_change_is_read_once(tmp_path: Path) -> None:
     assert len(calendar.list_events(dt.date(2026, 11, 1), dt.date(2026, 12, 1))) == 5
     status = read_status(tmp_path / "status.json")
     assert status is not None and status.state == "ok" and status.reads == 2
+
+
+def test_the_heartbeat_sees_every_frame_detection_and_reading(tmp_path: Path) -> None:
+    loop, _, _ = make_loop([FIRST, N, N, M, C, N, N, N, N])
+    loop.heartbeat = Heartbeat(
+        tmp_path / "heartbeat.json", tmp_path / "metrics.jsonl", interval=0.0
+    )
+    stats = loop.run()
+    assert (stats.frames, stats.detections, stats.reads) == (9, 2, 2)
+    pulse = read_pulse(tmp_path / "heartbeat.json")
+    assert pulse is not None and pulse.state == "ok"
+    readings = [e for e in read_metrics(tmp_path / "metrics.jsonl") if e["kind"] == "reading"]
+    assert [(e["trigger"], e["outcome"]) for e in readings] == [
+        ("change", "applied"),
+        ("change", "no_change"),
+    ]
 
 
 def test_pacing_delays_a_reading_and_the_newest_still_frame_is_read() -> None:
@@ -398,3 +415,12 @@ def test_old_checkpoints_are_deleted_and_the_state_survives(tmp_path: Path) -> N
 def test_prune_on_an_empty_database(tmp_path: Path, keep: int) -> None:
     with sqlite_checkpointer(tmp_path / "p.sqlite") as saver:
         assert prune_checkpoints(saver.conn, keep_last=keep) == 0
+
+
+def test_the_heartbeat_carries_the_health_state(tmp_path: Path) -> None:
+    loop, _, _ = make_loop([FIRST])
+    loop.heartbeat = Heartbeat(tmp_path / "heartbeat.json", None, interval=0.0)
+    for _ in range(3):
+        loop.health.failure("camera: gone")
+    loop._write_status()
+    assert loop.heartbeat.state == "down"

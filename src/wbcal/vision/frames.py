@@ -2,8 +2,8 @@
 
 Every source yields :class:`Frame` objects with a timestamp in seconds, so the change detector
 works the same on a live camera, a recorded video, a folder of photos or a synthetic scene.
-Real hardware sources (``PiCameraSource``) arrive in a later phase; ``WebcamSource`` already
-works on a laptop.
+``WebcamSource`` works on a laptop; the Raspberry Pi camera is
+:class:`wbcal.vision.picamera.PiCameraSource`.
 """
 
 from __future__ import annotations
@@ -117,7 +117,7 @@ class ImageSequenceSource:
 class WebcamSource:
     """Frames from a local webcam (OpenCV device index), with wall-clock timestamps."""
 
-    def __init__(self, device: int = 0, *, fps: float = 2.0) -> None:
+    def __init__(self, device: int = 0, *, fps: float = 2.0) -> None:  # fps: WBCAL_CAMERA_FPS
         if fps <= 0:
             msg = "fps must be positive"
             raise ValueError(msg)

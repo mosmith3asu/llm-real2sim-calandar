@@ -33,6 +33,11 @@ repos:
         # tests/unit/test_recordings_clean.py checks them for real credentials instead.
         exclude: ^(uv\.lock|tests/data/.*\.jpg|tests/data/recorded/.*\.json)$
 
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: v0.11.0.1
+    hooks:
+      - id: shellcheck
+
   # mypy runs from the project environment so it sees the real dependencies.
   - repo: local
     hooks:

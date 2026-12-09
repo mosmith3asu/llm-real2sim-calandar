@@ -7,15 +7,16 @@ to fix it. Checks never print secret values, and only ``--online`` calls a netwo
 
 from __future__ import annotations
 
+import importlib.util
 import sys
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 
 from pydantic import ValidationError
 
-from wbcal.config import CalendarBackendKind, Settings, load_settings
+from wbcal.config import CalendarBackendKind, FrameSourceKind, Settings, load_settings
 
 MIN_PYTHON = (3, 12)
 
@@ -73,6 +74,28 @@ def check_anthropic(settings: Settings) -> Check:
         Status.WARN,
         "no Claude credentials found (needed for live reads)",
         hint="Run `ant auth login`, or set ANTHROPIC_API_KEY. See docs/setup/anthropic.md.",
+    )
+
+
+def _module_installed(name: str) -> bool:
+    return importlib.util.find_spec(name) is not None
+
+
+def check_camera(
+    settings: Settings, installed: Callable[[str], bool] = _module_installed
+) -> Check | None:
+    """For the Pi camera, check picamera2 can be imported (without opening the camera)."""
+    if settings.frame_source is not FrameSourceKind.PICAMERA:
+        return None
+    if installed("picamera2"):
+        return Check("pi camera", Status.OK, "picamera2 is installed")
+    from wbcal.vision.picamera import INSTALL_HINT
+
+    return Check(
+        "pi camera",
+        Status.FAIL,
+        "WBCAL_FRAME_SOURCE=picamera but picamera2 can't be imported",
+        hint=INSTALL_HINT,
     )
 
 
@@ -211,6 +234,9 @@ def run_checks(env_file: Path | None = Path(".env"), *, online: bool = False) ->
         return checks
     checks.append(Check("settings", Status.OK, "configuration is valid"))
     checks.append(check_anthropic(settings))
+    camera = check_camera(settings)
+    if camera is not None:
+        checks.append(camera)
     checks.extend(check_google(settings))
     if online:
         checks.extend(check_google_online(settings))

@@ -235,6 +235,10 @@ Each phase ends in a PR with green CI and a short demo note in the PR descriptio
 - Measure on the Pi: detector FPS and CPU, memory, Claude calls per day, cost per day.
 - **Done when:** a week of unattended running with no missed or phantom edits, with the numbers
   in the README.
+- Built as planned ([ADR 0009](adr/0009-raspberry-pi-deployment.md)), plus: `wbcal capture`
+  (photos and recordings from the Pi camera for `calibrate` and `tune`), `wbcal health` (heartbeat
+  check, Docker `HEALTHCHECK`), `wbcal report` (the per-day numbers), a systemd watchdog, and a
+  throwaway state for the in-memory calendar so the soak can't affect the live run.
 
 ### Phase 7: Polish for the portfolio
 - README with a GIF of the board changing and the calendar updating, architecture diagram,

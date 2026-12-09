@@ -10,13 +10,15 @@ from __future__ import annotations
 from datetime import time
 from enum import StrEnum
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pydantic import Field, SecretStr, field_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 Effort = Literal["low", "medium", "high", "xhigh", "max"]
+Autofocus = Literal["once", "continuous", "off"]
+LogFormat = Literal["console", "json"]
 
 
 class Sensitivity(StrEnum):
@@ -94,6 +96,12 @@ class Settings(BaseSettings):
     board_crop: tuple[int, int, int, int] | None = Field(
         default=None, description="Fixed board crop (x, y, w, h) in pixels."
     )
+    camera_fps: float = Field(default=2.0, gt=0.0, le=30.0)
+    # NoDecode: read as "WIDTHxHEIGHT" text, not JSON (see the validator below).
+    camera_size: Annotated[tuple[int, int], NoDecode] = Field(
+        default=(2304, 1296), description="Pi camera capture size, WIDTHxHEIGHT."
+    )
+    camera_autofocus: Autofocus = "once"
 
     # ---------- Safety and cost limits ----------
     calendar_backend: CalendarBackendKind = CalendarBackendKind.GOOGLE
@@ -104,6 +112,15 @@ class Settings(BaseSettings):
     state_dir: Path = Field(
         default=Path("./data/runtime"),
         description="Local state: the cost ledger, cached readings, held plans (git-ignored).",
+    )
+
+    # ---------- Running as a service (Raspberry Pi, Docker) ----------
+    log_format: LogFormat = "console"
+    heartbeat_seconds: int = Field(default=60, ge=5)
+    notify_socket: str | None = Field(
+        default=None,
+        validation_alias="NOTIFY_SOCKET",
+        description="Set by systemd for Type=notify services (readiness and watchdog pings).",
     )
 
     # ---------- Optional ----------
@@ -156,6 +173,20 @@ class Settings(BaseSettings):
             return (x, y, w, h)
         return value
 
+    @field_validator("camera_size", mode="before")
+    @classmethod
+    def _parse_camera_size(cls, value: object) -> object:
+        if isinstance(value, str):
+            width, sep, height = value.lower().replace(" ", "").partition("x")
+            if not sep or not width.isdigit() or not height.isdigit():
+                msg = f"expected WIDTHxHEIGHT such as 2304x1296, got {value!r}"
+                raise ValueError(msg)
+            if int(width) == 0 or int(height) == 0:
+                msg = "camera width and height must be positive"
+                raise ValueError(msg)
+            return (int(width), int(height))
+        return value
+
     @property
     def budget_ledger_path(self) -> Path:
         """The JSON-lines ledger of Claude calls and their cost (spec C4)."""
@@ -175,6 +206,16 @@ class Settings(BaseSettings):
     def status_path(self) -> Path:
         """What the live loop is doing, for ``wbcal status`` (spec O1)."""
         return self.state_dir / "status.json"
+
+    @property
+    def heartbeat_path(self) -> Path:
+        """Touched every ``heartbeat_seconds`` by the live loop (``wbcal health``, Docker)."""
+        return self.state_dir / "heartbeat.json"
+
+    @property
+    def metrics_path(self) -> Path:
+        """Hourly performance samples and one line per reading, for ``wbcal report``."""
+        return self.state_dir / "metrics.jsonl"
 
     @property
     def images_dir(self) -> Path:

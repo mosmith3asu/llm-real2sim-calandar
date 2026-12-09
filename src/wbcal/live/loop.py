@@ -14,6 +14,8 @@ is sent through the sync pipeline as soon as the pacing limits allow (C3):
 - Failures are counted by :class:`~wbcal.live.health.HealthMonitor`, which shows the
   ``[!] Whiteboard sync is down`` event (O1).
 - Once a day old photos and checkpoints are deleted (O2).
+- An optional :class:`~wbcal.live.service.Heartbeat` sees every frame and reading, for
+  ``wbcal health``, the systemd watchdog and ``wbcal report`` (Phase 6).
 """
 
 from __future__ import annotations
@@ -28,6 +30,7 @@ from wbcal.budget import BudgetExceededError, BudgetLedger, CallLimitError, Purp
 from wbcal.calendar.base import CalendarError
 from wbcal.extract.image import prepare_image
 from wbcal.live.health import HealthMonitor
+from wbcal.live.service import Heartbeat
 from wbcal.live.status import LoopStatus, now_iso, write_status
 from wbcal.log import get_logger
 from wbcal.pipeline.graph import Pipeline
@@ -71,6 +74,8 @@ class LoopConfig:
 @dataclass
 class LoopStats:
     frames: int = 0
+    detections: int = 0
+    """Frames on which the change detector fired."""
     reads: int = 0
     results: list[tuple[Trigger, RunResult]] = field(default_factory=list)
 
@@ -96,6 +101,7 @@ class LiveLoop:
         status: LoopStatus | None = None,
         maintenance: Callable[[dt.datetime], None] | None = None,
         on_result: ResultHook | None = None,
+        heartbeat: Heartbeat | None = None,
     ) -> None:
         self.source_factory = source_factory
         self.detector_factory = detector_factory
@@ -109,6 +115,7 @@ class LiveLoop:
         self.status = status or LoopStatus(started_at=now_iso(clock()), calendar="")
         self.maintenance = maintenance
         self.on_result = on_result
+        self.heartbeat = heartbeat
         self.stats = LoopStats()
         self._detector: ChangeDetector | None = None
         self._queued: _Queued | None = None
@@ -147,6 +154,9 @@ class LiveLoop:
             self._detector = self.detector_factory(frame)
         decision = self._detector.update(frame)
         now = self.clock()
+        self.stats.detections += decision.fire
+        if self.heartbeat is not None:
+            self.heartbeat.frame(now, detected=decision.fire)
         self._maintain(now)
         if decision.fire:
             # A change replaces any queued reading: the new photo shows everything.
@@ -205,6 +215,8 @@ class LiveLoop:
         self.status.reads += 1
         if self.on_result is not None:
             self.on_result(queued.trigger, result)
+        if self.heartbeat is not None:
+            self.heartbeat.reading(now, queued.trigger.value, result)
         if result.outcome is Outcome.FAILED:
             self._failed(queued, now, f"reading failed: {result.error or 'unknown error'}")
             return
@@ -257,5 +269,7 @@ class LiveLoop:
             self.status.state = "failing"
         else:
             self.status.state = "ok"
+        if self.heartbeat is not None:
+            self.heartbeat.state = self.status.state
         if self.status_path is not None:
             write_status(self.status_path, self.status)
