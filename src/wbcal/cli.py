@@ -167,7 +167,7 @@ SourceOption = Annotated[
     str,
     typer.Option(
         "--source",
-        help="Video file, folder of photos, scenario .yaml, or webcam[:N].",
+        help="Video file, folder of photos, scenario .yaml, webcam[:N] or picamera[:N].",
     ),
 ]
 

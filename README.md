@@ -6,11 +6,12 @@ and a deterministic diff engine updates Google Calendar.
 
 [![CI](https://github.com/mosmith3asu/llm-real2sim-calendar/actions/workflows/ci.yml/badge.svg)](https://github.com/mosmith3asu/llm-real2sim-calendar/actions/workflows/ci.yml)
 
-> **Status:** Phases 0-5 are in place: foundations, the contract and diff engine, synthetic
+> **Status:** Phases 0-6 are in place: foundations, the contract and diff engine, synthetic
 > boards and change detection, the two-tier Claude extractor with its eval harness, the
-> LangGraph pipeline with the calendar MCP server, and the real Google Calendar connection with
-> guided setup and the live loop. Raspberry Pi deployment (Phase 6) is next. See the
-> [implementation plan](docs/implementation-plan.md).
+> LangGraph pipeline with the calendar MCP server, the real Google Calendar connection with
+> guided setup and the live loop, and Raspberry Pi deployment (camera, systemd service, Docker
+> image). The week-long run on a Pi is under way; its numbers go in
+> [On a Raspberry Pi](#on-a-raspberry-pi). See the [implementation plan](docs/implementation-plan.md).
 
 ```mermaid
 flowchart LR
@@ -76,6 +77,25 @@ Setup guides:
 [Google Calendar](docs/setup/google-calendar.md) ·
 [Calendar MCP server](docs/setup/mcp.md) ·
 [Raspberry Pi](docs/setup/raspberry-pi.md)
+
+## On a Raspberry Pi
+
+A Pi with a camera module runs the sync as a systemd service that restarts itself, waits for
+the clock after a reboot, and pings a watchdog; a multi-arch Docker image is the alternative.
+
+```bash
+./scripts/install-pi.sh --from ~/wbcal-setup   # .env and secrets/ copied from your PC
+.venv/bin/wbcal report --days 7                # per-day FPS, CPU, memory, calls and cost
+```
+
+Full guide: [Raspberry Pi setup](docs/setup/raspberry-pi.md).
+
+Measured over a week of unattended running (Raspberry Pi model, camera and dates to be filled
+in from `wbcal report --days 7`):
+
+| Detector FPS | CPU (% of one core) | Memory | Claude calls/day | Cost/day | Missed / phantom edits |
+|---:|---:|---:|---:|---:|---:|
+| _pending_ | _pending_ | _pending_ | _pending_ | _pending_ | _pending_ |
 
 ## Docs
 

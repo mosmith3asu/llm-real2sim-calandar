@@ -396,19 +396,27 @@ def _init_google(
 
 @contextmanager
 def _checkpointer(settings: Settings, dry_run: bool) -> Iterator[BaseCheckpointSaver[Any]]:
-    """The real checkpoint file, or for a dry run a throwaway copy of it."""
+    """The real checkpoint file; for a dry run a throwaway copy of it; for the in-memory
+    calendar a throwaway empty one.
+
+    The in-memory calendar starts empty in every process, so its "what the app last wrote"
+    (S3) must not outlive the process, and must never mix with a real calendar's: a soak test
+    with ``WBCAL_CALENDAR_BACKEND=memory`` would otherwise make the later live run think the
+    user deleted everything it "wrote" (Phase 6 rollout).
+    """
     import shutil
     import tempfile
 
     from wbcal.pipeline import sqlite_checkpointer
 
-    if not dry_run:
+    memory = settings.calendar_backend is CalendarBackendKind.MEMORY
+    if not dry_run and not memory:
         with sqlite_checkpointer(settings.checkpoint_path) as saver:
             yield saver
         return
     with tempfile.TemporaryDirectory(prefix="wbcal-dry-run-") as tmp:
         copy = Path(tmp) / "pipeline.sqlite"
-        if settings.checkpoint_path.is_file():
+        if not memory and settings.checkpoint_path.is_file():
             shutil.copyfile(settings.checkpoint_path, copy)
         with sqlite_checkpointer(copy) as saver:
             yield saver
@@ -427,7 +435,8 @@ def run(
         str | None,
         typer.Option(
             "--source",
-            help="Override the camera: video file, photo folder, scenario .yaml or webcam[:N].",
+            help="Override the camera: video file, photo folder, scenario .yaml, webcam[:N] or "
+            "picamera[:N].",
         ),
     ] = None,
     once: Annotated[
@@ -452,8 +461,8 @@ def run(
     from wbcal.cli import _client
     from wbcal.log import configure_logging
 
-    configure_logging()
     settings, client = _client(env_file)
+    configure_logging(json=settings.log_format == "json")
     try:
         backend: CalendarBackend = open_backend(settings)
     except CalendarError as exc:
@@ -498,10 +507,11 @@ def _run(
         prune_checkpoints,
         prune_images,
     )
+    from wbcal.live.service import Heartbeat, SystemdNotifier
     from wbcal.live.status import now_iso
     from wbcal.pipeline import Pipeline, PipelineConfig, tracing_callbacks
     from wbcal.rules import RuleConfig
-    from wbcal.sources import open_source, source_from_settings
+    from wbcal.sources import CameraOptions, open_source, source_from_settings
     from wbcal.vision.board import resolve_region
     from wbcal.vision.detector import ChangeDetector, params_from_settings
     from wbcal.vision.frames import Frame, FrameSource, FrameSourceError
@@ -536,7 +546,11 @@ def _run(
         images_dir=settings.images_dir,
         history_path=None if dry_run else settings.history_path,
     )
-    label = settings.calendar_id or settings.calendar_backend.value
+    label = (
+        settings.calendar_backend.value
+        if settings.calendar_backend is CalendarBackendKind.MEMORY
+        else settings.calendar_id or settings.calendar_backend.value
+    )
     if dry_run:
         typer.echo("Dry run: reading the board and the calendar; nothing will be written.")
     with ExitStack() as stack:
@@ -566,8 +580,8 @@ def _run(
 
         def make_source() -> FrameSource:
             if source is not None:
-                return open_source(source)
-            return source_from_settings(settings.frame_source, settings.frame_source_arg)
+                return open_source(source, camera=CameraOptions.from_settings(settings))
+            return source_from_settings(settings)
 
         params = params_from_settings(settings)
 
@@ -580,6 +594,12 @@ def _run(
             if conn is not None and not dry_run:
                 prune_checkpoints(conn)
 
+        heartbeat = Heartbeat(
+            None if dry_run else settings.heartbeat_path,
+            None if dry_run else settings.metrics_path,
+            interval=settings.heartbeat_seconds,
+            notifier=SystemdNotifier(settings.notify_socket),
+        )
         loop = LiveLoop(
             make_source,
             make_detector,
@@ -596,8 +616,10 @@ def _run(
             status=LoopStatus(started_at=now_iso(clock()), calendar=label, dry_run=dry_run),
             maintenance=maintenance,
             on_result=lambda trigger, result: _print_result(trigger.value, result, dry),
+            heartbeat=heartbeat,
         )
         typer.echo(f"Watching the board; syncing to {label}. Ctrl+C stops.")
+        heartbeat.ready(label)
         try:
             stats = loop.run(max_reads=max_reads)
         except KeyboardInterrupt:
@@ -605,6 +627,8 @@ def _run(
             return
         except FrameSourceError as exc:  # pragma: no cover - the loop handles camera errors
             raise _fail(str(exc)) from exc
+        finally:
+            heartbeat.stopping()
     typer.echo(f"Done: {stats.frames} frames, {stats.reads} readings.")
 
 
@@ -662,6 +686,129 @@ def status(env_file: EnvFileOption = Path(".env")) -> None:
                        f"${entry.get('cost_usd', 0):.4f}")  # fmt: skip
 
 
+# ---------------------------------------------------------------------------- service
+
+
+def health(
+    max_age: Annotated[
+        int,
+        typer.Option(
+            "--max-age",
+            min=1,
+            help="Seconds without a heartbeat before the sync counts as stuck. A reading that "
+            "escalates can take a few minutes, so keep this well above WBCAL_HEARTBEAT_SECONDS.",
+        ),
+    ] = 900,
+    env_file: EnvFileOption = Path(".env"),
+) -> None:
+    """Exit 0 if `wbcal run` is alive and not down, 1 otherwise (Docker HEALTHCHECK, scripts)."""
+    from wbcal.live.service import heartbeat_age, read_pulse
+
+    settings = load_settings(env_file)
+    now = dt.datetime.now(settings.tz)
+    age = heartbeat_age(settings.heartbeat_path, now)
+    pulse = read_pulse(settings.heartbeat_path)
+    if age is None or pulse is None:
+        raise _fail(f"unhealthy: no heartbeat at {settings.heartbeat_path} (is `wbcal run` up?)")
+    seconds = int(age.total_seconds())
+    detail = (
+        f"heartbeat {seconds}s ago, {pulse.fps} fps, CPU {pulse.cpu_percent}%, "
+        f"{pulse.rss_mb} MB, state {pulse.state}"
+    )
+    if seconds > max_age:
+        raise _fail(f"unhealthy: {detail} (older than {max_age}s)")
+    if pulse.state == "down":
+        raise _fail(f"unhealthy: {detail}; see `wbcal status`")
+    typer.echo(f"healthy: {detail}")
+
+
+def report(
+    days: Annotated[int, typer.Option("--days", min=1, help="How many days, ending today.")] = 7,
+    readings: Annotated[
+        bool, typer.Option("--readings", help="Also list every reading and what it changed.")
+    ] = False,
+    env_file: EnvFileOption = Path(".env"),
+) -> None:
+    """Per-day numbers from this machine: FPS, CPU, memory, detections, Claude calls and cost."""
+    from wbcal.budget import BudgetLedger, Limits
+    from wbcal.live.report import daily_stats, format_readings, format_table
+    from wbcal.live.service import read_metrics
+
+    settings = load_settings(env_file)
+    tz = settings.tz
+    last = dt.datetime.now(tz).date()
+    first = last - dt.timedelta(days=days - 1)
+    metrics = list(read_metrics(settings.metrics_path))
+    ledger = BudgetLedger(settings.budget_ledger_path, Limits(settings.monthly_budget_usd))
+    if not metrics:
+        typer.echo(f"No metrics yet at {settings.metrics_path}; samples are written hourly.")
+    typer.echo(format_table(daily_stats(metrics, ledger.entries, tz, first=first, last=last)))
+    if readings:
+        typer.echo("")
+        typer.echo(format_readings(metrics, tz, first))
+
+
+def capture(
+    out: Annotated[
+        Path,
+        typer.Argument(help="A .jpg/.png for one photo, or a folder when --seconds is given."),
+    ],
+    source: Annotated[
+        str | None,
+        typer.Option("--source", help="Camera to use; default WBCAL_FRAME_SOURCE (picamera[:N])."),
+    ] = None,
+    seconds: Annotated[
+        float | None,
+        typer.Option(
+            "--seconds", min=1, help="Record this long into the folder OUT, for `wbcal tune`."
+        ),
+    ] = None,
+    warmup: Annotated[
+        int, typer.Option("--warmup", min=0, help="Frames to skip while exposure settles.")
+    ] = 3,
+    env_file: EnvFileOption = Path(".env"),
+) -> None:
+    """Take a photo (for `wbcal calibrate`) or a recording (for `wbcal tune`) from the camera."""
+    import cv2
+
+    from wbcal.sources import CameraOptions, open_source, source_from_settings
+    from wbcal.vision.frames import FrameSourceError
+
+    settings = load_settings(env_file)
+    src = (
+        open_source(source, camera=CameraOptions.from_settings(settings))
+        if source is not None
+        else source_from_settings(settings)
+    )
+    if seconds is not None:
+        out.mkdir(parents=True, exist_ok=True)
+    written = 0
+    try:
+        for frame in src.frames():
+            if frame.index < warmup:
+                continue
+            if seconds is None:
+                if not cv2.imwrite(str(out), frame.image):
+                    raise _fail(f"could not write {out} (use a .jpg or .png name)")
+                typer.echo(f"Photo written to {out}. Next: wbcal calibrate {out} --out preview.jpg")
+                return
+            cv2.imwrite(str(out / f"{written:06d}.jpg"), frame.image)
+            written += 1
+            if frame.timestamp >= seconds:
+                break
+    except FrameSourceError as exc:
+        raise _fail(str(exc)) from exc
+    except KeyboardInterrupt:
+        typer.echo("\nStopped early.")
+    if seconds is None:
+        raise _fail("the camera returned no frames")
+    interval = 1.0 / settings.camera_fps
+    typer.echo(
+        f"Wrote {written} frames to {out}. Next: wbcal tune --source {out} "
+        f"--interval {interval:g} --edits <seconds when you finished each edit>"
+    )
+
+
 def register(app: typer.Typer) -> None:
     """Add the setup and live commands to the main ``wbcal`` app."""
     app.add_typer(auth_app, name="auth")
@@ -669,3 +816,6 @@ def register(app: typer.Typer) -> None:
     app.command()(init)
     app.command()(run)
     app.command()(status)
+    app.command()(health)
+    app.command()(report)
+    app.command()(capture)

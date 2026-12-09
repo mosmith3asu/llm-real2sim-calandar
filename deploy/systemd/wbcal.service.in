@@ -1,0 +1,49 @@
+# systemd unit for the whiteboard calendar sync. scripts/install-pi.sh fills in the @...@
+# values and installs it as /etc/systemd/system/wbcal.service. See docs/setup/raspberry-pi.md.
+[Unit]
+Description=Whiteboard calendar sync (wbcal)
+Documentation=https://github.com/mosmith3asu/llm-real2sim-calendar/blob/main/docs/setup/raspberry-pi.md
+# The Pi has no clock battery: wait for the network and for NTP to set the date, or the first
+# reading would be aligned to the wrong day.
+Wants=network-online.target time-sync.target
+After=network-online.target time-sync.target
+# Keep retrying forever; a camera or network outage should never leave the service stopped.
+StartLimitIntervalSec=0
+
+[Service]
+Type=notify
+NotifyAccess=main
+User=@USER@
+Group=@GROUP@
+SupplementaryGroups=video
+WorkingDirectory=@WORKDIR@
+Environment=PYTHONUNBUFFERED=1
+Environment=WBCAL_LOG_FORMAT=json
+ExecStart=@WORKDIR@/.venv/bin/wbcal run
+Restart=always
+RestartSec=30
+# Start-up opens Google and the MCP server before it reports READY.
+TimeoutStartSec=300
+TimeoutStopSec=30
+# The loop pings the watchdog with each heartbeat (WBCAL_HEARTBEAT_SECONDS). A reading can
+# take minutes (escalation, SDK retries), so only a loop silent for this long is restarted.
+WatchdogSec=@WATCHDOG@
+# Logs go to journald: journalctl -u wbcal -f
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=wbcal
+
+# Hardening: the app only needs its own folder, the camera and the network.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=read-only
+ReadWritePaths=@WORKDIR@
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target
