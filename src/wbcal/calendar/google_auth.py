@@ -142,7 +142,13 @@ def load_credentials(settings: Settings, *, refresh: bool = True) -> Credentials
             msg = "the saved Google sign-in can't be renewed. Run `wbcal auth google --force`."
             raise GoogleAuthError(msg)
         try:
-            creds.refresh(Request())  # type: ignore[no-untyped-call]
+            request = Request()
+            try:
+                creds.refresh(request)  # type: ignore[no-untyped-call]
+            finally:
+                # The request owns a requests.Session that is otherwise left open, and Python
+                # warns about its socket at exit.
+                request.session.close()
         except RefreshError as exc:
             msg = (
                 f"Google refused to renew the sign-in ({exc.args[0] if exc.args else exc}). "

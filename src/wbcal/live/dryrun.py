@@ -22,9 +22,21 @@ class PlannedWrite:
     fields: EventFields
 
     def describe(self) -> str:
-        f = self.fields
-        when = f.start.strftime("%Y-%m-%d %H:%M") if not f.all_day else f"{f.start} (all day)"
-        return f"{self.action:<6}  {when}  {f.title}"
+        return f"{self.action:<6}  {describe_when(self.fields)}  {self.fields.title}"
+
+
+def describe_when(fields: EventFields) -> str:
+    """``2026-12-25 (all day)``, ``2026-12-25 to 2026-12-27 (all day)`` or
+    ``2026-11-06 19:00-20:00`` (the end shown, so a dry run shows how long each event is)."""
+    if fields.all_day:
+        last = fields.end - dt.timedelta(days=1)  # all-day ends are exclusive
+        if last > fields.start:
+            return f"{fields.start} to {last} (all day)"
+        return f"{fields.start} (all day)"
+    start = fields.start.strftime("%Y-%m-%d %H:%M")
+    if fields.end.strftime("%Y-%m-%d") == fields.start.strftime("%Y-%m-%d"):
+        return f"{start}-{fields.end:%H:%M}"
+    return f"{start} to {fields.end:%Y-%m-%d %H:%M}"
 
 
 class DryRunCalendar:

@@ -161,22 +161,22 @@ def calendars_create(
     from wbcal.calendar.base import CalendarError
 
     settings = _google_settings(env_file)
-    calendars = _calendars(settings)
-    if settings.calendar_id and not force:
+    with _calendars(settings) as calendars:
+        if settings.calendar_id and not force:
+            try:
+                current = calendars.get(settings.calendar_id)
+            except CalendarError:
+                current = None
+            if current is not None:
+                raise _fail(
+                    f"{CALENDAR_ID_KEY} already points at {current.name!r}. "
+                    "Use --force to create another calendar anyway."
+                )
+        description = "Synced from a whiteboard calendar by wbcal. Events you add here are kept."
         try:
-            current = calendars.get(settings.calendar_id)
-        except CalendarError:
-            current = None
-        if current is not None:
-            raise _fail(
-                f"{CALENDAR_ID_KEY} already points at {current.name!r}. "
-                "Use --force to create another calendar anyway."
-            )
-    description = "Synced from a whiteboard calendar by wbcal. Events you add here are kept."
-    try:
-        created = calendars.create(name.strip(), settings.timezone, description)
-    except CalendarError as exc:
-        raise _fail(str(exc)) from exc
+            created = calendars.create(name.strip(), settings.timezone, description)
+        except CalendarError as exc:
+            raise _fail(str(exc)) from exc
     typer.echo(f"Created calendar {created.name!r} ({settings.timezone}).")
     typer.echo(f"  ID: {created.id}")
     _save_calendar_id(env_file, created.id)
@@ -192,27 +192,29 @@ def calendars_use(
     from wbcal.calendar.base import CalendarError
 
     settings = _google_settings(env_file)
-    calendars = _calendars(settings)
-    looks_like_id = "@" in name_or_id or name_or_id == "primary"
-    try:
-        if looks_like_id:
-            chosen = calendars.get(name_or_id)
-        else:
-            if settings.google_scope_mode is GoogleScopeMode.APP_CREATED:
-                raise _fail(
-                    "finding a calendar by name needs WBCAL_GOOGLE_SCOPE_MODE=owned (the default "
-                    "scope can't list your calendars). Pass the calendar ID instead, or use "
-                    f"`wbcal calendars create`. See {GUIDE}, step 5."
-                )
-            matches = calendars.find(name_or_id)
-            if not matches:
-                raise _fail(f"no calendar named {name_or_id!r}. See `wbcal calendars list`.")
-            if len(matches) > 1:
-                ids = ", ".join(m.id for m in matches)
-                raise _fail(f"{len(matches)} calendars are named {name_or_id!r}; pass an ID: {ids}")
-            chosen = matches[0]
-    except CalendarError as exc:
-        raise _fail(str(exc)) from exc
+    with _calendars(settings) as calendars:
+        looks_like_id = "@" in name_or_id or name_or_id == "primary"
+        try:
+            if looks_like_id:
+                chosen = calendars.get(name_or_id)
+            else:
+                if settings.google_scope_mode is GoogleScopeMode.APP_CREATED:
+                    raise _fail(
+                        "finding a calendar by name needs WBCAL_GOOGLE_SCOPE_MODE=owned (the "
+                        "default scope can't list your calendars). Pass the calendar ID "
+                        f"instead, or use `wbcal calendars create`. See {GUIDE}, step 5."
+                    )
+                matches = calendars.find(name_or_id)
+                if not matches:
+                    raise _fail(f"no calendar named {name_or_id!r}. See `wbcal calendars list`.")
+                if len(matches) > 1:
+                    ids = ", ".join(m.id for m in matches)
+                    raise _fail(
+                        f"{len(matches)} calendars are named {name_or_id!r}; pass an ID: {ids}"
+                    )
+                chosen = matches[0]
+        except CalendarError as exc:
+            raise _fail(str(exc)) from exc
     if chosen.writable is False:
         raise _fail(
             f"you are {chosen.access_role!r} on {chosen.name!r}, not its owner; the app can only "
@@ -233,22 +235,24 @@ def calendars_list(env_file: EnvFileOption = Path(".env")) -> None:
     from wbcal.calendar.base import CalendarError
 
     settings = _google_settings(env_file)
-    calendars = _calendars(settings)
-    try:
-        if settings.google_scope_mode is GoogleScopeMode.APP_CREATED:
-            typer.echo(
-                "With the default scope the app can't see your other calendars, only the ones "
-                "it created. Set WBCAL_GOOGLE_SCOPE_MODE=owned to pick an existing calendar."
-            )
-            if settings.calendar_id:
-                info = calendars.get(settings.calendar_id)
-                typer.echo(f"* {info.name}  ({info.id})  [configured]")
-            else:
-                typer.echo('No calendar configured yet: run `wbcal calendars create "Whiteboard"`.')
-            return
-        listed = calendars.list_all()
-    except CalendarError as exc:
-        raise _fail(str(exc)) from exc
+    with _calendars(settings) as calendars:
+        try:
+            if settings.google_scope_mode is GoogleScopeMode.APP_CREATED:
+                typer.echo(
+                    "With the default scope the app can't see your other calendars, only the ones "
+                    "it created. Set WBCAL_GOOGLE_SCOPE_MODE=owned to pick an existing calendar."
+                )
+                if settings.calendar_id:
+                    info = calendars.get(settings.calendar_id)
+                    typer.echo(f"* {info.name}  ({info.id})  [configured]")
+                else:
+                    typer.echo(
+                        'No calendar configured yet: run `wbcal calendars create "Whiteboard"`.'
+                    )
+                return
+            listed = calendars.list_all()
+        except CalendarError as exc:
+            raise _fail(str(exc)) from exc
     for info in sorted(listed, key=lambda c: (not c.primary, c.name.casefold())):
         mark = "*" if info.id == settings.calendar_id else " "
         notes = [info.access_role or "?"]
@@ -412,7 +416,7 @@ def _checkpointer(settings: Settings, dry_run: bool) -> Iterator[BaseCheckpointS
 
 def _print_result(trigger: str, result: RunResult, dry: DryRunCalendar | None) -> None:
     stamp = dt.datetime.now().strftime("%H:%M:%S")
-    typer.echo(f"{stamp}  {trigger:<7} {result.summary()}")
+    typer.echo(f"{stamp}  {trigger:<7} {result.summary(dry_run=dry is not None)}")
     if dry is not None:
         for write in dry.take_writes():
             typer.echo(f"           would {write.describe()}")
@@ -443,11 +447,45 @@ def run(
     env_file: EnvFileOption = Path(".env"),
 ) -> None:
     """Watch the board and keep the calendar in sync (calls Claude, which costs money)."""
-    from wbcal.budget import BudgetLedger, Limits, Purpose
     from wbcal.calendar.base import CalendarError
     from wbcal.calendar.factory import open_backend
-    from wbcal.calendar.mcp_client import mcp_calendar
     from wbcal.cli import _client
+    from wbcal.log import configure_logging
+
+    configure_logging()
+    settings, client = _client(env_file)
+    try:
+        backend: CalendarBackend = open_backend(settings)
+    except CalendarError as exc:
+        raise _fail(str(exc), code=2) from exc
+    with _closing_backend(backend):
+        _run(settings, client, backend, source, once, dry_run, direct, max_reads)
+
+
+@contextmanager
+def _closing_backend(backend: CalendarBackend) -> Iterator[CalendarBackend]:
+    """Close the backend's network connections when the block ends, however it ends."""
+    from wbcal.calendar.factory import close_backend
+
+    try:
+        yield backend
+    finally:
+        close_backend(backend)
+
+
+def _run(
+    settings: Settings,
+    client: Any,
+    backend: CalendarBackend,
+    source: str | None,
+    once: Path | None,
+    dry_run: bool,
+    direct: bool,
+    max_reads: int | None,
+) -> None:
+    from wbcal.budget import BudgetLedger, Limits, Purpose
+    from wbcal.calendar.base import CalendarError
+    from wbcal.calendar.mcp_client import mcp_calendar
     from wbcal.extract import ClaudeExtractor, ExtractorConfig, TierMode
     from wbcal.extract.image import prepare_image
     from wbcal.extract.transport import SDKTransport
@@ -461,7 +499,6 @@ def run(
         prune_images,
     )
     from wbcal.live.status import now_iso
-    from wbcal.log import configure_logging
     from wbcal.pipeline import Pipeline, PipelineConfig, tracing_callbacks
     from wbcal.rules import RuleConfig
     from wbcal.sources import open_source, source_from_settings
@@ -469,17 +506,11 @@ def run(
     from wbcal.vision.detector import ChangeDetector, params_from_settings
     from wbcal.vision.frames import Frame, FrameSource, FrameSourceError
 
-    configure_logging()
-    settings, client = _client(env_file)
     tz = settings.tz
 
     def clock() -> dt.datetime:
         return dt.datetime.now(tz)
 
-    try:
-        backend: CalendarBackend = open_backend(settings)
-    except CalendarError as exc:
-        raise _fail(str(exc), code=2) from exc
     dry = DryRunCalendar(backend) if dry_run else None
     calendar: CalendarBackend = dry if dry is not None else backend
     ledger = BudgetLedger(

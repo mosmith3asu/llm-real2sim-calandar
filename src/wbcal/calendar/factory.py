@@ -25,8 +25,22 @@ def google_service(settings: Settings) -> Any:
     return build_service(credentials)
 
 
+def close_backend(backend: object) -> None:
+    """Release a backend's network connections, if it holds any. Safe to call twice.
+
+    :class:`CalendarBackend` has no ``close`` (the in-memory backend and test fakes hold
+    nothing), so this calls one only where a backend has it.
+    """
+    close = getattr(backend, "close", None)
+    if callable(close):
+        close()
+
+
 def open_backend(settings: Settings) -> CalendarBackend:
-    """The backend for the configured calendar. Makes no API call until it is used."""
+    """The backend for the configured calendar. Makes no API call until it is used.
+
+    Pass it to :func:`close_backend` when done, so the Google client's connections are closed.
+    """
     if settings.calendar_backend is CalendarBackendKind.MEMORY:
         return InMemoryCalendarBackend()
     from wbcal.calendar.google import GoogleCalendarBackend

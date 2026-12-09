@@ -23,7 +23,12 @@ import pytest
 from tests.factories import all_day, timed
 from tests.unit import test_calendar_backend as contract
 from wbcal.calendar import OWNER_PROP, CalendarBackend, EventNotFoundError
-from wbcal.calendar.google import GoogleCalendarBackend, GoogleCalendars, build_service
+from wbcal.calendar.google import (
+    GoogleCalendarBackend,
+    GoogleCalendars,
+    build_service,
+    close_service,
+)
 from wbcal.calendar.google_auth import GoogleAuthError, load_credentials
 from wbcal.config import GoogleScopeMode, Settings
 
@@ -54,12 +59,17 @@ def live() -> Iterator[tuple[Any, str, str]]:
         service = build_service(load_credentials(settings))
     except GoogleAuthError as exc:
         pytest.skip(f"not signed in to Google: {exc}")
-    calendars = GoogleCalendars(service)
-    created = calendars.create(f"wbcal-test-{uuid.uuid4().hex[:8]}", settings.timezone)
+    # Closing the client at the end matters: httplib2 leaves its HTTPS connection open, and
+    # pytest reports the unclosed ssl.SSLSocket as an error at teardown.
     try:
-        yield service, created.id, settings.timezone
+        calendars = GoogleCalendars(service)
+        created = calendars.create(f"wbcal-test-{uuid.uuid4().hex[:8]}", settings.timezone)
+        try:
+            yield service, created.id, settings.timezone
+        finally:
+            calendars.delete(created.id)
     finally:
-        calendars.delete(created.id)
+        close_service(service)
 
 
 @pytest.fixture

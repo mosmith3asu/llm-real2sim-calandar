@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+import requests
 from google.auth.exceptions import RefreshError
 from google.oauth2.credentials import Credentials
 
@@ -94,6 +95,25 @@ def test_an_expired_token_is_refreshed_and_saved(monkeypatch: pytest.MonkeyPatch
     creds = load_credentials(settings)
     assert creds.token == "fresh"
     assert json.loads(settings.google_token_file.read_text())["token"] == "fresh"
+
+
+def test_a_refresh_closes_its_http_session(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Regression: the refresh's requests.Session was left open (unclosed SSLSocket warning)."""
+    settings = load_settings(env_file=None)
+    write_token(settings.google_token_file, APP, expired=True)
+    used: list[Any] = []
+
+    def refresh(self: Credentials, request: Any) -> None:
+        used.append(request)
+        self.token = "fresh"
+        self.expiry = (dt.datetime.now(dt.UTC) + dt.timedelta(hours=1)).replace(tzinfo=None)
+
+    monkeypatch.setattr(Credentials, "refresh", refresh)
+    closed: list[bool] = []
+    monkeypatch.setattr(requests.Session, "close", lambda self: closed.append(True))
+    load_credentials(settings)
+    assert len(used) == 1
+    assert closed == [True]
 
 
 def test_a_revoked_token_explains_the_testing_mode_expiry(monkeypatch: pytest.MonkeyPatch) -> None:

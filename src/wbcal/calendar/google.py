@@ -23,7 +23,8 @@ import datetime as dt
 import json
 from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any, Protocol
+from types import TracebackType
+from typing import TYPE_CHECKING, Any, Protocol, Self
 
 import httplib2
 from google.auth.exceptions import RefreshError, TransportError
@@ -70,7 +71,9 @@ def build_service(credentials: Credentials | None = None, http: Any = None) -> A
     """A Calendar API v3 client from the discovery document bundled with the library.
 
     Pass ``credentials`` for real use, or ``http`` (an ``httplib2.Http``-like object) for tests.
-    Building it makes no network call.
+    Building it makes no network call. httplib2 keeps its HTTPS connections open until told
+    otherwise, so close the client with :func:`close_service` (or close the backend that owns it)
+    when done; otherwise Python warns about an unclosed ``ssl.SSLSocket`` when it exits.
     """
     return build(
         "calendar",
@@ -80,6 +83,34 @@ def build_service(credentials: Credentials | None = None, http: Any = None) -> A
         cache_discovery=False,
         static_discovery=True,
     )
+
+
+def close_service(service: Any) -> None:
+    """Close the HTTP connections of a client from :func:`build_service`. Safe to call twice."""
+    close = getattr(service, "close", None)
+    if callable(close):
+        close()
+
+
+class _Closing:
+    """Context-manager support for objects that hold a Calendar API client."""
+
+    _service: Any
+
+    def close(self) -> None:
+        """Close the client's HTTP connections. The object can't make API calls afterwards."""
+        close_service(self._service)
+
+    def __enter__(self) -> Self:
+        return self
+
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        tb: TracebackType | None,
+    ) -> None:
+        self.close()
 
 
 # ---------------------------------------------------------------------------- errors and retry
@@ -266,8 +297,11 @@ def from_item(item: Mapping[str, Any], tz: dt.tzinfo) -> CalendarEvent | None:
 # ---------------------------------------------------------------------------- the backend
 
 
-class GoogleCalendarBackend:
-    """``CalendarBackend`` for one Google calendar."""
+class GoogleCalendarBackend(_Closing):
+    """``CalendarBackend`` for one Google calendar.
+
+    It closes the API client it was given on :meth:`close` (or at the end of a ``with`` block).
+    """
 
     def __init__(
         self,
@@ -282,6 +316,7 @@ class GoogleCalendarBackend:
         if not calendar_id:
             msg = "no calendar ID: set WBCAL_CALENDAR_ID (see `wbcal calendars --help`)"
             raise CalendarError(msg)
+        self._service = service
         self._events = service.events()
         self.calendar_id = calendar_id
         self.tz_name = tz_name
@@ -391,7 +426,7 @@ class CalendarInfo:
         return self.access_role == "owner"
 
 
-class GoogleCalendars:
+class GoogleCalendars(_Closing):
     """Find, create and check calendars (``wbcal calendars``).
 
     With the default ``calendar.app.created`` scope Google lets the app create calendars and
