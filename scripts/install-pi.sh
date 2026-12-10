@@ -10,7 +10,8 @@
 #
 # Needs Raspberry Pi OS (64-bit) based on Debian 13 "trixie" or newer: the app needs Python
 # 3.12+, and picamera2 comes from apt built for the system Python, so the venv uses it with
-# --system-site-packages (ADR 0009). See docs/setup/raspberry-pi.md.
+# --system-site-packages (ADR 0009). Works with a Pi camera module or a USB webcam
+# (WBCAL_FRAME_SOURCE=picamera or webcam in .env). See docs/setup/raspberry-pi.md.
 set -euo pipefail
 
 WORKDIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -84,9 +85,9 @@ fi
 echo "    service user: ${SERVICE_USER}, folder: ${WORKDIR}"
 
 # ---------------------------------------------------------------- packages
-say "Installing system packages (picamera2 comes from apt, not PyPI)"
+say "Installing system packages (picamera2 comes from apt, not PyPI; v4l-utils lists USB webcams)"
 run sudo apt-get update
-run sudo apt-get install -y --no-install-recommends python3-picamera2 python3-venv git curl ca-certificates
+run sudo apt-get install -y --no-install-recommends python3-picamera2 v4l-utils python3-venv git curl ca-certificates
 
 if ! command -v uv >/dev/null && [[ ! -x "$HOME/.local/bin/uv" ]]; then
   say "Installing uv"
@@ -123,9 +124,30 @@ if [[ -n "$FROM" ]]; then
   fi
 fi
 run mkdir -p "$WORKDIR/data/runtime"
-if [[ -f "$WORKDIR/.env" ]] && ! grep -q '^WBCAL_FRAME_SOURCE=picamera' "$WORKDIR/.env"; then
-  echo "    note: .env does not set WBCAL_FRAME_SOURCE=picamera; the service will use what it says"
+
+# ---------------------------------------------------------------- camera
+say "Checking the camera"
+FRAME_SOURCE="webcam"   # the app's default
+if [[ -f "$WORKDIR/.env" ]]; then
+  FRAME_SOURCE="$(sed -n "s/^WBCAL_FRAME_SOURCE=[[:space:]]*[\"']\{0,1\}\([a-z]*\).*/\1/p" "$WORKDIR/.env" | tail -n 1)"
+  FRAME_SOURCE="${FRAME_SOURCE:-webcam}"
 fi
+case "$FRAME_SOURCE" in
+  picamera) echo "    camera: Pi camera module (WBCAL_FRAME_SOURCE=picamera)" ;;
+  webcam)
+    echo "    camera: USB webcam (WBCAL_FRAME_SOURCE=webcam)"
+    if compgen -G "/dev/video*" >/dev/null; then
+      echo "    video devices:" /dev/video*
+      if [[ -d /dev/v4l/by-id ]]; then
+        echo "    stable paths (usable as WBCAL_FRAME_SOURCE_ARG):"
+        for link in /dev/v4l/by-id/*; do echo "      $link"; done
+      fi
+    else
+      echo "    warning: no /dev/video* devices; plug the webcam in (check with: v4l2-ctl --list-devices)"
+    fi
+    ;;
+  *) echo "    note: WBCAL_FRAME_SOURCE=${FRAME_SOURCE} in .env; the service will use it" ;;
+esac
 
 # ---------------------------------------------------------------- camera access
 if ! id -nG "$SERVICE_USER" | grep -qw video; then

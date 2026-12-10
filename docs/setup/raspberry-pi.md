@@ -11,9 +11,17 @@ built this way is in [ADR 0009](../adr/0009-raspberry-pi-deployment.md).
 ## 1. Hardware
 
 - Raspberry Pi 4 or 5 (2 GB RAM is plenty), a good power supply and a 16 GB+ SD card.
-- An official camera module. **Camera Module 3** is recommended: its autofocus is run once at
-  start-up and then held still, so the board stays sharp without the lens hunting when someone
-  walks past (`WBCAL_CAMERA_AUTOFOCUS`). Fixed-focus modules (v2, HQ) work too.
+- A camera, either of these:
+  - **A USB webcam** (`WBCAL_FRAME_SOURCE=webcam`). Any UVC webcam that does 1080p works; the
+    app asks for 1920x1080 in MJPG, which keeps 1080p at full speed over USB (uncompressed,
+    many webcams manage only 5 fps at that size, or refuse it). A 720p-only webcam works, but
+    small handwriting across a big board reads less reliably. Autofocus webcams are focused
+    once at start-up and then held, like the Camera Module 3. Plug it into a USB port directly,
+    not through an unpowered hub.
+  - **An official camera module** (`WBCAL_FRAME_SOURCE=picamera`). **Camera Module 3** is
+    recommended: its autofocus is run once at start-up and then held still, so the board stays
+    sharp without the lens hunting when someone walks past (`WBCAL_CAMERA_AUTOFOCUS`).
+    Fixed-focus modules (v2, HQ) work too.
 - A mount that sees the whole board, square on if you can. Nothing is attached to the board.
 
 ## 2. Operating system
@@ -26,8 +34,19 @@ has 3.11 and won't work.
 Then check the camera:
 
 ```bash
-rpicam-hello --list-cameras     # should list your camera module
+# USB webcam (v4l2-ctl is in v4l-utils, which install-pi.sh installs)
+sudo apt install -y v4l-utils
+v4l2-ctl --list-devices                         # your webcam and its /dev/video* devices
+v4l2-ctl -d /dev/video0 --list-formats-ext      # should list MJPG with 1920x1080
+
+# Pi camera module
+rpicam-hello --list-cameras                     # should list your camera module
 ```
+
+A USB webcam usually shows two devices, such as `/dev/video0` and `/dev/video1`; the first is
+the one with pictures. The numbers can change when other USB devices are plugged in, so for a
+setup that survives reboots use the webcam's stable path from `ls /dev/v4l/by-id/` (the one
+ending in `-video-index0`) as `WBCAL_FRAME_SOURCE_ARG`.
 
 ## 3. Install
 
@@ -39,13 +58,15 @@ git clone https://github.com/mosmith3asu/llm-real2sim-calendar && cd llm-real2si
 
 `install-pi.sh` (run it as your user, not with `sudo`; it asks for `sudo` itself):
 
-1. installs `python3-picamera2` from apt (it can't come from PyPI) and `uv`,
+1. installs `python3-picamera2` (for a camera module; it can't come from PyPI), `v4l-utils`
+   (to list USB webcams) and `uv`,
 2. creates `.venv` with the system Python and `--system-site-packages`, so the app sees
    picamera2, and installs the locked dependencies into it,
 3. installs and enables `wbcal.service`, makes the service wait for the network and for the
    clock to be set by NTP (the Pi has no clock battery), and keeps logs across reboots
    (capped at 200 MB),
-4. starts the service if a `.env` is present.
+4. shows which camera `.env` picks and, for a webcam, the `/dev/video*` devices it sees,
+5. starts the service if a `.env` is present.
 
 Run `./scripts/install-pi.sh --dry-run` to see every step without changing anything. Rerun the
 script after `git pull` to update. `--uninstall` removes the service and keeps your data.
@@ -71,10 +92,22 @@ Change these lines in the Pi's `.env`:
 
 ```ini
 ANTHROPIC_API_KEY=sk-ant-...        # the service can't see environment variables from your PC
+WBCAL_CALENDAR_BACKEND=memory       # for the first day (step 6); "google" after that
+
+# USB webcam
+WBCAL_FRAME_SOURCE=webcam
+WBCAL_FRAME_SOURCE_ARG=0            # or /dev/v4l/by-id/usb-...-video-index0
+WBCAL_CAMERA_SIZE=                  # blank: 1920x1080 for a webcam
+WBCAL_CAMERA_FOURCC=MJPG
+
+# or a Pi camera module
 WBCAL_FRAME_SOURCE=picamera
 WBCAL_FRAME_SOURCE_ARG=0
-WBCAL_CALENDAR_BACKEND=memory       # for the first day (step 6); "google" after that
+WBCAL_CAMERA_SIZE=                  # blank: 2304x1296 for the Pi camera
 ```
+
+Keep one of the two camera blocks. If your `.env` came from an older `.env.example`, it may
+say `WBCAL_CAMERA_SIZE=2304x1296`, which is the Camera Module 3's size: clear it for a webcam.
 
 `.env` is readable only by you (`install-pi.sh` sets mode 600). Run `.venv/bin/wbcal doctor`
 to check everything; with `WBCAL_CALENDAR_BACKEND=google`, add `--online` to test Google too.
@@ -93,11 +126,13 @@ copy the token, or sign in on the Pi through an SSH port forward
 ## 5. Point the camera
 
 ```bash
-.venv/bin/wbcal capture board.jpg                       # one photo from the Pi camera
+.venv/bin/wbcal capture board.jpg                       # one photo from the camera
 .venv/bin/wbcal calibrate board.jpg --out preview.jpg   # where the board is
 ```
 
-Copy `preview.jpg` to your PC to look at it. If the board isn't found, set `WBCAL_BOARD_CROP`
+Copy `board.jpg` and `preview.jpg` to your PC to look at them. With a webcam, `capture` logs
+`camera_opened` with the size the webcam really gives; if it is less than you asked for, it
+also logs `camera_size_adjusted` (see [Troubleshooting](#troubleshooting)). If the board isn't found, set `WBCAL_BOARD_CROP`
 as `calibrate` explains. To pick a sensitivity, record a few minutes in which you make two or
 three small edits, noting the second you finish each one, then compare the presets (free, no
 Claude calls):
@@ -156,8 +191,8 @@ CPU % is the share of one core. Paste the table for the week-long run into the R
 ## Docker
 
 A multi-arch image (amd64 and arm64) runs the same thing in a container. On a Pi it includes
-picamera2 from Raspberry Pi's apt archive. From the repository folder, with `.env` and
-`secrets/` in place:
+picamera2 from Raspberry Pi's apt archive, and a USB webcam works through OpenCV. From the
+repository folder, with `.env` and `secrets/` in place:
 
 ```bash
 docker compose up -d --build      # or pull the published image once a release is tagged
@@ -166,10 +201,15 @@ docker compose exec wbcal wbcal status
 docker compose exec wbcal wbcal report --days 7
 ```
 
-`compose.yaml` runs the container `privileged` with `/run/udev` mounted, which is the simple,
-reliable way to give libcamera every device it needs. For a narrower setup, replace
-`privileged: true` with `devices:` entries for `/dev/media*`, `/dev/video*` and `/dev/dma_heap`
-(the exact names depend on the Pi model; `ls /dev/media* /dev/video* /dev/dma_heap`). Docker
+`compose.yaml` takes the camera from `WBCAL_FRAME_SOURCE` in `.env` (the Pi camera if it is not
+set) and runs the container `privileged` with `/run/udev` mounted, which is the simple,
+reliable way to give the camera every device it needs. For a narrower setup, replace
+`privileged: true` with `devices:` entries: for a USB webcam only its device
+(`- /dev/video0:/dev/video0`); for a camera module `/dev/media*`, `/dev/video*` and
+`/dev/dma_heap` (the exact names depend on the Pi model; `ls /dev/media* /dev/video* /dev/dma_heap`).
+Devices are passed when the container starts, so restart it after replugging a webcam. In the
+container, give the webcam as a number (`WBCAL_FRAME_SOURCE_ARG=0`): the `/dev/v4l/by-id/` paths
+exist only on the Pi itself. Docker
 restarts the container if it exits, and marks it unhealthy when `wbcal health` fails (no
 heartbeat for 15 minutes, or the sync is down), but plain Docker doesn't restart an unhealthy
 container; the systemd install does.
@@ -179,6 +219,10 @@ container; the systemd install does.
 | Symptom | Fix |
 |---|---|
 | `picamera2 is not available` | `sudo apt install python3-picamera2`, then rerun `install-pi.sh` (it rebuilds the venv with `--system-site-packages`). |
+| `cannot open webcam 0` | The webcam isn't at `/dev/video0`. `v4l2-ctl --list-devices` and `wbcal doctor` show where it is; set `WBCAL_FRAME_SOURCE_ARG` to that number or to its `/dev/v4l/by-id/...-video-index0` path. Unplug and replug it, and check `dmesg` for USB errors. |
+| `camera_size_adjusted` in the logs (webcam) | The webcam doesn't do the requested size and gave the nearest one. `v4l2-ctl -d /dev/video0 --list-formats-ext` lists its sizes under MJPG; set `WBCAL_CAMERA_SIZE` to the largest one. Under 1280x720, small writing will be hard to read. |
+| `camera_fourcc_unsupported` (webcam) | The webcam has no MJPG. Set `WBCAL_CAMERA_FOURCC=auto`; at 1080p it may then be slow, which is fine at 2 frames a second as long as frames arrive. |
+| Webcam photos blurry | The webcam's autofocus didn't settle in the 2 s at start-up. Try `WBCAL_CAMERA_AUTOFOCUS=continuous`, or `off` with a fixed-focus webcam. |
 | `cannot open Pi camera 0` / "Device or resource busy" | Another program has the camera (stop `rpicam-*` apps). Check the ribbon cable and `rpicam-hello --list-cameras`. |
 | `Python 3.11 is too old` from `install-pi.sh` | Reflash with the trixie-based Raspberry Pi OS. |
 | Dates one day off after a reboot | The clock wasn't set yet. `timedatectl` should say "System clock synchronized: yes"; the service waits for it. |

@@ -2,13 +2,12 @@
 
 Every source yields :class:`Frame` objects with a timestamp in seconds, so the change detector
 works the same on a live camera, a recorded video, a folder of photos or a synthetic scene.
-``WebcamSource`` works on a laptop; the Raspberry Pi camera is
-:class:`wbcal.vision.picamera.PiCameraSource`.
+Live cameras are :class:`wbcal.vision.webcam.WebcamSource` (USB and laptop webcams, also on a
+Raspberry Pi) and :class:`wbcal.vision.picamera.PiCameraSource` (the Pi camera module).
 """
 
 from __future__ import annotations
 
-import time
 from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
@@ -112,40 +111,6 @@ class ImageSequenceSource:
                 timestamp=index * self.interval,
                 index=index,
             )
-
-
-class WebcamSource:
-    """Frames from a local webcam (OpenCV device index), with wall-clock timestamps."""
-
-    def __init__(self, device: int = 0, *, fps: float = 2.0) -> None:  # fps: WBCAL_CAMERA_FPS
-        if fps <= 0:
-            msg = "fps must be positive"
-            raise ValueError(msg)
-        self.device = device
-        self.fps = fps
-
-    def frames(self) -> Iterator[Frame]:  # pragma: no cover - needs a camera
-        cap = cv2.VideoCapture(self.device)
-        try:
-            if not cap.isOpened():
-                msg = f"cannot open webcam {self.device}"
-                raise FrameSourceError(msg)
-            start = time.monotonic()
-            index = 0
-            while True:
-                ok, image = cap.read()
-                if not ok:
-                    msg = f"webcam {self.device} stopped returning frames"
-                    raise FrameSourceError(msg)
-                yield Frame(
-                    image=np.asarray(image, dtype=np.uint8),
-                    timestamp=time.monotonic() - start,
-                    index=index,
-                )
-                index += 1
-                time.sleep(1.0 / self.fps)
-        finally:
-            cap.release()
 
 
 def read_image(path: Path) -> ImageArray:

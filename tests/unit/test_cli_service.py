@@ -148,7 +148,7 @@ def test_capture_reports_camera_errors(tmp_path: Path) -> None:
 
 def test_doctor_checks_picamera2_only_for_the_pi_camera() -> None:
     settings = load_settings(env_file=None)
-    assert check_camera(settings) is None
+    assert check_camera(settings, platform="darwin") is None
     pi = settings.model_copy(update={"frame_source": FrameSourceKind.PICAMERA})
     missing = check_camera(pi, installed=lambda name: False)
     assert missing is not None and missing.status is Status.FAIL
@@ -218,7 +218,8 @@ def test_install_script_dry_run_changes_nothing(tmp_path: Path) -> None:
     assert done.returncode == 0, done.stderr
     out = done.stdout
     for expected in (
-        "apt-get install -y --no-install-recommends python3-picamera2",
+        "apt-get install -y --no-install-recommends python3-picamera2 v4l-utils",
+        "==> Checking the camera",
         "venv --python /usr/bin/python3 --system-site-packages",
         "UV_PYTHON_PREFERENCE=only-system",
         "sync --locked --no-dev",

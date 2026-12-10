@@ -11,9 +11,14 @@ from wbcal.vision.frames import (
     FrameSource,
     ImageSequenceSource,
     VideoFileSource,
-    WebcamSource,
 )
 from wbcal.vision.picamera import PiCameraSource
+from wbcal.vision.webcam import WebcamSource
+
+PICAMERA_SIZE = (2304, 1296)
+"""Camera Module 3's full-view binned mode."""
+WEBCAM_SIZE = (1920, 1080)
+"""1080p: what most USB webcams deliver at full rate with MJPG."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -21,8 +26,11 @@ class CameraOptions:
     """How live cameras are driven (``WBCAL_CAMERA_*``)."""
 
     fps: float = 2.0
-    size: tuple[int, int] = (2304, 1296)
+    size: tuple[int, int] | None = None
+    """``None``: each camera's default (``PICAMERA_SIZE`` or ``WEBCAM_SIZE``)."""
     autofocus: Autofocus = "once"
+    fourcc: str | None = "MJPG"
+    """Webcam pixel format; ``None`` keeps the camera's default."""
 
     @classmethod
     def from_settings(cls, settings: Settings) -> CameraOptions:
@@ -30,14 +38,33 @@ class CameraOptions:
             fps=settings.camera_fps,
             size=settings.camera_size,
             autofocus=settings.camera_autofocus,
+            fourcc=None if settings.camera_fourcc == "auto" else settings.camera_fourcc,
         )
 
 
+def webcam_device(arg: str) -> int | str:
+    """``"1"`` is camera number 1; anything else (``/dev/v4l/by-id/...``) is a device path."""
+    text = arg.strip()
+    if not text:
+        return 0
+    return int(text) if text.isdigit() else text
+
+
 def _camera(kind: str, index: str, camera: CameraOptions) -> FrameSource:
-    number = int(index or "0")
     if kind == "picamera":
-        return PiCameraSource(number, size=camera.size, fps=camera.fps, autofocus=camera.autofocus)
-    return WebcamSource(number, fps=camera.fps)
+        return PiCameraSource(
+            int(index or "0"),
+            size=camera.size or PICAMERA_SIZE,
+            fps=camera.fps,
+            autofocus=camera.autofocus,
+        )
+    return WebcamSource(
+        webcam_device(index),
+        fps=camera.fps,
+        size=camera.size or WEBCAM_SIZE,
+        fourcc=camera.fourcc,
+        autofocus=camera.autofocus,
+    )
 
 
 def open_source(
@@ -51,7 +78,7 @@ def open_source(
 
     - ``scene.yaml``: a synthetic scenario (see ``tests/data/scenarios``)
     - a folder: photos in name order, ``interval`` seconds apart
-    - ``webcam`` or ``webcam:N``: a local camera
+    - ``webcam``, ``webcam:N`` or ``webcam:/dev/...``: a USB or laptop webcam
     - ``picamera`` or ``picamera:N``: a Raspberry Pi camera module
     - anything else: a video file
     """

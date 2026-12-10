@@ -14,7 +14,8 @@ uv run wbcal tune --source tests/data/scenarios/two_edits.yaml  # calls vs. miss
 ```
 
 `--source` takes a video file, a folder of photos (`--interval` seconds apart), a scenario
-`.yaml`, or `webcam[:N]`.
+`.yaml`, `webcam[:N]` (also `webcam:/dev/...`, see
+[Raspberry Pi setup](setup/raspberry-pi.md)), or `picamera[:N]`.
 
 `wbcal detect` prints one line per frame (`--changes-only` for fewer) and, with `--out`, writes
 a debug video with three panels: the frame with the board outlined, the rectified board crop,

@@ -13,9 +13,9 @@ from wbcal.vision.frames import (
     FrameSourceError,
     ImageSequenceSource,
     VideoFileSource,
-    WebcamSource,
     read_image,
 )
+from wbcal.vision.webcam import WebcamSource
 
 REPO = Path(__file__).resolve().parents[2]
 

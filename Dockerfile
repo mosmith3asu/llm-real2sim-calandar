@@ -5,7 +5,8 @@
 # The base is Debian 13 "trixie" with its own Python 3.13, the same as Raspberry Pi OS, because
 # picamera2 and the libcamera bindings come from Raspberry Pi's apt archive built for that
 # Python. On arm64 they are installed and the venv sees them (--system-site-packages); on amd64
-# there is no Pi camera, so use WBCAL_FRAME_SOURCE=webcam, video or images.
+# there is no Pi camera, so use WBCAL_FRAME_SOURCE=webcam, video or images. A USB webcam
+# (WBCAL_FRAME_SOURCE=webcam) works on both through OpenCV's V4L2 support.
 
 ARG DEBIAN=trixie
 

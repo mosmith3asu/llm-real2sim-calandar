@@ -14,10 +14,16 @@ services:
       - wbcal-data:/app/data
       # libcamera finds the Pi camera through udev
       - /run/udev:/run/udev:ro
-    # The Pi camera needs its media, video and DMA-heap devices. "privileged" is the simple,
-    # reliable way to pass all of them; see the guide for a narrower list of devices.
+    # "privileged" passes every device: the Pi camera's media, video and DMA-heap devices, or a
+    # USB webcam's /dev/video*. For a USB webcam alone, replace it with only that device:
+    #   devices:
+    #     - /dev/video0:/dev/video0
+    # Devices are passed when the container starts: after replugging a camera, restart it.
     privileged: true
     environment:
-      WBCAL_FRAME_SOURCE: picamera
+      # The camera comes from .env (compose reads it for ${...} too): webcam for a USB webcam,
+      # picamera for a Pi camera module. Without a setting, the Pi camera. In the container a
+      # webcam is a number (WBCAL_FRAME_SOURCE_ARG=0): /dev/v4l/by-id paths are not passed in.
+      WBCAL_FRAME_SOURCE: ${WBCAL_FRAME_SOURCE:-picamera}
 volumes:
   wbcal-data:
