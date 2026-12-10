@@ -69,6 +69,8 @@ class Extraction:
     from_cache: bool = False
     fast_rendered: RenderedReading | None = field(default=None, compare=False)
     """The fast tier's reading when it was replaced by an escalation (for evals)."""
+    fast_reading: WhiteboardReading | None = field(default=None, compare=False)
+    """The fast tier's raw reading when it was replaced by an escalation (``--show-tiers``)."""
 
     @property
     def alignment(self) -> AlignmentReport:

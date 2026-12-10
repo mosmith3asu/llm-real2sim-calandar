@@ -103,6 +103,7 @@ in from `wbcal report --days 7`):
 - [Implementation plan](docs/implementation-plan.md)
 - [How the board is read (flowchart)](docs/extraction.md)
 - [Computer vision and synthetic boards](docs/vision.md)
+- [Recording the technical demo video](docs/demo-video.md) (`wbcal demo`)
 - [Tooling research](docs/research/tooling.md)
 - [Architecture decisions](docs/adr/)
 - [Working rules](CLAUDE.md) and [contributing](CONTRIBUTING.md)

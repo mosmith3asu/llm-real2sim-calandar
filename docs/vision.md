@@ -18,7 +18,9 @@ uv run wbcal tune --source tests/data/scenarios/two_edits.yaml  # calls vs. miss
 
 `wbcal detect` prints one line per frame (`--changes-only` for fewer) and, with `--out`, writes
 a debug video with three panels: the frame with the board outlined, the rectified board crop,
-and the change mask in red, plus the verdict.
+and the change mask in red, plus the verdict (`--panel-height` sets the panel size). `--csv`
+writes every frame's numbers and `--plot` a chart of changed area against the read threshold,
+with each read marked.
 
 ```
       t=   76.0s  settling   changed= 0.28%  motion= 0.00%  occluded= 0.00%  still=  0.5s
