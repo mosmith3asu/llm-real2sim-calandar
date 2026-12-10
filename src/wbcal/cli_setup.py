@@ -453,6 +453,12 @@ def run(
     max_reads: Annotated[
         int | None, typer.Option("--max-reads", min=1, help="Stop after this many readings.")
     ] = None,
+    interval: Annotated[
+        float,
+        typer.Option(
+            "--interval", min=0.01, help="Seconds between photos when --source is a folder."
+        ),
+    ] = 1.0,
     env_file: EnvFileOption = Path(".env"),
 ) -> None:
     """Watch the board and keep the calendar in sync (calls Claude, which costs money)."""
@@ -468,7 +474,7 @@ def run(
     except CalendarError as exc:
         raise _fail(str(exc), code=2) from exc
     with _closing_backend(backend):
-        _run(settings, client, backend, source, once, dry_run, direct, max_reads)
+        _run(settings, client, backend, source, once, dry_run, direct, max_reads, interval)
 
 
 @contextmanager
@@ -491,6 +497,7 @@ def _run(
     dry_run: bool,
     direct: bool,
     max_reads: int | None,
+    interval: float = 1.0,
 ) -> None:
     from wbcal.budget import BudgetLedger, Limits, Purpose
     from wbcal.calendar.base import CalendarError
@@ -539,6 +546,7 @@ def _run(
         ledger=ledger,
         purpose=Purpose.LIVE,
         mode=TierMode.TIERED,
+        trace_dir=settings.readings_dir if settings.save_readings else None,
     )
     config = PipelineConfig(
         rules=rules,
@@ -580,7 +588,9 @@ def _run(
 
         def make_source() -> FrameSource:
             if source is not None:
-                return open_source(source, camera=CameraOptions.from_settings(settings))
+                return open_source(
+                    source, interval=interval, camera=CameraOptions.from_settings(settings)
+                )
             return source_from_settings(settings)
 
         params = params_from_settings(settings)
@@ -590,6 +600,7 @@ def _run(
 
         def maintenance(now: dt.datetime) -> None:
             prune_images(settings.images_dir, settings.keep_images_days, now)
+            prune_images(settings.readings_dir, settings.keep_images_days, now)
             conn = getattr(saver, "conn", None)
             if conn is not None and not dry_run:
                 prune_checkpoints(conn)

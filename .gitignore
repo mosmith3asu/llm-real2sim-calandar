@@ -34,3 +34,6 @@ evals/runs/
 .DS_Store
 .idea/
 .vscode/
+
+# --- Demo video material (wbcal demo) ---
+demo_materials/

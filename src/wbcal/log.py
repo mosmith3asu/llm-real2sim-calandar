@@ -50,6 +50,11 @@ def bind_run_id(run_id: str | None = None) -> str:
     return rid
 
 
+def current_run_id() -> str:
+    """The run ID bound by :func:`bind_run_id` in this context, or ``""``."""
+    return str(structlog.contextvars.get_contextvars().get("run_id", ""))
+
+
 def get_logger(name: str | None = None) -> structlog.stdlib.BoundLogger:
     """Return a logger; use module ``__name__`` as the name."""
     logger: structlog.stdlib.BoundLogger = structlog.get_logger(name)

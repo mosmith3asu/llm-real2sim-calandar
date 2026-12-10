@@ -26,21 +26,35 @@ def _fit(image: ImageArray, height: int = PANEL_HEIGHT) -> ImageArray:
     )
 
 
-def mosaic(frame: ImageArray, region: BoardRegion, decision: Decision) -> ImageArray:
-    """Frame with the board outlined | board crop | change mask (red), with the verdict below."""
+def mosaic(
+    frame: ImageArray, region: BoardRegion, decision: Decision, height: int = PANEL_HEIGHT
+) -> ImageArray:
+    """Frame with the board outlined | board crop | change mask (red), with the verdict below.
+
+    ``height`` is the height of each panel in pixels; the verdict text scales with it.
+    """
     mask = np.zeros((*decision.change_mask.shape, 3), dtype=np.uint8)
     mask[decision.change_mask > 0] = (40, 40, 230)
     overlay = cv2.addWeighted(decision.board, 0.6, mask, 0.8, 0)
     panels = [
-        _fit(draw_region(frame, region)),
-        _fit(decision.board),
-        _fit(np.asarray(overlay, dtype=np.uint8)),
+        _fit(draw_region(frame, region), height),
+        _fit(decision.board, height),
+        _fit(np.asarray(overlay, dtype=np.uint8), height),
     ]
     top = np.hstack(panels)
-    bar = np.full((40, top.shape[1], 3), 255, dtype=np.uint8)
+    scale = 0.6 * max(1.0, height / PANEL_HEIGHT)
+    bar_h = round(40 * scale / 0.6)
+    bar = np.full((bar_h, top.shape[1], 3), 255, dtype=np.uint8)
     text = ("READ BOARD  " if decision.fire else "") + decision.summary()
     cv2.putText(
-        bar, text, (10, 27), cv2.FONT_HERSHEY_SIMPLEX, 0.6, _COLOURS[decision.fire], 2, cv2.LINE_AA
+        bar,
+        text,
+        (10, round(bar_h * 0.68)),
+        cv2.FONT_HERSHEY_SIMPLEX,
+        scale,
+        _COLOURS[decision.fire],
+        max(2, round(2 * scale / 0.6)),
+        cv2.LINE_AA,
     )
     return np.vstack([top, bar])
 

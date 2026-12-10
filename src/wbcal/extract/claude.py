@@ -18,6 +18,7 @@ import datetime as dt
 from collections import OrderedDict
 from collections.abc import Callable
 from dataclasses import dataclass, replace
+from pathlib import Path
 from typing import Any, cast
 
 from anthropic.lib._parse._response import parse_response
@@ -40,8 +41,9 @@ from wbcal.extract.base import (
 )
 from wbcal.extract.image import BoardImage
 from wbcal.extract.request import ClaudeRequest
+from wbcal.extract.trace import TraceKind, write_trace
 from wbcal.extract.transport import Transport
-from wbcal.log import get_logger
+from wbcal.log import current_run_id, get_logger
 from wbcal.prompts import DEFAULT_PROMPT, prompt_digest
 from wbcal.rules import ReadContext, RenderedReading, RuleConfig, render_reading
 
@@ -105,6 +107,7 @@ class ClaudeExtractor:
         sample: int = 0,
         cache_size: int = 8,
         clock: Callable[[], dt.datetime] | None = None,
+        trace_dir: Path | None = None,
     ) -> None:
         self.transport = transport
         self.config = config
@@ -118,6 +121,9 @@ class ClaudeExtractor:
         self._cache: OrderedDict[tuple[str, dt.date], Extraction] = OrderedDict()
         self._cache_size = cache_size
         self._clock = clock or (lambda: dt.datetime.now(rules.tz))
+        self.trace_dir = trace_dir
+        """When set, each extraction writes a reading trace here (``wbcal.extract.trace``)."""
+        self.last_trace: Path | None = None
 
     # ------------------------------------------------------------------ public
 
@@ -132,6 +138,7 @@ class ClaudeExtractor:
         read = self._read_tier(first, image, today)
         reasons: tuple[str, ...] = ()
         fast_rendered: RenderedReading | None = None
+        fast_reading: WhiteboardReading | None = None
         if self.mode is TierMode.TIERED:
             reasons = self._escalation_reasons(read.rendered)
         if reasons:
@@ -143,6 +150,7 @@ class ClaudeExtractor:
                 read = replace(read, attempts=read.attempts + exc.attempts)
             else:
                 fast_rendered = read.rendered
+                fast_reading = read.reading
                 read = replace(strong, attempts=read.attempts + strong.attempts)
                 first = Tier.STRONG
 
@@ -156,6 +164,7 @@ class ClaudeExtractor:
             attempts=read.attempts,
             escalation_reasons=reasons,
             fast_rendered=fast_rendered,
+            fast_reading=fast_reading,
         )
         log.info(
             "extraction_done",
@@ -169,6 +178,7 @@ class ClaudeExtractor:
             calls=len(extraction.attempts),
             cost_usd=round(extraction.cost_usd, 6),
         )
+        self._trace(extraction, image, today, "extract")
         self._cache[cache_key] = extraction
         while len(self._cache) > self._cache_size:
             self._cache.popitem(last=False)
@@ -192,8 +202,28 @@ class ClaudeExtractor:
             attempts=read.attempts,
             escalation_reasons=(reason,),
         )
+        self._trace(extraction, image, today, "escalate")
         self._cache[(image.sha256, today)] = extraction
         return extraction
+
+    def _trace(
+        self, extraction: Extraction, image: BoardImage, today: dt.date, kind: TraceKind
+    ) -> None:
+        if self.trace_dir is None:
+            return
+        try:
+            self.last_trace = write_trace(
+                self.trace_dir,
+                extraction,
+                image,
+                today,
+                timezone=self.config.timezone,
+                run_id=self.run_id or current_run_id(),
+                kind=kind,
+                at=self._clock(),
+            )
+        except OSError as exc:  # a full disk must not lose the reading itself
+            log.warning("reading_trace_not_written", error=str(exc))
 
     # ------------------------------------------------------------------ steps
 

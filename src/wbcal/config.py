@@ -109,6 +109,10 @@ class Settings(BaseSettings):
     min_seconds_between_calls: int = Field(default=120, ge=0)
     max_calls_per_day: int = Field(default=50, ge=0)
     keep_images_days: int = Field(default=30, ge=1)
+    save_readings: bool = Field(
+        default=False,
+        description="Save what was sent to Claude and its reading per photo (readings_dir).",
+    )
     state_dir: Path = Field(
         default=Path("./data/runtime"),
         description="Local state: the cost ledger, cached readings, held plans (git-ignored).",
@@ -221,6 +225,11 @@ class Settings(BaseSettings):
     def images_dir(self) -> Path:
         """Board photos sent to Claude, kept for ``keep_images_days`` (spec O2)."""
         return self.state_dir / "images"
+
+    @property
+    def readings_dir(self) -> Path:
+        """Reading traces (request and response per photo) when ``save_readings`` is on."""
+        return self.state_dir / "readings"
 
     @property
     def tz(self) -> ZoneInfo:

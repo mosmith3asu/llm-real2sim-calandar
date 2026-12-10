@@ -191,6 +191,17 @@ def detect(
     every_nth: Annotated[
         int, typer.Option("--every-nth", min=1, help="Use every Nth video frame.")
     ] = 1,
+    csv_out: Annotated[
+        Path | None, typer.Option("--csv", help="Write every frame's numbers to a CSV file.")
+    ] = None,
+    plot_out: Annotated[
+        Path | None,
+        typer.Option("--plot", help="Write a chart of changed area, motion and reads (.png)."),
+    ] = None,
+    panel_height: Annotated[
+        int, typer.Option("--panel-height", min=120, help="Height of each debug video panel.")
+    ] = 360,
+    fps: Annotated[float, typer.Option("--fps", min=0.1, help="Debug video frame rate.")] = 2.0,
     env_file: Annotated[Path, typer.Option("--env-file")] = Path(".env"),
 ) -> None:
     """Run the change detector on a recording and show its decision for each frame. Offline."""
@@ -201,6 +212,7 @@ def detect(
     from wbcal.vision.debug import MosaicWriter, mosaic
     from wbcal.vision.detector import ChangeDetector, params_from_settings
     from wbcal.vision.frames import FrameSourceError
+    from wbcal.vision.plot import DecisionCsv, Sample, plot_decisions
 
     settings = load_settings(env_file)
     if sensitivity is not None:
@@ -208,7 +220,9 @@ def detect(
     params = params_from_settings(settings)
     src = open_source(source, interval=interval, every_nth=every_nth)
     detector: ChangeDetector | None = None
-    writer = MosaicWriter(out, fps=2.0) if out else None
+    writer = MosaicWriter(out, fps=fps) if out else None
+    table = DecisionCsv(csv_out) if csv_out else None
+    samples: list[Sample] = []
     reads = 0
     last_reason = None
     try:
@@ -222,17 +236,29 @@ def detect(
             if not changes_only or decision.fire or decision.reason != last_reason:
                 typer.echo(("READ  " if decision.fire else "      ") + decision.summary())
             last_reason = decision.reason
+            samples.append(Sample.of(decision))
+            if table is not None:
+                table.write(decision)
             if writer is not None:
-                writer.write(mosaic(frame.image, detector.region or region, decision))
+                writer.write(mosaic(frame.image, detector.region or region, decision, panel_height))
     except FrameSourceError as exc:
         typer.echo(f"error: {exc}", err=True)
         raise typer.Exit(code=1) from exc
     finally:
         if writer is not None:
             writer.close()
+        if table is not None:
+            table.close()
     typer.echo(f"{reads} board read(s) would have been sent to Claude.")
     if out is not None:
         typer.echo(f"Debug video written to {out}")
+    if csv_out is not None:
+        typer.echo(f"Frame numbers written to {csv_out}")
+    if plot_out is not None:
+        import cv2
+
+        cv2.imwrite(str(plot_out), plot_decisions(samples, params.min_changed_area))
+        typer.echo(f"Chart written to {plot_out}")
 
 
 @app.command()
@@ -331,6 +357,14 @@ def extract(
         str | None, typer.Option("--today", help="Date to read the board as of (YYYY-MM-DD).")
     ] = None,
     as_json: Annotated[bool, typer.Option("--json", help="Print the raw reading.")] = False,
+    show_tiers: Annotated[
+        bool,
+        typer.Option("--show-tiers", help="Show the fast and strong readings side by side."),
+    ] = False,
+    save: Annotated[
+        Path | None,
+        typer.Option("--save", help="Write a reading trace (request and response) here."),
+    ] = None,
     env_file: Annotated[Path, typer.Option("--env-file")] = Path(".env"),
 ) -> None:
     """Read one photo with Claude (a live call that costs money) and print the events."""
@@ -356,6 +390,7 @@ def extract(
         purpose=Purpose.MANUAL,
         mode=TierMode(mode),
         run_id=bind_run_id(),
+        trace_dir=save,
     )
     day = dt.date.fromisoformat(today) if today else dt.datetime.now(settings.tz).date()
     try:
@@ -363,8 +398,15 @@ def extract(
     except (ExtractionError, RuntimeError) as exc:
         typer.echo(f"error: {exc}", err=True)
         raise typer.Exit(code=1) from exc
+    if extractor.last_trace is not None:
+        typer.echo(f"Trace written to {extractor.last_trace}", err=as_json)
     if as_json:
         typer.echo(result.reading.model_dump_json(indent=2))
+        return
+    if show_tiers:
+        from wbcal.extract.compare import format_tiers
+
+        typer.echo(format_tiers(result))
         return
     typer.echo(
         f"{result.reading.layout.description} ({len(result.reading.anchors)} dates, "
@@ -376,6 +418,66 @@ def extract(
         typer.echo(f"  {event.start_date}  {event.fields.title}")
     for skipped in result.rendered.skipped:
         typer.echo(f"  skipped: {skipped.title} ({skipped.reason.value})")
+
+
+@app.command()
+def overlay(
+    image: Annotated[Path, typer.Argument(help="The board photo Claude read.", exists=True)],
+    reading: Annotated[
+        Path,
+        typer.Argument(
+            help="A reading trace, or the output of `wbcal extract --json`.", exists=True
+        ),
+    ],
+    out: Annotated[Path, typer.Option("--out", help="Image to write (.png or .jpg).")],
+    grid: Annotated[
+        str | None,
+        typer.Option("--grid", help="Where the grid sits in the photo, x,y,w,h (default: all)."),
+    ] = None,
+    fast: Annotated[
+        bool, typer.Option("--fast", help="Draw the fast tier's reading from an escalated trace.")
+    ] = False,
+    env_file: Annotated[Path, typer.Option("--env-file")] = Path(".env"),
+) -> None:
+    """Draw a reading on the photo: grid, resolved dates, events coloured by tag. Offline."""
+    import cv2
+
+    from wbcal.alignment import check_alignment
+    from wbcal.extract.image import load_photo
+    from wbcal.extract.trace import load_reading
+    from wbcal.rules import ReadContext, RuleConfig, render_reading
+    from wbcal.vision.overlay import GridBox, draw_reading
+
+    settings = load_settings(env_file)
+    try:
+        final, fast_reading = load_reading(reading)
+    except (ValueError, KeyError) as exc:
+        typer.echo(f"error: {reading} is not a reading: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+    chosen, label = final, "final reading"
+    if fast:
+        if fast_reading is None:
+            typer.echo("error: this file has no fast-tier reading (it was not escalated)", err=True)
+            raise typer.Exit(code=1)
+        chosen, label = fast_reading, "fast tier reading"
+    rendered = render_reading(
+        chosen, RuleConfig.from_settings(settings), ReadContext("", ""), check_alignment(chosen)
+    )
+    box = _parse_crop(grid)
+    picture = draw_reading(
+        load_photo(image),
+        chosen,
+        rendered,
+        grid_box=GridBox(*box) if box else None,
+        caption=label,
+    )
+    if not cv2.imwrite(str(out), picture):
+        typer.echo(f"error: could not write {out} (use .png or .jpg)", err=True)
+        raise typer.Exit(code=1)
+    typer.echo(
+        f"Overlay written to {out}: {len(rendered.events)} events, "
+        f"{len(rendered.skipped)} not synced, grid {chosen.layout.rows}x{chosen.layout.columns}."
+    )
 
 
 @app.command(name="eval")
@@ -630,3 +732,88 @@ def simulate(
 from wbcal.cli_setup import register as _register_setup_commands  # noqa: E402
 
 _register_setup_commands(app)
+
+
+# ---------------------------------------------------------------- demo video material
+
+
+class _ConsolePrompter:
+    """Questions and pauses on the terminal; ``--yes`` takes every default and never waits."""
+
+    def __init__(self, assume_yes: bool) -> None:
+        self.assume_yes = assume_yes
+
+    def confirm(self, question: str, default: bool) -> bool:
+        if self.assume_yes:
+            typer.echo(f"{question} -> {'yes' if default else 'no'} (--yes)")
+            return default
+        return typer.confirm(question, default=default)
+
+    def pause(self, message: str) -> None:
+        typer.echo(message)
+        if not self.assume_yes:
+            typer.prompt("Press Enter when ready", default="", show_default=False)
+
+    def say(self, message: str) -> None:
+        typer.echo(message)
+
+
+@app.command()
+def demo(
+    out: Annotated[
+        Path | None,
+        typer.Option("--out", help="Folder for the material (default demo_materials/<time>)."),
+    ] = None,
+    source: Annotated[
+        str | None,
+        typer.Option("--source", help="Camera for the takes (default: WBCAL_FRAME_SOURCE)."),
+    ] = None,
+    seconds: Annotated[
+        float, typer.Option("--seconds", min=5, help="Length of each recorded take.")
+    ] = 60.0,
+    takes: Annotated[
+        Path | None,
+        typer.Option("--takes", help="Reuse takes recorded earlier (a previous run's takes/)."),
+    ] = None,
+    segment: Annotated[
+        list[int] | None,
+        typer.Option("--segment", min=1, max=7, help="Only this video segment (repeatable)."),
+    ] = None,
+    grid: Annotated[
+        str | None,
+        typer.Option("--grid", help="x,y,w,h of the grid in the photo, for the overlays."),
+    ] = None,
+    offline: Annotated[
+        bool, typer.Option("--offline", help="Skip every step that calls Claude or Google.")
+    ] = False,
+    yes: Annotated[
+        bool, typer.Option("--yes", "-y", help="Take the default answer to every question.")
+    ] = False,
+    env_file: Annotated[Path, typer.Option("--env-file")] = Path(".env"),
+) -> None:
+    """Walk through the demo video's board edits and collect every video, image and log.
+
+    Records each edit with the camera, replays it through the detector and the sync, and files
+    the results by video segment with a README index (docs/demo-video.md). Steps that call
+    Claude or write to Google Calendar ask first; the whole run costs about $2.
+    """
+    import datetime as dt
+
+    from wbcal.demo import Demo, DemoOptions
+
+    if grid is not None:
+        _parse_crop(grid)
+    folder = out or Path("demo_materials") / dt.datetime.now().strftime("%Y%m%d-%H%M")
+    options = DemoOptions(
+        out=folder,
+        env_file=env_file,
+        source=source,
+        seconds=seconds,
+        takes_dir=takes,
+        offline=offline,
+        segments=frozenset(segment) if segment else DemoOptions(out=folder).segments,
+        grid=grid,
+        repo=Path(),
+    )
+    index = Demo(options, _ConsolePrompter(yes)).run()
+    typer.echo(f"Done. Open {index}")
