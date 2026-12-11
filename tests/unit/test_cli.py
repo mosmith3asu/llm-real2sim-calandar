@@ -43,6 +43,8 @@ def test_doctor_fails_on_invalid_settings(monkeypatch: pytest.MonkeyPatch) -> No
 
 def test_doctor_all_ok(monkeypatch: pytest.MonkeyPatch) -> None:
     Path(".env").write_text("WBCAL_CALENDAR_BACKEND=memory\n")
+    # A video source: a webcam would be looked for in /dev, which CI machines don't have.
+    monkeypatch.setenv("WBCAL_FRAME_SOURCE", "video")
     monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-test-not-real")
     result = runner.invoke(app, ["doctor", "--strict"])
     assert result.exit_code == 0, result.output

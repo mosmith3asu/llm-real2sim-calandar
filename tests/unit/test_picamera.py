@@ -9,13 +9,14 @@ import pytest
 
 from wbcal.config import FrameSourceKind, Settings
 from wbcal.sources import CameraOptions, open_source, source_from_settings
-from wbcal.vision.frames import FrameSource, FrameSourceError, WebcamSource
+from wbcal.vision.frames import FrameSource, FrameSourceError
 from wbcal.vision.picamera import (
     AF_MODE_AUTO,
     AF_MODE_CONTINUOUS,
     AF_MODE_MANUAL,
     PiCameraSource,
 )
+from wbcal.vision.webcam import WebcamSource
 
 
 class FakeCamera:

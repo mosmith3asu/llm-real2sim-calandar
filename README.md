@@ -80,7 +80,7 @@ Setup guides:
 
 ## On a Raspberry Pi
 
-A Pi with a camera module runs the sync as a systemd service that restarts itself, waits for
+A Pi with a USB webcam or a camera module runs the sync as a systemd service that restarts itself, waits for
 the clock after a reboot, and pings a watchdog; a multi-arch Docker image is the alternative.
 
 ```bash

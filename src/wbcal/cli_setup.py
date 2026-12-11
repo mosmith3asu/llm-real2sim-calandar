@@ -766,7 +766,10 @@ def capture(
     ],
     source: Annotated[
         str | None,
-        typer.Option("--source", help="Camera to use; default WBCAL_FRAME_SOURCE (picamera[:N])."),
+        typer.Option(
+            "--source",
+            help="Camera to use; default WBCAL_FRAME_SOURCE (webcam[:N] or picamera[:N]).",
+        ),
     ] = None,
     seconds: Annotated[
         float | None,

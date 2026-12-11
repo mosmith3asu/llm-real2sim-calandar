@@ -82,21 +82,59 @@ def _module_installed(name: str) -> bool:
 
 
 def check_camera(
-    settings: Settings, installed: Callable[[str], bool] = _module_installed
+    settings: Settings,
+    installed: Callable[[str], bool] = _module_installed,
+    *,
+    platform: str = sys.platform,
+    dev: Path = Path("/dev"),
 ) -> Check | None:
-    """For the Pi camera, check picamera2 can be imported (without opening the camera)."""
-    if settings.frame_source is not FrameSourceKind.PICAMERA:
-        return None
-    if installed("picamera2"):
-        return Check("pi camera", Status.OK, "picamera2 is installed")
-    from wbcal.vision.picamera import INSTALL_HINT
+    """Check the configured camera can be found, without opening it.
 
-    return Check(
-        "pi camera",
-        Status.FAIL,
-        "WBCAL_FRAME_SOURCE=picamera but picamera2 can't be imported",
-        hint=INSTALL_HINT,
+    Pi camera: picamera2 can be imported. Webcam on Linux: the device exists. Other sources,
+    and webcams on Windows and macOS (no device files to look at), are not checked.
+    """
+    if settings.frame_source is FrameSourceKind.PICAMERA:
+        if installed("picamera2"):
+            return Check("pi camera", Status.OK, "picamera2 is installed")
+        from wbcal.vision.picamera import INSTALL_HINT
+
+        return Check(
+            "pi camera",
+            Status.FAIL,
+            "WBCAL_FRAME_SOURCE=picamera but picamera2 can't be imported",
+            hint=INSTALL_HINT,
+        )
+    if settings.frame_source is FrameSourceKind.WEBCAM and platform.startswith("linux"):
+        return _check_webcam_device(settings, dev)
+    return None
+
+
+def _check_webcam_device(settings: Settings, dev: Path) -> Check:
+    from wbcal.sources import WEBCAM_SIZE, webcam_device
+
+    device = webcam_device(settings.frame_source_arg)
+    path = dev / f"video{device}" if isinstance(device, int) else Path(device)
+    size = settings.camera_size or WEBCAM_SIZE
+    if path.exists():
+        return Check(
+            "webcam",
+            Status.OK,
+            f"{path} found; asking for {size[0]}x{size[1]} {settings.camera_fourcc} "
+            "(`wbcal capture` logs the size it gets)",
+        )
+    found = sorted(str(p) for p in dev.glob("video*"))
+    by_id = dev / "v4l" / "by-id"
+    stable = sorted(str(p) for p in by_id.iterdir()) if by_id.is_dir() else []
+    detail = f"{path} not found; " + (
+        f"cameras here: {', '.join(found)}" if found else "no /dev/video* devices at all"
     )
+    hint = (
+        "Plug the camera in (`v4l2-ctl --list-devices` lists them) and set "
+        "WBCAL_FRAME_SOURCE_ARG to its number or path."
+    )
+    if stable:
+        hint += f" A path that survives reboots: {stable[0]}"
+    return Check("webcam", Status.WARN, detail, hint=hint)
 
 
 def check_google(settings: Settings) -> list[Check]:

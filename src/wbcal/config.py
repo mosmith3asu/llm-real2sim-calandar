@@ -98,8 +98,16 @@ class Settings(BaseSettings):
     )
     camera_fps: float = Field(default=2.0, gt=0.0, le=30.0)
     # NoDecode: read as "WIDTHxHEIGHT" text, not JSON (see the validator below).
-    camera_size: Annotated[tuple[int, int], NoDecode] = Field(
-        default=(2304, 1296), description="Pi camera capture size, WIDTHxHEIGHT."
+    camera_size: Annotated[tuple[int, int] | None, NoDecode] = Field(
+        default=None,
+        description="Capture size, WIDTHxHEIGHT. Blank: 2304x1296 for the Pi camera, "
+        "1920x1080 for a webcam.",
+    )
+    camera_fourcc: str = Field(
+        default="MJPG",
+        pattern=r"^([A-Za-z0-9 ]{4}|auto)$",
+        description="Webcam pixel format; MJPG keeps 1080p fast over USB, auto keeps the "
+        "camera's default.",
     )
     camera_autofocus: Autofocus = "once"
 
