@@ -30,6 +30,7 @@ if TYPE_CHECKING:
     from wbcal.calendar.google import GoogleCalendars
     from wbcal.live.dryrun import DryRunCalendar
     from wbcal.pipeline import RunResult
+    from wbcal.vision.filters import ImageFilters
 
 ENV_TEMPLATE = Path(".env.example")
 CALENDAR_ID_KEY = "WBCAL_CALENDAR_ID"
@@ -561,6 +562,7 @@ def _run(
     )
     if dry_run:
         typer.echo("Dry run: reading the board and the calendar; nothing will be written.")
+    image_filters = _image_filters(settings)
     with ExitStack() as stack:
         saver = stack.enter_context(_checkpointer(settings, dry_run))
         view = calendar if direct else stack.enter_context(mcp_calendar(calendar, rules))
@@ -576,7 +578,7 @@ def _run(
         )
         try:
             if once is not None:
-                image = prepare_image(once, crop=settings.board_crop)
+                image = prepare_image(once, crop=settings.board_crop, filters=image_filters)
                 result = pipeline.read(image, clock().date())
                 _print_result("photo", result, dry)
                 return
@@ -619,6 +621,7 @@ def _run(
             LoopConfig(
                 daily_read_time=settings.daily_read_time,
                 keep_images_days=settings.keep_images_days,
+                image_filters=image_filters,
             ),
             ledger=ledger,
             clock=clock,
@@ -821,6 +824,19 @@ def capture(
         f"Wrote {written} frames to {out}. Next: wbcal tune --source {out} "
         f"--interval {interval:g} --edits <seconds when you finished each edit>"
     )
+
+
+def _image_filters(settings: Settings) -> ImageFilters:
+    """The tuned image filters, announced when any are on (a broken file stops the run)."""
+    from wbcal.vision.filters import FilterFileError, load_filters
+
+    try:
+        filters = load_filters(settings.image_filters_path)
+    except FilterFileError as exc:
+        raise _fail(f"{exc}. Re-run `wbcal filters tune` or delete the file.") from exc
+    if not filters.is_identity:
+        typer.echo(f"Image filters ({settings.image_filters_path}): {filters.describe()}")
+    return filters
 
 
 def register(app: typer.Typer) -> None:

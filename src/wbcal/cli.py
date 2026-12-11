@@ -18,6 +18,7 @@ if TYPE_CHECKING:
     from wbcal.evals.cases import EvalCase
     from wbcal.extract import ExtractorConfig, TierMode
     from wbcal.extract.transport import FixtureStore
+    from wbcal.vision.filters import ImageFilters
 
 app = typer.Typer(
     name="wbcal",
@@ -349,6 +350,16 @@ def _client(env_file: Path) -> tuple[Settings, Anthropic]:
     return settings, Anthropic(api_key=key.get_secret_value()) if key else Anthropic()
 
 
+def _load_image_filters(path: Path) -> ImageFilters:
+    from wbcal.vision.filters import FilterFileError, load_filters
+
+    try:
+        return load_filters(path)
+    except FilterFileError as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(code=2) from exc
+
+
 @app.command()
 def extract(
     photo: Annotated[Path, typer.Argument(help="A board photo.", exists=True, dir_okay=False)],
@@ -365,6 +376,13 @@ def extract(
         Path | None,
         typer.Option("--save", help="Write a reading trace (request and response) here."),
     ] = None,
+    use_filters: Annotated[
+        bool,
+        typer.Option(
+            "--filters/--no-filters",
+            help="Apply the tuned image filters (WBCAL_IMAGE_FILTERS_FILE), as the live loop does.",
+        ),
+    ] = True,
     env_file: Annotated[Path, typer.Option("--env-file")] = Path(".env"),
 ) -> None:
     """Read one photo with Claude (a live call that costs money) and print the events."""
@@ -393,8 +411,12 @@ def extract(
         trace_dir=save,
     )
     day = dt.date.fromisoformat(today) if today else dt.datetime.now(settings.tz).date()
+    filters = _load_image_filters(settings.image_filters_path) if use_filters else None
     try:
-        result = extractor.extract(prepare_image(photo, crop=settings.board_crop), day)
+        image = prepare_image(photo, crop=settings.board_crop, filters=filters)
+        if image.filters:
+            typer.echo(f"Image filters: {image.filters}", err=as_json)
+        result = extractor.extract(image, day)
     except (ExtractionError, RuntimeError) as exc:
         typer.echo(f"error: {exc}", err=True)
         raise typer.Exit(code=1) from exc
@@ -531,6 +553,16 @@ def eval_(
         bool,
         typer.Option("--require-all", help="Exit non-zero if any board could not be read."),
     ] = False,
+    filters_file: Annotated[
+        Path | None,
+        typer.Option(
+            "--filters",
+            exists=True,
+            dir_okay=False,
+            help="Apply these image filters (from `wbcal filters tune`) to every board. "
+            "Filtered images are new requests: they need --record once.",
+        ),
+    ] = None,
     env_file: Annotated[Path, typer.Option("--env-file")] = Path(".env"),
 ) -> None:
     """Score the extractor on labelled boards. Replays recordings unless --record is given."""
@@ -565,6 +597,7 @@ def eval_(
     if missing:
         typer.echo(f"error: dataset folder not found: {', '.join(missing)}", err=True)
         raise typer.Exit(code=2)
+    filters = _load_image_filters(filters_file) if filters_file is not None else None
     cases = load_cases(roots, rules)[:limit]
     if not cases:
         typer.echo("error: no eval cases found", err=True)
@@ -579,7 +612,9 @@ def eval_(
         )
         transport = RecordingTransport(SDKTransport(client), store, overwrite=rerecord)
         if batch:
-            _record_first_reads(cases, modes, config, store, client, ledger, run_id, strong_every)
+            _record_first_reads(
+                cases, modes, config, store, client, ledger, run_id, strong_every, filters
+            )
 
     run = run_eval(
         cases,
@@ -593,6 +628,7 @@ def eval_(
         max_cost_usd=max_cost if record else None,
         live=record,
         run_id=run_id,
+        filters=filters,
     )
     text = render_report(run, details=details)
     typer.echo(text)
@@ -620,6 +656,7 @@ def _record_first_reads(
     ledger: BudgetLedger,
     run_id: str,
     strong_every: int,
+    filters: ImageFilters | None = None,
 ) -> None:
     from wbcal.evals.batch import record_batch
     from wbcal.evals.runner import default_strong_subset
@@ -635,7 +672,7 @@ def _record_first_reads(
         tiers.add(Tier.STRONG)
     requests = []
     for case in cases:
-        image = prepare_image(case.image)
+        image = prepare_image(case.image, filters=filters)
         for tier in tiers:
             if tier is Tier.STRONG and case.name not in strong_cases:
                 continue
@@ -729,9 +766,11 @@ def simulate(
 
 # ---------------------------------------------------------------- Phase 5: setup and the live loop
 
+from wbcal.cli_filters import register as _register_filter_commands  # noqa: E402
 from wbcal.cli_setup import register as _register_setup_commands  # noqa: E402
 
 _register_setup_commands(app)
+_register_filter_commands(app)
 
 
 # ---------------------------------------------------------------- demo video material

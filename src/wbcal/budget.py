@@ -113,6 +113,8 @@ class Purpose(StrEnum):
     LIVE = "live"
     EVAL = "eval"
     MANUAL = "manual"
+    TUNE = "tune"
+    """``wbcal filters tune``: reads spent choosing image filters."""
 
 
 @dataclass(frozen=True)

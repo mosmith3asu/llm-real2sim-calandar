@@ -21,6 +21,7 @@ from wbcal.extract.image import BoardImage, prepare_image
 from wbcal.extract.transport import FixtureMissingError, Transport
 from wbcal.log import get_logger
 from wbcal.rules import RuleConfig
+from wbcal.vision.filters import ImageFilters
 
 log = get_logger(__name__)
 
@@ -103,8 +104,12 @@ def run_eval(
     live: bool = False,
     run_id: str = "",
     on_result: Callable[[CaseResult], None] | None = None,
+    filters: ImageFilters | None = None,
 ) -> EvalRun:
-    """Read every case in every mode ``repeat`` times and score the readings."""
+    """Read every case in every mode ``repeat`` times and score the readings.
+
+    ``filters`` are the image filters applied to every board (``wbcal eval --filters``).
+    """
     ordered = tuple(m for m in MODE_ORDER if m in modes)
     run = EvalRun(config=config, modes=ordered, cases=tuple(cases), repeat=repeat, live=live)
     images: dict[str, BoardImage] = {}
@@ -134,7 +139,7 @@ def run_eval(
                     result = CaseResult(case, mode, sample, error="run cost cap reached")
                 else:
                     if case.name not in images:
-                        images[case.name] = prepare_image(case.image)
+                        images[case.name] = prepare_image(case.image, filters=filters)
                     result = _run_case(extractor, case, images[case.name], mode, sample)
                 run.results.append(result)
                 if on_result is not None:

@@ -17,7 +17,7 @@ different styles, and boxed or decorated items.
 
 ```mermaid
 flowchart TD
-    A[Changed frame from the change detector] --> B[Preprocess<br/>fix orientation, crop to the board region<br/>resize to the API image limit]
+    A[Changed frame from the change detector] --> B[Preprocess<br/>fix orientation, crop to the board region<br/>resize to the API image limit<br/>tuned image filters, if any]
     B --> C{Same image hash<br/>as a previous read?}
     C -- yes --> R[Reuse cached reading<br/>no API call]
     C -- no --> B2{Monthly budget<br/>or call limits reached?}
@@ -48,6 +48,9 @@ flowchart TD
   set once with `wbcal calibrate` if auto-detection struggles in your room. No markers.
 - Resize so the long edge fits the API's image limit. Keep colour: colour is information
   (different people often use different markers).
+- Apply the tuned image filters, if any (glare flattening, white balance, local contrast,
+  sharpening...). All are off until `wbcal filters tune` picks settings for this camera with the
+  fast tier; see [image-filters.md](image-filters.md).
 - Hash the prepared image (SHA-256). If it matches a recent read, reuse that reading and skip
   the API. (An exact hash, not a perceptual one, so a one-digit edit is never skipped; see
   ADR 0006.)
