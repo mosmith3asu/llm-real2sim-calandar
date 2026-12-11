@@ -10,6 +10,7 @@ from wbcal.synth.scene import Scenario, SyntheticSceneSource
 from wbcal.vision.frames import (
     FrameSource,
     ImageSequenceSource,
+    RotatedSource,
     VideoFileSource,
 )
 from wbcal.vision.picamera import PiCameraSource
@@ -31,6 +32,8 @@ class CameraOptions:
     autofocus: Autofocus = "once"
     fourcc: str | None = "MJPG"
     """Webcam pixel format; ``None`` keeps the camera's default."""
+    rotate: int = 0
+    """Degrees to turn each frame clockwise (``WBCAL_CAMERA_ROTATE``)."""
 
     @classmethod
     def from_settings(cls, settings: Settings) -> CameraOptions:
@@ -39,6 +42,7 @@ class CameraOptions:
             size=settings.camera_size,
             autofocus=settings.camera_autofocus,
             fourcc=None if settings.camera_fourcc == "auto" else settings.camera_fourcc,
+            rotate=settings.camera_rotate,
         )
 
 
@@ -51,20 +55,23 @@ def webcam_device(arg: str) -> int | str:
 
 
 def _camera(kind: str, index: str, camera: CameraOptions) -> FrameSource:
+    source: FrameSource
     if kind == "picamera":
-        return PiCameraSource(
+        source = PiCameraSource(
             int(index or "0"),
             size=camera.size or PICAMERA_SIZE,
             fps=camera.fps,
             autofocus=camera.autofocus,
         )
-    return WebcamSource(
-        webcam_device(index),
-        fps=camera.fps,
-        size=camera.size or WEBCAM_SIZE,
-        fourcc=camera.fourcc,
-        autofocus=camera.autofocus,
-    )
+    else:
+        source = WebcamSource(
+            webcam_device(index),
+            fps=camera.fps,
+            size=camera.size or WEBCAM_SIZE,
+            fourcc=camera.fourcc,
+            autofocus=camera.autofocus,
+        )
+    return RotatedSource(source, camera.rotate) if camera.rotate else source
 
 
 def open_source(

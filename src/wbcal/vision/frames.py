@@ -120,3 +120,31 @@ def read_image(path: Path) -> ImageArray:
         msg = f"cannot read image: {path}"
         raise FrameSourceError(msg)
     return np.asarray(image, dtype=np.uint8)
+
+
+_ROTATIONS = {
+    90: cv2.ROTATE_90_CLOCKWISE,
+    180: cv2.ROTATE_180,
+    270: cv2.ROTATE_90_COUNTERCLOCKWISE,
+}
+
+
+class RotatedSource:
+    """Turns every frame of another source clockwise by 90, 180 or 270 degrees.
+
+    For a camera mounted sideways or upside down (``WBCAL_CAMERA_ROTATE``): everything after
+    the camera, from the change detector to Claude, sees the board the right way up.
+    """
+
+    def __init__(self, source: FrameSource, degrees: int) -> None:
+        if degrees not in _ROTATIONS:
+            msg = f"rotation must be 90, 180 or 270 degrees, got {degrees}"
+            raise ValueError(msg)
+        self.source = source
+        self.degrees = degrees
+
+    def frames(self) -> Iterator[Frame]:
+        code = _ROTATIONS[self.degrees]
+        for frame in self.source.frames():
+            image = np.ascontiguousarray(cv2.rotate(frame.image, code), dtype=np.uint8)
+            yield Frame(image=image, timestamp=frame.timestamp, index=frame.index)

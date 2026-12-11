@@ -363,3 +363,37 @@ def test_a_device_path_is_opened_by_its_camera_number(tmp_path: Path) -> None:
     other = tmp_path / "not-a-camera"
     other.touch()
     assert device_index(str(other)) == str(other)
+
+
+def test_rotation_turns_camera_frames_clockwise() -> None:
+    from wbcal.vision.frames import Frame, RotatedSource
+
+    class Tall:
+        def frames(self) -> Any:
+            image = np.zeros((2, 3, 3), dtype=np.uint8)
+            image[0, 0] = 255  # top-left corner marked
+            yield Frame(image=image, timestamp=1.5, index=7)
+
+    (frame,) = RotatedSource(Tall(), 90).frames()
+    assert frame.image.shape == (3, 2, 3)
+    assert frame.image[0, 1].tolist() == [255, 255, 255]  # top-left went to top-right
+    assert (frame.timestamp, frame.index) == (1.5, 7)
+    (upside_down,) = RotatedSource(Tall(), 180).frames()
+    assert upside_down.image[1, 2].tolist() == [255, 255, 255]
+    (left,) = RotatedSource(Tall(), 270).frames()
+    assert left.image[2, 0].tolist() == [255, 255, 255]
+    with pytest.raises(ValueError, match="90, 180 or 270"):
+        RotatedSource(Tall(), 45)
+
+
+def test_camera_rotate_setting_wraps_live_cameras_only() -> None:
+    from wbcal.vision.frames import RotatedSource
+
+    settings = Settings(frame_source=FrameSourceKind.WEBCAM, camera_rotate=90)
+    src = source_from_settings(settings)
+    assert isinstance(src, RotatedSource) and src.degrees == 90
+    assert isinstance(src.source, WebcamSource)
+    assert isinstance(source_from_settings(settings.model_copy(update={"camera_rotate": 0})),
+                      WebcamSource)  # fmt: skip
+    with pytest.raises(ValueError):
+        Settings(camera_rotate=45)

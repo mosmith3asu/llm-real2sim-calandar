@@ -110,6 +110,9 @@ class Settings(BaseSettings):
         "camera's default.",
     )
     camera_autofocus: Autofocus = "once"
+    camera_rotate: int = Field(
+        default=0, description="Degrees to turn camera frames clockwise: 0, 90, 180 or 270."
+    )
 
     # ---------- Safety and cost limits ----------
     calendar_backend: CalendarBackendKind = CalendarBackendKind.GOOGLE
@@ -183,6 +186,14 @@ class Settings(BaseSettings):
                 msg = "board crop width and height must be positive"
                 raise ValueError(msg)
             return (x, y, w, h)
+        return value
+
+    @field_validator("camera_rotate")
+    @classmethod
+    def _right_angle(cls, value: int) -> int:
+        if value not in (0, 90, 180, 270):
+            msg = f"expected 0, 90, 180 or 270 (degrees clockwise), got {value}"
+            raise ValueError(msg)
         return value
 
     @field_validator("camera_size", mode="before")

@@ -222,6 +222,7 @@ container; the systemd install does.
 | `cannot open webcam 0` | The webcam isn't at `/dev/video0`. `v4l2-ctl --list-devices` and `wbcal doctor` show where it is; set `WBCAL_FRAME_SOURCE_ARG` to that number or to its `/dev/v4l/by-id/...-video-index0` path. Unplug and replug it, and check `dmesg` for USB errors. |
 | `camera_size_adjusted` in the logs (webcam) | The webcam doesn't do the requested size and gave the nearest one. `v4l2-ctl -d /dev/video0 --list-formats-ext` lists its sizes under MJPG; set `WBCAL_CAMERA_SIZE` to the largest one. Under 1280x720, small writing will be hard to read. |
 | `camera_fourcc_unsupported` (webcam) | The webcam has no MJPG. Set `WBCAL_CAMERA_FOURCC=auto`; at 1080p it may then be slow, which is fine at 2 frames a second as long as frames arrive. |
+| Photos sideways or upside down | Set `WBCAL_CAMERA_ROTATE` to the degrees that turn the picture upright, clockwise: `90` if the board appears turned to the left, `270` if turned to the right, `180` if upside down. Check with `wbcal capture board.jpg`. |
 | Webcam photos blurry | The webcam's autofocus didn't settle in the 2 s at start-up. Try `WBCAL_CAMERA_AUTOFOCUS=continuous`, or `off` with a fixed-focus webcam. |
 | `cannot open Pi camera 0` / "Device or resource busy" | Another program has the camera (stop `rpicam-*` apps). Check the ribbon cable and `rpicam-hello --list-cameras`. |
 | `Python 3.11 is too old` from `install-pi.sh` | Reflash with the trixie-based Raspberry Pi OS. |
