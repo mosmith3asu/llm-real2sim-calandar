@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import sys
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -343,3 +344,22 @@ def test_doctor_checks_a_webcam_path(tmp_path: Path) -> None:
 
 def test_doctor_skips_webcams_off_linux() -> None:
     assert check_camera(Settings(), platform="win32") is None
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="symlinks need extra rights on Windows")
+def test_a_device_path_is_opened_by_its_camera_number(tmp_path: Path) -> None:
+    """opencv-python's V4L2 backend can't open by name, so by-id paths must become numbers."""
+    from wbcal.vision.webcam import device_index
+
+    node = tmp_path / "video2"
+    node.touch()
+    link = tmp_path / "usb-Sonix_USB_Live_camera-video-index0"
+    link.symlink_to(node)
+    assert device_index(str(link)) == 2
+    assert device_index(str(node)) == 2
+    assert device_index(3) == 3
+    missing = str(tmp_path / "gone-video-index0")
+    assert device_index(missing) == missing
+    other = tmp_path / "not-a-camera"
+    other.touch()
+    assert device_index(str(other)) == str(other)

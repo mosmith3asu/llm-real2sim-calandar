@@ -24,9 +24,11 @@ whole board, so the source asks for more when it opens the camera:
 
 from __future__ import annotations
 
+import re
 import sys
 import time
 from collections.abc import Callable, Iterator
+from pathlib import Path
 from typing import Any, Literal, Protocol
 
 import cv2
@@ -60,10 +62,31 @@ class Capture(Protocol):
 CaptureFactory = Callable[[int | str], Capture]
 
 
+_VIDEO_NODE = re.compile(r"video(\d+)")
+
+
+def device_index(device: int | str) -> int | str:
+    """The camera number behind a device path such as ``/dev/v4l/by-id/...-video-index0``.
+
+    The opencv-python wheels' V4L2 backend can only open cameras by number ("backend is
+    generally available but can't be used to capture by name"), so a path is followed to the
+    ``/dev/videoN`` it points at, each time the camera is opened (the number can change after a
+    replug). A path that doesn't lead to a ``videoN`` node is returned unchanged.
+    """
+    if isinstance(device, int):
+        return device
+    try:
+        target = Path(device).resolve(strict=True)
+    except OSError:
+        return device
+    match = _VIDEO_NODE.fullmatch(target.name)
+    return int(match.group(1)) if match else device
+
+
 def _video_capture(device: int | str) -> Capture:  # pragma: no cover - needs a camera
-    # V4L2 directly on Linux: it understands device paths and the properties set below.
+    # V4L2 directly on Linux: it honours the properties set below.
     backend = cv2.CAP_V4L2 if sys.platform.startswith("linux") else cv2.CAP_ANY
-    capture: Capture = cv2.VideoCapture(device, backend)
+    capture: Capture = cv2.VideoCapture(device_index(device), backend)
     return capture
 
 
