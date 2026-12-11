@@ -114,6 +114,12 @@ class Settings(BaseSettings):
         default=0, description="Degrees to turn camera frames clockwise: 0, 90, 180 or 270."
     )
 
+    image_filters_file: Path | None = Field(
+        default=None,
+        description="Tuned image filters (`wbcal filters tune`). Blank: "
+        "<state_dir>/image_filters.json. A missing file means no filters.",
+    )
+
     # ---------- Safety and cost limits ----------
     calendar_backend: CalendarBackendKind = CalendarBackendKind.GOOGLE
     confirm_deletes_above: int = Field(default=5, ge=0)
@@ -249,6 +255,11 @@ class Settings(BaseSettings):
     def readings_dir(self) -> Path:
         """Reading traces (request and response per photo) when ``save_readings`` is on."""
         return self.state_dir / "readings"
+
+    @property
+    def image_filters_path(self) -> Path:
+        """Where the tuned image filters live; applied before every Claude read if present."""
+        return self.image_filters_file or self.state_dir / "image_filters.json"
 
     @property
     def tz(self) -> ZoneInfo:

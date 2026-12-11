@@ -1,9 +1,10 @@
 """Preprocess a board photo for Claude (docs/extraction.md, step 1).
 
 Fix the orientation, crop to the board when it can be found (never required: the whole frame is
-used otherwise), shrink the long edge to the API's working size, and encode as JPEG. Colour is
-kept because colour is information (R3). The SHA-256 of the encoded bytes identifies the image
-for the reading cache and the recorded fixtures.
+used otherwise), shrink the long edge to the API's working size, apply the tuned image filters
+(``wbcal.vision.filters``; all off unless ``wbcal filters tune`` saved some), and encode as
+JPEG. Colour is kept because colour is information (R3). The SHA-256 of the encoded bytes
+identifies the image for the reading cache and the recorded fixtures.
 """
 
 from __future__ import annotations
@@ -18,6 +19,7 @@ import numpy as np
 from PIL import Image, ImageOps
 
 from wbcal.vision.board import RegionSource, resolve_region, warp_board
+from wbcal.vision.filters import ImageFilters, apply_filters
 from wbcal.vision.frames import ImageArray
 
 MAX_LONG_EDGE = 1568
@@ -35,6 +37,8 @@ class BoardImage:
     cropped: bool
     """True if the board was found and the photo cropped to it."""
     media_type: str = "image/jpeg"
+    filters: str = ""
+    """The image filters applied (``ImageFilters.describe()``), empty when none were."""
 
     @property
     def sha256(self) -> str:
@@ -55,10 +59,13 @@ def prepare_image(
     crop: tuple[int, int, int, int] | None = None,
     find_board: bool = True,
     max_long_edge: int = MAX_LONG_EDGE,
+    filters: ImageFilters | None = None,
 ) -> BoardImage:
     """Turn a camera frame (BGR array) or photo file into a :class:`BoardImage`.
 
     ``crop`` is the manual ``WBCAL_BOARD_CROP``. With ``find_board=False`` the whole frame is sent.
+    ``filters`` are applied to the working-size image; ``None`` or all-off leaves it untouched,
+    so the bytes (and the hash recorded fixtures are keyed on) do not change.
     """
     frame = load_photo(image) if isinstance(image, Path) else image
     cropped = False
@@ -75,7 +82,13 @@ def prepare_image(
         frame = np.asarray(
             cv2.resize(frame, (width, height), interpolation=cv2.INTER_AREA), dtype=np.uint8
         )
+    applied = ""
+    if filters is not None and not filters.is_identity:
+        frame = apply_filters(frame, filters)
+        applied = filters.describe()
     rgb = Image.fromarray(np.ascontiguousarray(frame[:, :, ::-1]))
     buffer = io.BytesIO()
     rgb.save(buffer, format="JPEG", quality=JPEG_QUALITY, optimize=True)
-    return BoardImage(data=buffer.getvalue(), width=width, height=height, cropped=cropped)
+    return BoardImage(
+        data=buffer.getvalue(), width=width, height=height, cropped=cropped, filters=applied
+    )

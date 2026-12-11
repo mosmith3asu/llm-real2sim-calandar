@@ -36,6 +36,7 @@ from wbcal.log import get_logger
 from wbcal.pipeline.graph import Pipeline
 from wbcal.pipeline.state import Outcome, RunResult
 from wbcal.vision.detector import ChangeDetector, Reason
+from wbcal.vision.filters import ImageFilters
 from wbcal.vision.frames import Frame, FrameSource, FrameSourceError, ImageArray
 
 log = get_logger(__name__)
@@ -69,6 +70,8 @@ class LoopConfig:
     keep_images_days: int = 30
     reconnect_seconds: float = 30.0
     """Wait before reopening a camera that stopped (spec O1 counts each failed open)."""
+    image_filters: ImageFilters = field(default_factory=ImageFilters)
+    """Tuned image filters applied before every read (``wbcal filters tune``); off by default."""
 
 
 @dataclass
@@ -199,8 +202,13 @@ class LiveLoop:
     def _read(self, queued: _Queued, now: dt.datetime) -> None:
         queued.attempts += 1
         self.stats.reads += 1
-        image = prepare_image(queued.board, find_board=False)
-        log.info("board_read", trigger=queued.trigger.value, attempt=queued.attempts)
+        image = prepare_image(queued.board, find_board=False, filters=self.config.image_filters)
+        log.info(
+            "board_read",
+            trigger=queued.trigger.value,
+            attempt=queued.attempts,
+            filters=image.filters or "none",
+        )
         try:
             result = self.pipeline.read(image, now.date())
         except CalendarError as exc:

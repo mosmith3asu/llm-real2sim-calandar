@@ -13,6 +13,9 @@ uv run wbcal detect --source scene.mp4 --out debug.mp4          # decision for e
 uv run wbcal tune --source tests/data/scenarios/two_edits.yaml  # calls vs. misses per preset
 ```
 
+Image filters applied to the photo before Claude reads it (off until tuned, which calls
+Claude) have their own page: [image-filters.md](image-filters.md).
+
 `--source` takes a video file, a folder of photos (`--interval` seconds apart), a scenario
 `.yaml`, `webcam[:N]` (also `webcam:/dev/...`, see
 [Raspberry Pi setup](setup/raspberry-pi.md)), or `picamera[:N]`.

@@ -142,6 +142,14 @@ Claude calls):
 .venv/bin/wbcal tune --source clip --interval 0.5 --edits 60,150,240
 ```
 
+Optionally, let Haiku pick image filters for this camera and light (it asks how many Claude
+queries it may spend, after showing the cost of one; see [image filters](../image-filters.md)):
+
+```bash
+.venv/bin/wbcal capture photos/board1.jpg               # 3-5 photos, at different times of day
+.venv/bin/wbcal filters tune photos/
+```
+
 ## 6. Roll out in two steps
 
 1. **A day on the fake calendar.** With `WBCAL_CALENDAR_BACKEND=memory`, start the service

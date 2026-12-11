@@ -47,6 +47,7 @@ from wbcal.pipeline import Outcome, Pipeline, PipelineConfig, sqlite_checkpointe
 from wbcal.pipeline.state import RunResult
 from wbcal.rules import ReadContext, render_reading
 from wbcal.vision.detector import Reason
+from wbcal.vision.filters import ImageFilters
 from wbcal.vision.frames import Frame, FrameSourceError
 
 START = dt.datetime(2026, 11, 5, 9, 0, tzinfo=TZ)
@@ -167,6 +168,15 @@ def test_each_detected_change_is_read_once(tmp_path: Path) -> None:
     assert len(calendar.list_events(dt.date(2026, 11, 1), dt.date(2026, 12, 1))) == 5
     status = read_status(tmp_path / "status.json")
     assert status is not None and status.state == "ok" and status.reads == 2
+
+
+def test_the_tuned_image_filters_are_applied_before_every_read() -> None:
+    loop, _, _ = make_loop([FIRST, N, C, N])
+    loop.config = dataclasses.replace(loop.config, image_filters=ImageFilters(sharpen=1.0))
+    loop.run()
+    transport = loop.pipeline.extractor.transport  # type: ignore[attr-defined]
+    assert transport.requests
+    assert {r.image.filters for r in transport.requests} == {"sharpen=1"}
 
 
 def test_the_heartbeat_sees_every_frame_detection_and_reading(tmp_path: Path) -> None:
